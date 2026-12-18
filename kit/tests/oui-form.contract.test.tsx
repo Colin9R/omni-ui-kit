@@ -1,0 +1,715 @@
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import {
+  OmniDrawerForm,
+  OmniDrawerSection,
+  OmniFormErrorBanner,
+  OmniFormPage,
+  OmniFormSection,
+  OmniInput,
+  OmniLookupInput,
+  OmniRepeatableCardGroup,
+  OmniUnsavedGuardModal,
+  type OmniFormErrorItem,
+  type OmniFormSectionDef,
+  type OmniLookupCandidate,
+  type OmniLookupDetailField,
+} from "../components";
+
+const STYLE_FILES = [
+  "../styles/oui-tokens.css",
+  "../styles/oui-shield.css",
+  "../styles/oui-pickers.css",
+  "../styles/oui-form.css",
+] as const;
+
+const HOSTILE_HOST_CSS = `
+body { font-size: 20px; letter-spacing: 3px; font-style: italic; color: #7e22ce; }
+h1, h2, h3 { font-size: 32px; letter-spacing: 4px; color: #dc2626; }
+ul, li { padding-left: 36px; list-style: square; }
+button { padding: 14px 20px; border-radius: 22px; font-size: 18px; text-transform: uppercase; }
+input, textarea { width: 100%; height: 48px; padding: 14px; font-size: 19px; border-radius: 16px; }
+dl, dt, dd { margin: 16px; padding: 18px; white-space: normal; }
+`;
+
+function resolveSemiFoundationCss(
+  component: "input" | "select" | "popover" | "switch",
+): string {
+  let semiEntry: string;
+  try {
+    semiEntry = fileURLToPath(
+      import.meta.resolve("@douyinfe/semi-ui/lib/es/input"),
+    );
+  } catch {
+    const cwdRequire = createRequire(resolve(process.cwd(), "package.json"));
+    semiEntry = cwdRequire.resolve("@douyinfe/semi-ui/lib/es/input");
+  }
+  const requireSemi = createRequire(semiEntry);
+  return requireSemi.resolve(
+    `@douyinfe/semi-foundation/lib/es/${component}/${component}.css`,
+  );
+}
+
+function resolveCssValue(element: Element, property: string): string {
+  const raw = getComputedStyle(element).getPropertyValue(property).trim();
+  const resolveVar = (val: string, depth: number): string => {
+    if (depth > 8) return val;
+    const match = val.match(/^var\((--[\w-]+)(?:,\s*(.+))?\)$/);
+    if (!match) return val;
+    const varName = match[1];
+    const fallback = match[2]?.trim() ?? "";
+    let cur: Element | null = element;
+    while (cur) {
+      const tokenVal = getComputedStyle(cur).getPropertyValue(varName).trim();
+      if (tokenVal) return resolveVar(tokenVal, depth + 1);
+      cur = cur.parentElement;
+    }
+    return fallback ? resolveVar(fallback, depth + 1) : val;
+  };
+  return resolveVar(raw, 0);
+}
+
+/**
+ * 提取 CSS 文件中的全部选择器（自动剥离注释、@keyframes 动画帧及 @media 包装层），
+ * 用于静态校验双锁作用域纪律。
+ */
+function extractCssSelectors(cssText: string): string[] {
+  const noComments = cssText.replace(/\/\*[\s\S]*?\*\//g, "");
+  const selectors: string[] = [];
+
+  const collectFromBlock = (source: string) => {
+    let i = 0;
+    const len = source.length;
+    while (i < len) {
+      while (i < len && /\s/.test(source[i])) i++;
+      if (i >= len) break;
+
+      const braceStart = source.indexOf("{", i);
+      if (braceStart === -1) break;
+      const prelude = source.slice(i, braceStart).trim();
+
+      // 寻找配对右花括号
+      let depth = 1;
+      let cursor = braceStart + 1;
+      while (cursor < len && depth > 0) {
+        if (source[cursor] === "{") depth++;
+        else if (source[cursor] === "}") depth--;
+        cursor++;
+      }
+      const inner = source.slice(braceStart + 1, cursor - 1);
+
+      if (prelude.startsWith("@keyframes")) {
+        // 跳过动画关键帧
+      } else if (prelude.startsWith("@media") || prelude.startsWith("@supports")) {
+        collectFromBlock(inner);
+      } else if (prelude && !prelude.startsWith("@")) {
+        for (const part of prelude.split(",")) {
+          const trimmed = part.trim();
+          if (trimmed) selectors.push(trimmed);
+        }
+      }
+      i = cursor;
+    }
+  };
+
+  collectFromBlock(noComments);
+  return selectors;
+}
+
+const SAMPLE_SECTIONS: OmniFormSectionDef[] = [
+  { id: "sec-identity", index: "01", title: "主体与登记信息" },
+  { id: "sec-contacts", index: "02", title: "联系人" },
+  { id: "sec-business", index: "03", title: "经营资料" },
+];
+
+const LOOKUP_CANDIDATES: OmniLookupCandidate[] = [
+  {
+    id: "91320594MA26X8912K",
+    title: "华东精密装备制造有限公司",
+    code: "91320594MA26X8912K",
+    subItems: ["法定代表人：张明远", "注册资本：5,000 万元人民币"],
+    statusText: "存续",
+    statusTone: "active",
+  },
+  {
+    id: "91440300319645821M",
+    title: "深圳南山精工自动化有限公司",
+    code: "91440300319645821M",
+    subItems: ["法定代表人：李思远", "注册资本：3,200 万元人民币"],
+    statusText: "在业",
+    statusTone: "active",
+  },
+  {
+    id: "91320506081234561A",
+    title: "苏州吴中旧厂制造有限公司",
+    code: "91320506081234561A",
+    subItems: ["法定代表人：王德福"],
+    statusText: "注销",
+    statusTone: "closed",
+    disabled: true,
+  },
+];
+
+const DETAIL_FIELDS: OmniLookupDetailField[] = [
+  { label: "登记主体名称", value: "华东精密装备制造有限公司" },
+  { label: "法定代表人", value: "张明远" },
+  { label: "统一社会信用代码", value: "91320594MA26X8912K", mono: true },
+  { label: "注册资本", value: "5,000 万元人民币" },
+  {
+    label: "注册地址",
+    value: "江苏省苏州市工业园区兴浦路 188 号 3 号厂房",
+    wide: true,
+  },
+];
+
+describe("omni-form-suite 四层防污染装甲与交互契约测试", () => {
+  const injectedStyles: HTMLStyleElement[] = [];
+
+  function injectCss(cssText: string): void {
+    const el = document.createElement("style");
+    el.textContent = cssText;
+    document.head.appendChild(el);
+    injectedStyles.push(el);
+  }
+
+  beforeAll(() => {
+    for (const relPath of STYLE_FILES) {
+      const absPath = fileURLToPath(new URL(relPath, import.meta.url));
+      injectCss(readFileSync(absPath, "utf8"));
+    }
+    for (const component of ["input", "select", "popover", "switch"] as const) {
+      injectCss(readFileSync(resolveSemiFoundationCss(component), "utf8"));
+    }
+    injectCss(HOSTILE_HOST_CSS);
+  });
+
+  afterEach(() => {
+    cleanup();
+  });
+
+  afterAll(() => {
+    for (const el of injectedStyles) {
+      el.remove();
+    }
+    injectedStyles.length = 0;
+  });
+
+  it("静态契约：oui-form.css 全部选择器严格双锁于 .oui-root[data-oui=\"1\"] 或 .oui-portal[data-oui-portal=\"1\"]，令牌自带回退值", () => {
+    const formCssPath = resolve(
+      dirname(fileURLToPath(import.meta.url)),
+      "../styles/oui-form.css",
+    );
+    const formCss = readFileSync(formCssPath, "utf8");
+    const selectors = extractCssSelectors(formCss);
+    expect(selectors.length).toBeGreaterThan(40);
+
+    const unlocked = selectors.filter(
+      (sel) =>
+        !sel.startsWith('.oui-root[data-oui="1"]') &&
+        !sel.startsWith('.oui-portal[data-oui-portal="1"]'),
+    );
+    expect(unlocked).toEqual([]);
+
+    // 所有 var(--oui-*) 引用均须携带默认回退值，确保脱离 oui-tokens.css 亦不崩溃
+    const varRefs = Array.from(formCss.matchAll(/var\((--oui-[\w-]+)([^)]*)\)/g));
+    expect(varRefs.length).toBeGreaterThan(20);
+    const missingFallback = varRefs
+      .filter((match) => !match[2].includes(","))
+      .map((match) => match[0]);
+    expect(missingFallback).toEqual([]);
+  });
+
+  it("OmniFormPage 恶劣宿主污染免疫、吸顶不遮挡右侧目录（rail-wrap sticky / rail-toc static）与零反向污染", () => {
+    const { container } = render(
+      <div>
+        <button type="button" className="host-native-btn">
+          宿主原生按钮
+        </button>
+
+        <OmniFormPage
+          title="新建合作企业"
+          codeBadge={
+            <>
+              KH-20261218-0026 <em>保存后自动发号</em>
+            </>
+          }
+          sections={SAMPLE_SECTIONS}
+          tipsTitle="建档规范"
+          tips={[
+            "填写企业名称后可一键检索登记主体并回填统一社会信用代码。",
+            "本页目录与规范提示整体固定跟随，永不互相覆盖。",
+          ]}
+          draftBanner={{
+            savedAt: "12:18",
+            description: "上次编辑内容尚未提交，可一键恢复或丢弃。",
+            onRestore: vi.fn(),
+            onDiscard: vi.fn(),
+          }}
+          onCancel={vi.fn()}
+          onSubmit={vi.fn()}
+        >
+          <OmniFormSection
+            id="sec-identity"
+            index="01"
+            title="主体与登记信息"
+            description="企业主体检索与基础档案"
+          >
+            <div id="field-company-name" className="is-span-2">
+              <OmniInput label="企业名称" required defaultValue="星云精密设备有限公司" />
+            </div>
+          </OmniFormSection>
+
+          <OmniFormSection
+            id="sec-contacts"
+            index="02"
+            title="联系人"
+            badge="多行明细"
+          >
+            <OmniRepeatableCardGroup
+              items={[{ id: "c1", name: "赵志刚" }]}
+              getItemKey={(item) => item.id}
+              renderItem={(item) => (
+                <OmniInput label="姓名" defaultValue={item.name} />
+              )}
+              onAdd={vi.fn()}
+              addLabel="添加联系人"
+            />
+          </OmniFormSection>
+
+          <OmniFormSection
+            id="sec-business"
+            index="03"
+            title="经营资料"
+            columns={3}
+          >
+            <OmniInput label="年销售额" defaultValue="6800" />
+            <OmniInput label="员工规模" defaultValue="320" />
+            <OmniInput label="行业分类" defaultValue="工业自动化" />
+          </OmniFormSection>
+        </OmniFormPage>
+      </div>,
+    );
+
+    const pageRoot = container.querySelector(".oui-root.oui-form-page");
+    expect(pageRoot).not.toBeNull();
+    expect(pageRoot!.getAttribute("data-oui")).toBe("1");
+    expect(pageRoot!.getAttribute("data-oui-size")).toBe("md");
+    expect(pageRoot!.getAttribute("data-oui-slot")).toBe("clean");
+    expect(pageRoot!.getAttribute("data-oui-align")).toBe("auto");
+
+    const pageStyle = getComputedStyle(pageRoot!);
+    expect(pageStyle.maxWidth).toBe("1140px");
+    expect(pageStyle.fontStyle).toBe("normal");
+    expect(["0", "0px"]).toContain(pageStyle.letterSpacing);
+    expect(resolveCssValue(pageRoot!, "font-size")).toBe("12px");
+
+    // 吸顶堆叠容器位于 .oui-form-main 左主列顶部，且 sticky top: 10px
+    const mainCol = pageRoot!.querySelector(".oui-form-main");
+    const floatingStack = mainCol?.querySelector(".oui-floating-stack");
+    expect(floatingStack).not.toBeNull();
+    expect(getComputedStyle(floatingStack!).position).toBe("sticky");
+    expect(getComputedStyle(floatingStack!).top).toBe("10px");
+
+    // 右侧目录与规范贴士同包在 .oui-rail-wrap（sticky top: 14px），内部 .oui-rail-toc 为 static
+    const railWrap = pageRoot!.querySelector(".oui-rail-wrap");
+    const railToc = railWrap?.querySelector(".oui-rail-toc");
+    const railTips = railWrap?.querySelector(".oui-rail-tips");
+    expect(railWrap).not.toBeNull();
+    expect(railToc).not.toBeNull();
+    expect(railTips).not.toBeNull();
+    expect(getComputedStyle(railWrap!).position).toBe("sticky");
+    expect(getComputedStyle(railWrap!).top).toBe("14px");
+    expect(getComputedStyle(railWrap!).alignSelf).toBe("start");
+    expect(getComputedStyle(railToc!).position).toBe("static");
+
+    // 表单按钮锁定 2px 微圆角与 32px 高度，稳压宿主 22px 圆角污染
+    const submitBtn = screen.getByRole("button", { name: "保存" });
+    expect(resolveCssValue(submitBtn, "border-radius")).toBe("2px");
+    expect(getComputedStyle(submitBtn).height).toBe("32px");
+
+    // 三列分区栅格类生效
+    const secBusiness = pageRoot!.querySelector("#sec-business .oui-axis-fields");
+    expect(secBusiness?.classList.contains("is-cols-3")).toBe(true);
+
+    // 零违禁裸字符
+    for (const btn of Array.from(pageRoot!.querySelectorAll("button"))) {
+      expect(btn.textContent).not.toMatch(/[×▾✓]/);
+    }
+
+    // 对照组：宿主原生按钮保留宿主样式，零反向污染
+    const hostBtn = container.querySelector(".host-native-btn");
+    expect(hostBtn).not.toBeNull();
+    expect(getComputedStyle(hostBtn!).borderRadius).toBe("22px");
+    expect(getComputedStyle(hostBtn!).paddingTop).toBe("14px");
+  });
+
+  it("OmniFormPage 目录切换、草稿恢复/丢弃、报错芯片跳转脉冲、多行明细卡与脏状态未保存守卫闭环", () => {
+    const onRestore = vi.fn();
+    const onDiscard = vi.fn();
+    const onJumpToField = vi.fn();
+    const onCloseErr = vi.fn();
+    const onAddContact = vi.fn();
+    const onCancel = vi.fn();
+    const onSaveDraft = vi.fn();
+    const onSubmit = vi.fn();
+
+    const errors: OmniFormErrorItem[] = [
+      {
+        key: "company",
+        label: "企业名称",
+        message: "请先检索并选择登记主体",
+        fieldId: "field-company-name",
+        sectionId: "sec-identity",
+      },
+      {
+        key: "contact-0",
+        label: "联系人 1",
+        message: "手机号格式不正确",
+        fieldId: "field-contact-0",
+        sectionId: "sec-contacts",
+      },
+    ];
+
+    const { container, rerender } = render(
+      <OmniFormPage
+        title="新建客户档案"
+        sections={SAMPLE_SECTIONS}
+        dirty
+        draftBanner={{
+          savedAt: "14:20",
+          description: "草稿含 2 处未提交修改",
+          baseChangedWarning: "远端基础记录在 14:15 已被其他成员更新",
+          onRestore,
+          onDiscard,
+        }}
+        errorBanner={{
+          errors,
+          onJumpToField,
+          onClose: onCloseErr,
+        }}
+        onCancel={onCancel}
+        onSaveDraft={onSaveDraft}
+        onSubmit={onSubmit}
+      >
+        <OmniFormSection id="sec-identity" index="01" title="主体与登记信息">
+          <div id="field-company-name">
+            <OmniInput label="企业名称" required error="请先检索并选择登记主体" />
+          </div>
+        </OmniFormSection>
+        <OmniFormSection id="sec-contacts" index="02" title="联系人">
+          <OmniRepeatableCardGroup
+            items={[{ id: "r1", name: "赵志刚" }]}
+            getItemKey={(it) => it.id}
+            getItemId={() => "field-contact-0"}
+            isItemError={() => true}
+            renderCardHeader={(_, idx) => <strong>{`联系人 ${idx + 1}`}</strong>}
+            renderItem={(it) => <OmniInput label="姓名" defaultValue={it.name} />}
+            onAdd={onAddContact}
+            addLabel="添加联系人"
+            hint="支持添加多位业务对接人"
+          />
+        </OmniFormSection>
+      </OmniFormPage>,
+    );
+
+    // 1. 草稿提示卡含保存时间与远端变更警告，操作回调正确
+    expect(screen.getByText("保存于 14:20")).not.toBeNull();
+    expect(
+      screen.getByText("远端基础记录在 14:15 已被其他成员更新"),
+    ).not.toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "恢复草稿" }));
+    fireEvent.click(screen.getByRole("button", { name: "丢弃草稿" }));
+    expect(onRestore).toHaveBeenCalledTimes(1);
+    expect(onDiscard).toHaveBeenCalledTimes(1);
+
+    // 2. 右侧目录自动点亮含错分区的红点（.has-err）
+    const identityToc = container.querySelector('.oui-toc-link[data-target="sec-identity"]');
+    const contactsToc = container.querySelector('.oui-toc-link[data-target="sec-contacts"]');
+    const businessToc = container.querySelector('.oui-toc-link[data-target="sec-business"]');
+    expect(identityToc?.classList.contains("has-err")).toBe(true);
+    expect(contactsToc?.classList.contains("has-err")).toBe(true);
+    expect(businessToc?.classList.contains("has-err")).toBe(false);
+
+    // 点击目录切换激活态
+    fireEvent.click(businessToc!);
+    expect(businessToc?.classList.contains("is-active")).toBe(true);
+    expect(identityToc?.classList.contains("is-active")).toBe(false);
+
+    // 3. 点击报错芯片触发 onJumpToField、切回目标目录并为目标字段挂载 .is-pulse
+    const chip = screen.getByRole("button", {
+      name: "企业名称：请先检索并选择登记主体",
+    });
+    fireEvent.click(chip);
+    expect(onJumpToField).toHaveBeenCalledWith(errors[0]);
+    expect(identityToc?.classList.contains("is-active")).toBe(true);
+    const pulsedField = container.querySelector("#field-company-name .oui-field");
+    expect(pulsedField?.classList.contains("is-pulse")).toBe(true);
+
+    // 关闭报错条
+    fireEvent.click(screen.getByRole("button", { name: "关闭报错提示" }));
+    expect(onCloseErr).toHaveBeenCalledTimes(1);
+
+    // 4. 多行明细卡错误红框与新增按钮
+    expect(container.querySelector("#field-contact-0.oui-contact-card.is-err-card")).not.toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "添加联系人" }));
+    expect(onAddContact).toHaveBeenCalledTimes(1);
+
+    // 5. 脏态圆点 + 点击取消拦截弹出未保存守卫（ESC 留在当前，Enter 不误丢弃，点放弃修改才触发 onCancel）
+    expect(container.querySelector(".oui-status-dot.is-dirty")).not.toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "取消" }));
+    expect(onCancel).not.toHaveBeenCalled();
+    expect(screen.getByRole("alertdialog")).not.toBeNull();
+    expect(screen.getByText("存在未保存的修改")).not.toBeNull();
+
+    // 按 Enter 绝不误触发放弃
+    fireEvent.keyDown(document, { key: "Enter" });
+    expect(onCancel).not.toHaveBeenCalled();
+
+    // 按 ESC 安全回到编辑态
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(onCancel).not.toHaveBeenCalled();
+
+    // 再次点取消并确认「放弃修改」
+    fireEvent.click(screen.getByRole("button", { name: "取消" }));
+    fireEvent.click(screen.getByRole("button", { name: "放弃修改" }));
+    expect(onCancel).toHaveBeenCalledTimes(1);
+
+    // 6. 非脏态下点击取消直接调用 onCancel，不弹出守卫
+    onCancel.mockClear();
+    rerender(
+      <OmniFormPage
+        title="新建客户档案"
+        sections={SAMPLE_SECTIONS}
+        dirty={false}
+        onCancel={onCancel}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "取消" }));
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+  });
+
+  it("OmniFormErrorBanner 纯 message 兜底模式与 OmniUnsavedGuardModal 独立使用", () => {
+    const onStay = vi.fn();
+    const onDiscard = vi.fn();
+
+    render(
+      <div className="oui-root" data-oui="1">
+        <OmniFormErrorBanner message="服务端保存超时，请稍后重试" />
+        <OmniUnsavedGuardModal open onStay={onStay} onDiscard={onDiscard} />
+      </div>,
+    );
+
+    expect(screen.getByText("服务端保存超时，请稍后重试")).not.toBeNull();
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(onStay).toHaveBeenCalledTimes(1);
+    expect(onDiscard).not.toHaveBeenCalled();
+  });
+
+  it("OmniDrawerForm：560px 默认宽度 / lg 34px 控件尺寸 / #f3f5f8 头部与脏态遮罩锁定防误关", () => {
+    const onClose = vi.fn();
+    const onSubmit = vi.fn();
+    const onMaskBlocked = vi.fn();
+
+    const { container, rerender } = render(
+      <div style={{ position: "relative", width: 960, height: 700 }}>
+        <OmniDrawerForm
+          open
+          title="快速写跟进"
+          subtitleBadge="560px 页签内抽屉"
+          dirty={false}
+          onClose={onClose}
+          onSubmit={onSubmit}
+          floatingBanner={<OmniFormErrorBanner message="请补齐必填项" />}
+        >
+          <OmniDrawerSection index="01" title="跟进记录">
+            <OmniInput label="跟进主题" size="lg" defaultValue="样品温升评审" />
+          </OmniDrawerSection>
+        </OmniDrawerForm>
+      </div>,
+    );
+
+    const layer = container.querySelector(".oui-root.oui-drawer-layer");
+    const panel = container.querySelector(".oui-root.oui-drawer-panel");
+    const head = panel?.querySelector(".oui-drawer-head");
+    const titleEl = panel?.querySelector(".oui-drawer-title");
+    const submitBtn = screen.getByRole("button", { name: "保存" });
+
+    expect(layer).not.toBeNull();
+    expect(layer!.getAttribute("data-oui")).toBe("1");
+    expect(getComputedStyle(layer!).position).toBe("absolute");
+
+    expect(panel).not.toBeNull();
+    expect(panel!.getAttribute("data-oui")).toBe("1");
+    expect(panel!.getAttribute("data-oui-size")).toBe("lg");
+    expect(resolveCssValue(panel!, "width")).toBe("560px");
+    expect(resolveCssValue(panel!, "--oui-height")).toBe("34px");
+
+    // Header 规格：#f3f5f8 背景 + 16px / 600 标题
+    expect(getComputedStyle(head!).backgroundColor).toBe("rgb(243, 245, 248)");
+    expect(getComputedStyle(titleEl!).fontSize).toBe("16px");
+    expect(getComputedStyle(titleEl!).fontWeight).toBe("600");
+
+    // lg 档位按钮 34px 高 + 2px 微圆角
+    expect(getComputedStyle(submitBtn).height).toBe("34px");
+    expect(resolveCssValue(submitBtn, "border-radius")).toBe("2px");
+
+    // 1. 非脏态点击遮罩直接关闭
+    fireEvent.click(screen.getByTestId("oui-drawer-mask"));
+    expect(onClose).toHaveBeenCalledTimes(1);
+
+    // 2. 脏态 + 传入 onMaskBlocked：点击遮罩严禁直接关闭，回调 onMaskBlocked
+    onClose.mockClear();
+    rerender(
+      <div style={{ position: "relative", width: 960, height: 700 }}>
+        <OmniDrawerForm
+          open
+          title="快速写跟进"
+          dirty
+          onClose={onClose}
+          onSubmit={onSubmit}
+          onMaskBlocked={onMaskBlocked}
+        >
+          <OmniDrawerSection index="01" title="跟进记录" columns={1}>
+            <OmniInput label="跟进主题" size="lg" />
+          </OmniDrawerSection>
+        </OmniDrawerForm>
+      </div>,
+    );
+
+    fireEvent.click(screen.getByTestId("oui-drawer-mask"));
+    expect(onClose).not.toHaveBeenCalled();
+    expect(onMaskBlocked).toHaveBeenCalledTimes(1);
+
+    // 3. 脏态 + 未传 onMaskBlocked（默认 guardOnClose=true）：点击遮罩弹出内置未保存守卫，确认放弃后才关闭
+    rerender(
+      <div style={{ position: "relative", width: 960, height: 700 }}>
+        <OmniDrawerForm
+          open
+          title="快速写跟进"
+          dirty
+          onClose={onClose}
+          onSubmit={onSubmit}
+        >
+          <OmniDrawerSection index="01" title="跟进记录">
+            <OmniInput label="跟进主题" size="lg" />
+          </OmniDrawerSection>
+        </OmniDrawerForm>
+      </div>,
+    );
+
+    fireEvent.click(screen.getByTestId("oui-drawer-mask"));
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByRole("alertdialog")).not.toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "放弃修改" }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("OmniLookupInput 主体检索回填：候选列表选择、禁用项拦截、未核验虚线态与详情网格 Popover 展开", () => {
+    const onSearch = vi.fn();
+    const onSelectCandidate = vi.fn();
+    const onRefreshDetail = vi.fn();
+    const onClearVerification = vi.fn();
+
+    const { container, rerender } = render(
+      <OmniLookupInput
+        label="企业名称"
+        required
+        value="华东精密"
+        actionLabel="检索工商"
+        candidates={LOOKUP_CANDIDATES}
+        selectedCandidateId="91320594MA26X8912K"
+        onSearch={onSearch}
+        onSelectCandidate={onSelectCandidate}
+        verifiedSummary={null}
+        unverifiedHint="暂未关联工商主体，请点击右侧检索"
+        emptyActionLabel="立即检索"
+      />,
+    );
+
+    // 1. 未核验虚线摘要条
+    const emptyBar = container.querySelector(".oui-reg-bar.is-empty");
+    expect(emptyBar).not.toBeNull();
+    expect(emptyBar!.textContent).toContain("暂未关联工商主体，请点击右侧检索");
+
+    // 2. 点击融合后缀动作按钮「检索工商」触发 onSearch 并展开带双锁的候选 Popover
+    fireEvent.click(screen.getByRole("button", { name: "检索工商" }));
+    expect(onSearch).toHaveBeenCalledWith("华东精密");
+
+    const portal = document.querySelector('.oui-portal[data-oui-portal="1"].oui-reg-portal');
+    expect(portal).not.toBeNull();
+    const options = Array.from(portal!.querySelectorAll<HTMLButtonElement>(".oui-reg-opt"));
+    expect(options).toHaveLength(3);
+
+    // 禁用项（已注销）不可选中
+    expect(options[2].disabled).toBe(true);
+    fireEvent.click(options[2]);
+    expect(onSelectCandidate).not.toHaveBeenCalled();
+
+    // 点击正常候选回填并触发回调
+    fireEvent.click(options[1]);
+    expect(onSelectCandidate).toHaveBeenCalledTimes(1);
+    expect(onSelectCandidate).toHaveBeenCalledWith(LOOKUP_CANDIDATES[1]);
+
+    // 3. 切换为已核验摘要态并展开详情 Popover（校验 dt 124px 不换行与 wide/mono 标记）
+    rerender(
+      <OmniLookupInput
+        label="企业名称"
+        required
+        value="华东精密装备制造有限公司"
+        actionLabel="检索工商"
+        candidates={LOOKUP_CANDIDATES}
+        selectedCandidateId="91320594MA26X8912K"
+        onSearch={onSearch}
+        onSelectCandidate={onSelectCandidate}
+        verifiedSummary={{
+          badgeText: "已选择登记主体",
+          statusText: "存续",
+          statusTone: "active",
+          codeText: "91320594MA26X8912K",
+          factsText: "法人：张明远 · 注册资本：5,000 万元",
+          detailTitle: "主体登记信息",
+          detailFields: DETAIL_FIELDS,
+          onRefreshDetail,
+          onClearVerification,
+        }}
+      />,
+    );
+
+    const verifiedBar = container.querySelector(".oui-reg-bar:not(.is-empty)");
+    expect(verifiedBar).not.toBeNull();
+    expect(verifiedBar!.textContent).toContain("已选择登记主体");
+    expect(verifiedBar!.textContent).toContain("91320594MA26X8912K");
+
+    // 展开详情 Popover
+    fireEvent.click(screen.getByRole("button", { name: "查看详情" }));
+    const detailPortal = document.querySelector(
+      '.oui-portal[data-oui-portal="1"].oui-reg-detail-portal',
+    );
+    expect(detailPortal).not.toBeNull();
+    expect(detailPortal!.textContent).toContain("主体登记信息");
+
+    const dtEl = detailPortal!.querySelector(".oui-reg-dl dt");
+    expect(dtEl).not.toBeNull();
+    expect(getComputedStyle(dtEl!).whiteSpace).toBe("nowrap");
+
+    const wideRow = detailPortal!.querySelector(".oui-reg-dl-row.is-wide");
+    expect(wideRow).not.toBeNull();
+    expect(wideRow!.textContent).toContain("注册地址");
+
+    const monoDd = detailPortal!.querySelector(".oui-reg-dl dd.is-mono");
+    expect(monoDd?.textContent).toBe("91320594MA26X8912K");
+
+    // 详情内刷新与摘要条清除回调
+    fireEvent.click(screen.getByRole("button", { name: "刷新信息" }));
+    expect(onRefreshDetail).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "清除" }));
+    expect(onClearVerification).toHaveBeenCalledTimes(1);
+  });
+});

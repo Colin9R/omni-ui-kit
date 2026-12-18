@@ -1,0 +1,1506 @@
+/* ============================================================================
+ * omni-ui-kit · 全局高密度抗污染表单体系样式（oui-form.css）
+ *
+ * 1. 四层防污染双锁装甲：全部规则严格收敛在 `.oui-root[data-oui="1"]` 与
+ *    `.oui-portal[data-oui-portal="1"]`（含页签内抽屉遮罩层 `.oui-drawer-layer`
+ *    与未保存关闭守卫层 `.oui-guard-layer`），绝无无锁全局样式，绝不反向污染宿主。
+ * 2. 令牌自兜底：全部复用 `oui-tokens.css` 的 `--oui-*` 变量并自带硬编码默认值，
+ *    主色 `--oui-brand` 可选桥接宿主 `--brand-primary`（默认 `#0F5EA8`）。
+ * 3. 核心架构：
+ *    - 全页去套框左轴通栏 `.oui-form-page`（`max-width: 1140px`，左 `860px` + 右 `204px`）
+ *    - 吸顶提示堆叠区 `.oui-floating-stack` 收束于左主列顶部，永不遮挡右侧目录
+ *    - 右侧目录 `.oui-rail-toc`（`position: static`）与规范贴士同包在 `.oui-rail-wrap`
+ *      统一 `sticky`，滚动永不互相覆盖
+ *    - 底部吸底保存栏 `.oui-form-footer`（左脏状态圆点 + 右 `2px` 微圆角操作按钮）
+ *    - `560px` 页签内滑出抽屉 `.oui-drawer-panel`（`lg 34px`，`position: absolute; inset: 0`）
+ *      与页签内居中守卫弹窗 `.oui-guard-modal`
+ *    - 主体检索回填复合范式（`.oui-suffix-action` / `.oui-reg-bar` / `.oui-reg-opt` / `.oui-reg-dl`）
+ *    - 多行明细分组卡 `.oui-contacts-stack` / `.oui-contact-card` 及跳转脉冲/回填动效
+ * ============================================================================ */
+
+@keyframes ouiFormFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ouiFormSlideIn {
+  from {
+    transform: translateX(28px);
+    opacity: 0.72;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes ouiFieldPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.45);
+  }
+  45% {
+    box-shadow: 0 0 0 5px rgba(220, 38, 38, 0.22);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0);
+  }
+}
+
+@keyframes ouiFieldSync {
+  0% {
+    border-color: var(--oui-brand, #0F5EA8);
+    box-shadow: 0 0 0 0 var(--oui-brand-ring, rgba(15, 94, 168, 0.16));
+    background: var(--oui-brand-soft, #eaf2fa);
+  }
+  45% {
+    border-color: var(--oui-brand, #0F5EA8);
+    box-shadow: 0 0 0 4px var(--oui-brand-ring, rgba(15, 94, 168, 0.16));
+    background: var(--oui-brand-soft, #eaf2fa);
+  }
+  100% {
+    border-color: var(--oui-border, #d1dae5);
+    box-shadow: 0 0 0 0 transparent;
+    background: var(--oui-surface, #ffffff);
+  }
+}
+
+/* ---------- 表单容器级补充令牌与防污染兜底 ---------- */
+.oui-root[data-oui="1"].oui-form-page,
+.oui-root[data-oui="1"].oui-form-footer,
+.oui-root[data-oui="1"].oui-drawer-layer,
+.oui-root[data-oui="1"].oui-drawer-panel,
+.oui-root[data-oui="1"].oui-guard-layer,
+.oui-root[data-oui="1"].oui-guard-modal,
+.oui-root[data-oui="1"].oui-lookup-wrap {
+  --oui-btn-radius: 2px;
+  --oui-form-line: #e8eff6;
+  --oui-title-color: #102a43;
+}
+
+/* ---------- 1. 表单统一商务按钮（2px 微圆角，md 32px / lg 34px / sm 26px） ---------- */
+.oui-root[data-oui="1"] .oui-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  height: 32px !important;
+  padding: 0 14px !important;
+  border-radius: var(--oui-btn-radius, 2px) !important;
+  border: 1px solid #cfd9e5 !important;
+  background: var(--oui-surface, #ffffff) !important;
+  color: #334155 !important;
+  font-family: var(--oui-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif) !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease !important;
+}
+
+.oui-root[data-oui="1"][data-oui-size="lg"] .oui-btn {
+  height: 34px !important;
+  padding: 0 16px !important;
+  font-size: 13px !important;
+}
+
+.oui-root[data-oui="1"] .oui-btn.is-sm {
+  height: 26px !important;
+  padding: 0 10px !important;
+  font-size: 12px !important;
+}
+
+.oui-root[data-oui="1"] .oui-btn:hover:not(:disabled) {
+  border-color: var(--oui-border-hover, #9cb4cc) !important;
+  color: #0f172a !important;
+  background: #f8fafd !important;
+}
+
+.oui-root[data-oui="1"] .oui-btn.is-primary {
+  background: var(--oui-brand, #0F5EA8) !important;
+  border-color: var(--oui-brand, #0F5EA8) !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+}
+
+.oui-root[data-oui="1"] .oui-btn.is-primary:hover:not(:disabled) {
+  background: var(--oui-brand-hover, #0c4d8a) !important;
+  border-color: var(--oui-brand-hover, #0c4d8a) !important;
+  color: #ffffff !important;
+}
+
+.oui-root[data-oui="1"] .oui-btn.is-danger {
+  background: var(--oui-danger, #dc2626) !important;
+  border-color: var(--oui-danger, #dc2626) !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+}
+
+.oui-root[data-oui="1"] .oui-btn.is-danger:hover:not(:disabled) {
+  background: #b91c1c !important;
+  border-color: #b91c1c !important;
+  color: #ffffff !important;
+}
+
+.oui-root[data-oui="1"] .oui-btn:disabled {
+  opacity: 0.5 !important;
+  cursor: not-allowed !important;
+}
+
+/* ---------- 2. OmniFormPage 全页去套框左轴骨架 ---------- */
+.oui-root[data-oui="1"].oui-form-page {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  max-width: 1140px !important;
+  margin: 0 auto !important;
+  padding: 20px 28px 0 !important;
+  background: var(--oui-surface, #ffffff) !important;
+  min-width: 0 !important;
+}
+
+.oui-root[data-oui="1"] .oui-form-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 10px 16px !important;
+  padding-bottom: 14px !important;
+  border-bottom: 1px solid var(--oui-line, #eef1f6) !important;
+  margin-bottom: 14px !important;
+}
+
+.oui-root[data-oui="1"] .oui-form-header-left {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 10px !important;
+  min-width: 0 !important;
+}
+
+.oui-root[data-oui="1"] .oui-form-title {
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 17px !important;
+  font-weight: 600 !important;
+  line-height: 24px !important;
+  color: var(--oui-title-color, #102a43) !important;
+}
+
+.oui-root[data-oui="1"] .oui-code-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  height: 22px !important;
+  padding: 0 8px !important;
+  border-radius: 3px !important;
+  background: #f1f5f9 !important;
+  border: 1px solid var(--oui-hairline, #e2e8f0) !important;
+  color: #475569 !important;
+  font-size: 11px !important;
+  line-height: 1 !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
+  font-variant-numeric: tabular-nums !important;
+  white-space: nowrap !important;
+}
+
+.oui-root[data-oui="1"] .oui-code-pill em {
+  font-style: normal !important;
+  color: var(--oui-brand, #0F5EA8) !important;
+  font-weight: 600 !important;
+  font-family: var(--oui-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif) !important;
+}
+
+.oui-root[data-oui="1"] .oui-form-header-right {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+}
+
+/* ---------- 3. 吸顶悬浮提示堆叠区（收束于左主列内，绝不遮挡右侧目录） ---------- */
+.oui-root[data-oui="1"] .oui-floating-stack {
+  position: sticky !important;
+  top: 10px !important;
+  z-index: 35 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  margin-bottom: 14px !important;
+}
+
+.oui-root[data-oui="1"] .oui-floating-stack:empty {
+  display: none !important;
+  margin: 0 !important;
+}
+
+.oui-root[data-oui="1"] .oui-banner {
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 10px 14px !important;
+  padding: 10px 14px !important;
+  border-radius: var(--oui-radius, 4px) !important;
+  backdrop-filter: blur(8px) !important;
+}
+
+.oui-root[data-oui="1"] .oui-banner.is-draft {
+  background: linear-gradient(90deg, rgba(254, 240, 184, 0.97) 0%, rgba(254, 246, 212, 0.97) 100%) !important;
+  border: 1px solid #e59a28 !important;
+  border-left: 4px solid #b45309 !important;
+  color: #5c2d06 !important;
+  box-shadow: 0 8px 22px rgba(146, 64, 14, 0.16) !important;
+}
+
+.oui-root[data-oui="1"] .oui-banner.is-error {
+  background: linear-gradient(90deg, rgba(254, 226, 226, 0.97) 0%, rgba(254, 236, 236, 0.97) 100%) !important;
+  border: 1px solid #ef4444 !important;
+  border-left: 4px solid #b91c1c !important;
+  color: #7f1d1d !important;
+  box-shadow: 0 8px 22px rgba(185, 28, 28, 0.16) !important;
+}
+
+.oui-root[data-oui="1"] .oui-banner-main {
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 9px !important;
+  flex: 1 1 240px !important;
+  min-width: 0 !important;
+}
+
+.oui-root[data-oui="1"] .oui-banner-icon {
+  flex-shrink: 0 !important;
+  margin-top: 2px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.oui-root[data-oui="1"] .oui-banner.is-draft .oui-banner-icon {
+  color: #b45309 !important;
+}
+
+.oui-root[data-oui="1"] .oui-banner.is-error .oui-banner-icon {
+  color: #b91c1c !important;
+}
+
+.oui-root[data-oui="1"] .oui-banner-body {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+
+.oui-root[data-oui="1"] .oui-banner-headline {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 6px 8px !important;
+}
+
+.oui-root[data-oui="1"] .oui-banner-title {
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  line-height: 18px !important;
+}
+
+.oui-root[data-oui="1"] .oui-banner-time {
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  line-height: 18px !important;
+  padding: 0 6px !important;
+  border-radius: 2px !important;
+  background: rgba(180, 83, 9, 0.16) !important;
+  color: #78350f !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+.oui-root[data-oui="1"] .oui-banner-desc {
+  margin-top: 2px !important;
+  font-size: 12px !important;
+  line-height: 18px !important;
+}
+
+.oui-root[data-oui="1"] .oui-banner-warn-note {
+  margin-top: 5px !important;
+  padding: 4px 8px !important;
+  border-radius: 3px !important;
+  background: rgba(180, 83, 9, 0.12) !important;
+  color: #78350f !important;
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+  line-height: 17px !important;
+}
+
+.oui-root[data-oui="1"] .oui-banner-actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  flex-shrink: 0 !important;
+}
+
+.oui-root[data-oui="1"] .oui-draft-restore {
+  height: 26px !important;
+  padding: 0 11px !important;
+  border-radius: var(--oui-btn-radius, 2px) !important;
+  border: 1px solid #b45309 !important;
+  background: #b45309 !important;
+  color: #ffffff !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.oui-root[data-oui="1"] .oui-draft-restore:hover:not(:disabled) {
+  background: #92400e !important;
+  border-color: #92400e !important;
+}
+
+.oui-root[data-oui="1"] .oui-draft-discard {
+  height: 26px !important;
+  padding: 0 10px !important;
+  border-radius: var(--oui-btn-radius, 2px) !important;
+  border: 1px solid #d97706 !important;
+  background: var(--oui-surface, #ffffff) !important;
+  color: #78350f !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.oui-root[data-oui="1"] .oui-draft-discard:hover:not(:disabled) {
+  background: #fef3c7 !important;
+}
+
+.oui-root[data-oui="1"] .oui-draft-restore:disabled,
+.oui-root[data-oui="1"] .oui-draft-discard:disabled {
+  opacity: 0.5 !important;
+  cursor: not-allowed !important;
+}
+
+.oui-root[data-oui="1"] .oui-err-jump-list {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 5px !important;
+  margin-top: 6px !important;
+}
+
+.oui-root[data-oui="1"] .oui-err-chip {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  min-height: 22px !important;
+  padding: 2px 8px !important;
+  border-radius: 3px !important;
+  border: 1px solid #fca5a5 !important;
+  background: var(--oui-surface, #ffffff) !important;
+  color: #b91c1c !important;
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+  line-height: 16px !important;
+  cursor: pointer !important;
+}
+
+.oui-root[data-oui="1"] .oui-err-chip:hover {
+  background: #fee2e2 !important;
+  border-color: var(--oui-danger, #dc2626) !important;
+}
+
+.oui-root[data-oui="1"] .oui-banner-close {
+  width: 22px !important;
+  height: 22px !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: #991b1b !important;
+  border-radius: 3px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  padding: 0 !important;
+  flex-shrink: 0 !important;
+}
+
+.oui-root[data-oui="1"] .oui-banner-close:hover {
+  background: rgba(185, 28, 28, 0.12) !important;
+}
+
+/* ---------- 4. 主体两栏（左 860px 通栏左轴 + 右 204px 整体固定目录+贴士） ---------- */
+.oui-root[data-oui="1"] .oui-form-layout {
+  display: grid !important;
+  grid-template-columns: minmax(0, 860px) 204px !important;
+  gap: 0 28px !important;
+  align-items: start !important;
+  flex: 1 1 auto !important;
+  padding-bottom: 24px !important;
+}
+
+.oui-root[data-oui="1"] .oui-form-layout.is-single-col {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+.oui-root[data-oui="1"] .oui-form-main {
+  min-width: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.oui-root[data-oui="1"] .oui-axis-row {
+  display: grid !important;
+  grid-template-columns: 140px minmax(0, 1fr) !important;
+  gap: 24px !important;
+  padding: 20px 0 !important;
+  border-bottom: 1px solid var(--oui-line, #eef1f6) !important;
+  scroll-margin-top: 76px !important;
+}
+
+.oui-root[data-oui="1"] .oui-axis-row:first-of-type {
+  padding-top: 8px !important;
+}
+
+.oui-root[data-oui="1"] .oui-axis-row:last-child {
+  border-bottom: 0 !important;
+  padding-bottom: 10px !important;
+}
+
+.oui-root[data-oui="1"] .oui-axis-meta {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  padding-top: 4px !important;
+  min-width: 0 !important;
+}
+
+.oui-root[data-oui="1"] .oui-axis-idx {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  color: var(--oui-brand, #0F5EA8) !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+
+.oui-root[data-oui="1"] .oui-axis-exempt {
+  font-family: var(--oui-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif) !important;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  color: #0369a1 !important;
+  background: #e0f2fe !important;
+  padding: 1px 5px !important;
+  border-radius: 2px !important;
+  line-height: 14px !important;
+}
+
+.oui-root[data-oui="1"] .oui-axis-title {
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  color: var(--oui-title-color, #102a43) !important;
+  line-height: 20px !important;
+}
+
+.oui-root[data-oui="1"] .oui-axis-desc {
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 11.5px !important;
+  color: #64748b !important;
+  line-height: 17px !important;
+}
+
+.oui-root[data-oui="1"] .oui-axis-fields {
+  min-width: 0 !important;
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 12px 14px !important;
+}
+
+.oui-root[data-oui="1"] .oui-axis-fields.is-cols-1 {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+.oui-root[data-oui="1"] .oui-axis-fields.is-cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+
+.oui-root[data-oui="1"] .oui-axis-fields .is-span-2,
+.oui-root[data-oui="1"] .oui-axis-fields .is-span-full {
+  grid-column: 1 / -1 !important;
+}
+
+.oui-root[data-oui="1"] .oui-grid-3 {
+  grid-column: 1 / -1 !important;
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 12px 14px !important;
+}
+
+/* ---------- 5. 右侧整体固定导航栏（目录 static + 贴士同包 .oui-rail-wrap sticky） ---------- */
+.oui-root[data-oui="1"] .oui-rail-wrap {
+  position: sticky !important;
+  top: 14px !important;
+  align-self: start !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  min-width: 0 !important;
+}
+
+.oui-root[data-oui="1"] .oui-rail-toc {
+  position: static !important;
+  border: 1px solid var(--oui-line, #eef1f6) !important;
+  border-radius: var(--oui-radius, 4px) !important;
+  background: var(--oui-surface-soft, #fafcfe) !important;
+  padding: 12px 10px !important;
+}
+
+.oui-root[data-oui="1"] .oui-rail-title {
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  color: #475569 !important;
+  padding: 0 6px 8px !important;
+  border-bottom: 1px solid var(--oui-form-line, #e8eff6) !important;
+  margin-bottom: 6px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+}
+
+.oui-root[data-oui="1"] .oui-rail-meta {
+  font-size: 10.5px !important;
+  font-weight: 400 !important;
+  color: #94a3b8 !important;
+}
+
+.oui-root[data-oui="1"] .oui-toc-list {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+}
+
+.oui-root[data-oui="1"] .oui-toc-link {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+  width: 100% !important;
+  border: 0 !important;
+  background: transparent !important;
+  padding: 6px 8px !important;
+  border-radius: 3px !important;
+  border-left: 2px solid transparent !important;
+  color: #475569 !important;
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  line-height: 18px !important;
+  text-align: left !important;
+  cursor: pointer !important;
+  transition: background-color 0.12s ease, color 0.12s ease !important;
+}
+
+.oui-root[data-oui="1"] .oui-toc-link:hover {
+  background: #eef4fa !important;
+  color: #0f172a !important;
+}
+
+.oui-root[data-oui="1"] .oui-toc-link.is-active {
+  background: var(--oui-brand-soft, #eaf2fa) !important;
+  color: var(--oui-brand, #0F5EA8) !important;
+  border-left-color: var(--oui-brand, #0F5EA8) !important;
+  font-weight: 600 !important;
+}
+
+.oui-root[data-oui="1"] .oui-toc-left {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  min-width: 0 !important;
+}
+
+.oui-root[data-oui="1"] .oui-toc-num {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
+  font-size: 10.5px !important;
+  opacity: 0.72 !important;
+  flex-shrink: 0 !important;
+}
+
+.oui-root[data-oui="1"] .oui-toc-err-dot {
+  width: 6px !important;
+  height: 6px !important;
+  border-radius: 50% !important;
+  background: var(--oui-danger, #dc2626) !important;
+  display: none !important;
+  flex-shrink: 0 !important;
+}
+
+.oui-root[data-oui="1"] .oui-toc-link.has-err .oui-toc-err-dot {
+  display: inline-block !important;
+}
+
+.oui-root[data-oui="1"] .oui-rail-tips {
+  border: 1px solid var(--oui-line, #eef1f6) !important;
+  border-radius: var(--oui-radius, 4px) !important;
+  background: var(--oui-surface, #ffffff) !important;
+  padding: 12px !important;
+}
+
+.oui-root[data-oui="1"] .oui-tips-list {
+  margin: 0 !important;
+  padding: 0 !important;
+  list-style: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 7px !important;
+}
+
+.oui-root[data-oui="1"] .oui-tips-list li {
+  font-size: 11.5px !important;
+  line-height: 1.5 !important;
+  color: var(--oui-muted, #5c6b7f) !important;
+  padding-left: 11px !important;
+  position: relative !important;
+}
+
+.oui-root[data-oui="1"] .oui-tips-list li::before {
+  content: "" !important;
+  position: absolute !important;
+  left: 0 !important;
+  top: 6px !important;
+  width: 4px !important;
+  height: 4px !important;
+  border-radius: 50% !important;
+  background: var(--oui-brand, #0F5EA8) !important;
+  opacity: 0.65 !important;
+}
+
+/* ---------- 6. 底部吸底操作栏（Sticky Save Bar） ---------- */
+.oui-root[data-oui="1"] .oui-form-footer,
+.oui-root[data-oui="1"].oui-form-footer {
+  position: sticky !important;
+  bottom: 0 !important;
+  flex-shrink: 0 !important;
+  min-height: 52px !important;
+  padding: 10px 28px !important;
+  margin: 0 -28px !important;
+  background: rgba(255, 255, 255, 0.96) !important;
+  backdrop-filter: blur(8px) !important;
+  border-top: 1px solid #dce4ee !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 10px 12px !important;
+  z-index: 25 !important;
+}
+
+.oui-root[data-oui="1"].oui-form-footer {
+  margin: 0 !important;
+}
+
+.oui-root[data-oui="1"] .oui-dirty-status {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  font-size: 12px !important;
+  color: var(--oui-muted, #5c6b7f) !important;
+}
+
+.oui-root[data-oui="1"] .oui-status-dot {
+  width: 7px !important;
+  height: 7px !important;
+  border-radius: 50% !important;
+  background: #16a34a !important;
+  flex-shrink: 0 !important;
+}
+
+.oui-root[data-oui="1"] .oui-status-dot.is-dirty {
+  background: #d97706 !important;
+  box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.18) !important;
+}
+
+.oui-root[data-oui="1"] .oui-footer-actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin-left: auto !important;
+}
+
+/* ---------- 7. 报错跳转脉冲 & 自动回填高亮动效 ---------- */
+.oui-root[data-oui="1"] .is-pulse .oui-shell,
+.oui-root[data-oui="1"] .is-pulse .semi-select.oui-semi-select,
+.oui-root[data-oui="1"] .is-pulse .oui-trigger,
+.oui-root[data-oui="1"] .is-pulse .oui-textarea-box,
+.oui-root[data-oui="1"].is-pulse .oui-shell,
+.oui-root[data-oui="1"].is-pulse .semi-select.oui-semi-select {
+  animation: ouiFieldPulse 1.1s ease 1 !important;
+}
+
+.oui-root[data-oui="1"] .is-synced .oui-shell,
+.oui-root[data-oui="1"] .is-synced .semi-select.oui-semi-select,
+.oui-root[data-oui="1"] .is-synced .oui-trigger,
+.oui-root[data-oui="1"].is-synced .oui-shell,
+.oui-root[data-oui="1"].is-synced .semi-select.oui-semi-select {
+  animation: ouiFieldSync 1.15s ease 1 !important;
+}
+
+/* ---------- 8. 主体检索回填复合样式（融合后缀动作按钮 + 摘要条 + 候选/详情浮层） ---------- */
+.oui-root[data-oui="1"].oui-lookup-wrap {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+.oui-root[data-oui="1"] .oui-suffix-pill {
+  flex-shrink: 0 !important;
+  margin-right: 7px !important;
+  height: 18px !important;
+  padding: 0 6px !important;
+  border-radius: 3px !important;
+  background: #eef2f6 !important;
+  color: #64748b !important;
+  font-size: 10.5px !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  white-space: nowrap !important;
+}
+
+.oui-root[data-oui="1"] .oui-suffix-pill.is-synced {
+  background: #ecfdf5 !important;
+  color: #15803d !important;
+  border: 1px solid #bbf7d0 !important;
+}
+
+.oui-root[data-oui="1"] .oui-suffix-slot:has(> .oui-suffix-action) {
+  align-self: stretch !important;
+  padding-right: 0 !important;
+}
+
+.oui-root[data-oui="1"] .oui-suffix-action {
+  flex-shrink: 0 !important;
+  align-self: stretch !important;
+  min-height: calc(var(--oui-height, 32px) - 2px) !important;
+  padding: 0 11px !important;
+  border: 0 !important;
+  border-left: 1px solid var(--oui-prefix-border, #e6ecf4) !important;
+  border-radius: 0 !important;
+  background: #f8fafd !important;
+  color: var(--oui-brand, #0F5EA8) !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  white-space: nowrap !important;
+  transition: background-color 0.12s ease !important;
+}
+
+.oui-root[data-oui="1"] .oui-suffix-action:hover:not(:disabled) {
+  background: var(--oui-brand-soft, #eaf2fa) !important;
+}
+
+.oui-root[data-oui="1"] .oui-suffix-action:disabled {
+  opacity: 0.45 !important;
+  cursor: not-allowed !important;
+}
+
+/* 单行紧凑主体核验摘要条 */
+.oui-root[data-oui="1"] .oui-reg-bar {
+  margin-top: 6px !important;
+  min-height: 30px !important;
+  padding: 4px 10px !important;
+  border-radius: var(--oui-radius, 4px) !important;
+  border: 1px solid #dce8f5 !important;
+  background: #f7fafd !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 6px 10px !important;
+  font-size: 11.5px !important;
+  color: #334155 !important;
+}
+
+.oui-root[data-oui="1"] .oui-reg-bar.is-empty {
+  border-style: dashed !important;
+  border-color: #cbd8e6 !important;
+  background: var(--oui-surface-soft, #fafcfe) !important;
+  color: #64748b !important;
+}
+
+.oui-root[data-oui="1"] .oui-reg-bar-left {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  min-width: 0 !important;
+  flex: 1 1 240px !important;
+}
+
+.oui-root[data-oui="1"] .oui-reg-verified {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  height: 19px !important;
+  padding: 0 6px !important;
+  border-radius: 3px !important;
+  background: var(--oui-brand-soft, #eaf2fa) !important;
+  color: var(--oui-brand, #0F5EA8) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  flex-shrink: 0 !important;
+}
+
+.oui-root[data-oui="1"] .oui-reg-status-tag {
+  display: inline-flex !important;
+  align-items: center !important;
+  height: 19px !important;
+  padding: 0 6px !important;
+  border-radius: 3px !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  background: #ecfdf5 !important;
+  color: #15803d !important;
+  border: 1px solid #bbf7d0 !important;
+  flex-shrink: 0 !important;
+}
+
+.oui-root[data-oui="1"] .oui-reg-status-tag.is-closed {
+  background: #f1f5f9 !important;
+  color: #64748b !important;
+  border-color: #cbd5e1 !important;
+}
+
+.oui-root[data-oui="1"] .oui-reg-code-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
+  font-size: 11px !important;
+  color: #334155 !important;
+  background: #eef3f9 !important;
+  padding: 1px 6px !important;
+  border-radius: 3px !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+.oui-root[data-oui="1"] .oui-reg-facts {
+  color: var(--oui-muted, #5c6b7f) !important;
+  font-size: 11.5px !important;
+}
+
+.oui-root[data-oui="1"] .oui-reg-bar-actions {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 2px !important;
+  flex-shrink: 0 !important;
+}
+
+.oui-root[data-oui="1"] .oui-reg-link {
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--oui-brand, #0F5EA8) !important;
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+  line-height: 18px !important;
+  padding: 2px 6px !important;
+  border-radius: 3px !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+}
+
+.oui-root[data-oui="1"] .oui-reg-link:hover:not(:disabled) {
+  background: var(--oui-brand-soft, #eaf2fa) !important;
+}
+
+.oui-root[data-oui="1"] .oui-reg-link.is-muted {
+  color: #64748b !important;
+}
+
+.oui-root[data-oui="1"] .oui-reg-link.is-muted:hover:not(:disabled) {
+  background: var(--oui-option-hover, #eef2f7) !important;
+  color: var(--oui-danger, #dc2626) !important;
+}
+
+.oui-root[data-oui="1"] .oui-reg-link:disabled {
+  opacity: 0.45 !important;
+  cursor: not-allowed !important;
+}
+
+/* ---------- 9. Portal 候选浮层与详情网格 Popover（双锁 .oui-portal[data-oui-portal="1"]） ---------- */
+.oui-portal[data-oui-portal="1"] .oui-reg-panel {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  background: var(--oui-surface, #ffffff) !important;
+  border: 1px solid var(--oui-panel-border, #dfe5ec) !important;
+  border-radius: var(--oui-panel-radius, 2px) !important;
+  box-shadow: var(--oui-shadow-panel, 0 8px 24px rgba(16, 42, 67, 0.12)) !important;
+  overflow: hidden !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-reg-cap {
+  padding: 6px 12px !important;
+  background: #f8fafd !important;
+  border-bottom: 1px solid var(--oui-line, #eef1f6) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  font-size: 11px !important;
+  color: #64748b !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-reg-list {
+  max-height: 270px !important;
+  overflow-y: auto !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-reg-empty {
+  padding: 20px 14px !important;
+  text-align: center !important;
+  color: #94a3b8 !important;
+  font-size: 12px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-reg-opt {
+  width: 100% !important;
+  border: 0 !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+  background: var(--oui-surface, #ffffff) !important;
+  padding: 8px 12px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  text-align: left !important;
+  cursor: pointer !important;
+  transition: background-color 0.1s ease !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-reg-opt:last-child {
+  border-bottom: 0 !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-reg-opt:hover:not(.is-disabled):not(:disabled) {
+  background: #f4f8fc !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-reg-opt.is-selected {
+  background: var(--oui-brand-soft, #eaf2fa) !important;
+  box-shadow: inset 3px 0 0 var(--oui-brand, #0F5EA8) !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-reg-opt.is-disabled,
+.oui-portal[data-oui-portal="1"] .oui-reg-opt:disabled {
+  background: #fafbfc !important;
+  opacity: 0.62 !important;
+  cursor: not-allowed !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-reg-opt-main {
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-reg-opt-title {
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  color: #102a43 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-reg-opt-sub {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 4px 10px !important;
+  font-size: 11px !important;
+  color: #64748b !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-reg-opt-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
+  color: #475569 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-reg-opt-right {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  flex-shrink: 0 !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-reg-opt-check {
+  color: var(--oui-brand, #0F5EA8) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-reg-st {
+  height: 19px !important;
+  padding: 0 6px !important;
+  border-radius: 3px !important;
+  font-size: 10.5px !important;
+  font-weight: 500 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  background: #ecfdf5 !important;
+  color: #15803d !important;
+  border: 1px solid #bbf7d0 !important;
+  white-space: nowrap !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-reg-st.is-closed {
+  background: #f1f5f9 !important;
+  color: #64748b !important;
+  border-color: #cbd5e1 !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-reg-pop-head {
+  padding: 9px 14px !important;
+  background: #f8fafd !important;
+  border-bottom: 1px solid var(--oui-hairline, #e2e8f0) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-reg-pop-title {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: #102a43 !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-reg-pop-actions {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  flex-shrink: 0 !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-reg-pop-body {
+  padding: 12px 14px 14px !important;
+  max-height: 440px !important;
+  overflow-y: auto !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-reg-dl {
+  margin: 0 !important;
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  border: 1px solid var(--oui-hairline, #e2e8f0) !important;
+  border-radius: var(--oui-radius, 4px) !important;
+  overflow: hidden !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-reg-dl-row {
+  display: grid !important;
+  grid-template-columns: 124px minmax(0, 1fr) !important;
+  border-bottom: 1px solid #eef2f7 !important;
+  font-size: 12px !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-reg-dl-row.is-wide {
+  grid-column: 1 / -1 !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-reg-dl-row:last-child {
+  border-bottom: 0 !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-reg-dl dt {
+  margin: 0 !important;
+  padding: 6px 10px !important;
+  background: var(--oui-prefix-bg, #f6f8fb) !important;
+  color: var(--oui-muted, #5c6b7f) !important;
+  font-weight: 500 !important;
+  border-right: 1px solid #eef2f7 !important;
+  white-space: nowrap !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-reg-dl dd {
+  margin: 0 !important;
+  padding: 6px 10px !important;
+  color: var(--oui-text, #1d2129) !important;
+  overflow-wrap: anywhere !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-reg-dl dd.is-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-reg-link-btn {
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--oui-brand, #0F5EA8) !important;
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+  padding: 2px 6px !important;
+  border-radius: 3px !important;
+  cursor: pointer !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-reg-link-btn:hover {
+  background: var(--oui-brand-soft, #eaf2fa) !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-reg-link-btn.is-muted {
+  color: var(--oui-muted, #5c6b7f) !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-hl {
+  background: rgba(250, 204, 21, 0.35) !important;
+  border-radius: 2px !important;
+  padding: 0 1px !important;
+  color: inherit !important;
+}
+
+/* ---------- 10. 多行明细紧凑分组卡（OmniRepeatableCardGroup） ---------- */
+.oui-root[data-oui="1"] .oui-contacts-stack {
+  grid-column: 1 / -1 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+.oui-root[data-oui="1"] .oui-contact-card {
+  border: 1px solid #e2eaf2 !important;
+  border-radius: var(--oui-radius, 4px) !important;
+  background: #fcfdff !important;
+  padding: 10px 12px 12px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+}
+
+.oui-root[data-oui="1"] .oui-contact-card.is-err-card {
+  border-color: #fca5a5 !important;
+  background: #fffcfc !important;
+}
+
+.oui-root[data-oui="1"] .oui-contact-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  padding-bottom: 7px !important;
+  border-bottom: 1px solid #eef2f7 !important;
+}
+
+.oui-root[data-oui="1"] .oui-contact-head-left {
+  display: flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  min-width: 0 !important;
+}
+
+.oui-root[data-oui="1"] .oui-contact-head strong {
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  color: var(--oui-title-color, #102a43) !important;
+}
+
+.oui-root[data-oui="1"] .oui-contact-hint {
+  font-size: 11px !important;
+  color: var(--oui-subtle, #8499ad) !important;
+}
+
+.oui-root[data-oui="1"] .oui-contact-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 9px 12px !important;
+}
+
+.oui-root[data-oui="1"] .oui-contact-grid.is-cols-1 {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+.oui-root[data-oui="1"] .oui-contact-grid .is-span-2,
+.oui-root[data-oui="1"] .oui-contact-grid .is-span-full {
+  grid-column: 1 / -1 !important;
+}
+
+.oui-root[data-oui="1"] .oui-contact-add-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 8px 10px !important;
+}
+
+/* ---------- 11. OmniDrawerForm（560px 页签内右滑抽屉，lg 34px，绝不覆盖 oui-table.css） ---------- */
+.oui-root[data-oui="1"].oui-drawer-layer {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 60 !important;
+  display: none !important;
+  justify-content: flex-end !important;
+  overflow: hidden !important;
+}
+
+.oui-root[data-oui="1"].oui-drawer-layer.is-open {
+  display: flex !important;
+}
+
+.oui-root[data-oui="1"].oui-drawer-layer > .oui-drawer-mask {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 1 !important;
+  background: rgba(15, 23, 42, 0.36) !important;
+  animation: ouiFormFadeIn 0.16s ease !important;
+}
+
+.oui-root[data-oui="1"].oui-drawer-panel {
+  position: relative !important;
+  z-index: 2 !important;
+  width: var(--oui-drawer-width, 560px) !important;
+  max-width: 100% !important;
+  height: 100% !important;
+  background: var(--oui-surface, #ffffff) !important;
+  box-shadow: -8px 0 28px rgba(16, 42, 67, 0.16) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  animation: ouiFormSlideIn 0.18s ease !important;
+}
+
+.oui-root[data-oui="1"].oui-drawer-panel .oui-drawer-head {
+  flex-shrink: 0 !important;
+  padding: 15px 24px !important;
+  background: #f3f5f8 !important;
+  border-bottom: 1px solid var(--oui-hairline, #e2e8f0) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+}
+
+.oui-root[data-oui="1"].oui-drawer-panel .oui-drawer-head-left {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 9px !important;
+  min-width: 0 !important;
+}
+
+.oui-root[data-oui="1"].oui-drawer-panel .oui-drawer-title {
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  color: var(--oui-title-color, #102a43) !important;
+  line-height: 22px !important;
+}
+
+.oui-root[data-oui="1"].oui-drawer-panel .oui-drawer-close {
+  width: 28px !important;
+  height: 28px !important;
+  border: 0 !important;
+  border-radius: 3px !important;
+  background: transparent !important;
+  color: #64748b !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  padding: 0 !important;
+  flex-shrink: 0 !important;
+}
+
+.oui-root[data-oui="1"].oui-drawer-panel .oui-drawer-close:hover {
+  background: var(--oui-hairline, #e2e8f0) !important;
+  color: #0f172a !important;
+}
+
+.oui-root[data-oui="1"].oui-drawer-panel .oui-drawer-body {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  padding: 20px 24px 24px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 18px !important;
+}
+
+.oui-root[data-oui="1"].oui-drawer-panel .oui-drawer-section {
+  display: flex !important;
+  flex-direction: column !important;
+  min-width: 0 !important;
+}
+
+.oui-root[data-oui="1"].oui-drawer-panel .oui-drawer-sec-head {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding-bottom: 7px !important;
+  border-bottom: 1px solid var(--oui-form-line, #e8eff6) !important;
+  margin-bottom: 12px !important;
+}
+
+.oui-root[data-oui="1"].oui-drawer-panel .oui-drawer-sec-head strong {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: var(--oui-title-color, #102a43) !important;
+}
+
+.oui-root[data-oui="1"].oui-drawer-panel .oui-drawer-sec-extra {
+  margin-left: auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+
+.oui-root[data-oui="1"].oui-drawer-panel .oui-drawer-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+}
+
+.oui-root[data-oui="1"].oui-drawer-panel .oui-drawer-grid.is-cols-1 {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+.oui-root[data-oui="1"].oui-drawer-panel .oui-drawer-grid .is-span-2,
+.oui-root[data-oui="1"].oui-drawer-panel .oui-drawer-grid .is-span-full {
+  grid-column: 1 / -1 !important;
+}
+
+.oui-root[data-oui="1"].oui-drawer-panel .oui-drawer-foot {
+  flex-shrink: 0 !important;
+  padding: 12px 24px !important;
+  background: var(--oui-surface, #ffffff) !important;
+  border-top: 1px solid var(--oui-hairline, #e2e8f0) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+}
+
+.oui-root[data-oui="1"].oui-drawer-panel .oui-drawer-hint {
+  font-size: 11.5px !important;
+  color: #64748b !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+
+/* ---------- 12. 页签内居中未保存关闭守卫 Modal（双锁 .oui-guard-layer） ---------- */
+.oui-root[data-oui="1"].oui-guard-layer {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 90 !important;
+  background: rgba(15, 23, 42, 0.42) !important;
+  display: none !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 20px !important;
+}
+
+.oui-root[data-oui="1"].oui-guard-layer.is-open {
+  display: flex !important;
+}
+
+.oui-root[data-oui="1"].oui-guard-modal {
+  width: 400px !important;
+  max-width: 100% !important;
+  background: var(--oui-surface, #ffffff) !important;
+  border-radius: 6px !important;
+  border: 1px solid #dce4ee !important;
+  box-shadow: 0 20px 44px rgba(15, 23, 42, 0.24) !important;
+  overflow: hidden !important;
+  animation: ouiFormFadeIn 0.14s ease !important;
+}
+
+.oui-root[data-oui="1"] .oui-guard-body {
+  padding: 20px 22px 16px !important;
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 12px !important;
+}
+
+.oui-root[data-oui="1"] .oui-guard-icon {
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 50% !important;
+  background: #fef3c7 !important;
+  color: #b45309 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+}
+
+.oui-root[data-oui="1"] .oui-guard-content {
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+}
+
+.oui-root[data-oui="1"] .oui-guard-title {
+  font-size: 14.5px !important;
+  font-weight: 600 !important;
+  color: var(--oui-title-color, #102a43) !important;
+  line-height: 22px !important;
+  margin: 0 0 5px !important;
+}
+
+.oui-root[data-oui="1"] .oui-guard-desc {
+  font-size: 12.5px !important;
+  color: var(--oui-muted, #5c6b7f) !important;
+  line-height: 1.55 !important;
+  margin: 0 !important;
+}
+
+.oui-root[data-oui="1"] .oui-guard-foot {
+  padding: 12px 22px !important;
+  background: #f8fafd !important;
+  border-top: 1px solid var(--oui-form-line, #e8eff6) !important;
+  display: flex !important;
+  justify-content: flex-end !important;
+  gap: 8px !important;
+}
+
+/* ---------- 13. 响应式降档（窄视口隐藏右侧目录栏，保持单列流式填充） ---------- */
+@media (max-width: 1080px) {
+  .oui-root[data-oui="1"] .oui-form-layout {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .oui-root[data-oui="1"] .oui-rail-wrap {
+    display: none !important;
+  }
+}

@@ -296,6 +296,7 @@ omni-ui-kit · 3 步快速接入指南
     import "${targetDisplay}/styles/oui-shield.css";
     import "${targetDisplay}/styles/oui-pickers.css";
     import "${targetDisplay}/styles/oui-table.css";
+    import "${targetDisplay}/styles/oui-form.css";
 
   随后直接按需使用 Omni* 组件：
 
@@ -307,6 +308,9 @@ omni-ui-kit · 3 步快速接入指南
       OmniOrgMemberPicker,
       OmniCascader,
       OmniDataTable,
+      OmniFormPage,
+      OmniDrawerForm,
+      OmniLookupInput,
       OmniResponsiveSvg,
     } from "${targetDisplay}/components";
 
@@ -334,13 +338,13 @@ omni-ui-kit · 3 步快速接入指南
 第 3 步：运行抗污染自动化契约单测验证
   ${
     opts.withTests
-      ? `执行以下命令确认双锁作用域、样式隔离与基础/列表交互全部通过：
+      ? `执行以下命令确认双锁作用域、样式隔离与基础/列表/表单交互全部通过：
 
-    pnpm exec vitest run ${targetDisplay}/tests/oui-shield.contract.test.tsx ${targetDisplay}/tests/oui-table.contract.test.tsx`
+    pnpm exec vitest run ${targetDisplay}/tests/oui-shield.contract.test.tsx ${targetDisplay}/tests/oui-table.contract.test.tsx ${targetDisplay}/tests/oui-form.contract.test.tsx`
       : `本次未复制单测文件；如需加入契约门禁，可补充执行：
 
     node ${formatRelForDisplay(SCRIPT_PATH)} ${targetDisplay} --with-tests --force
-    pnpm exec vitest run ${targetDisplay}/tests/oui-shield.contract.test.tsx ${targetDisplay}/tests/oui-table.contract.test.tsx`
+    pnpm exec vitest run ${targetDisplay}/tests/oui-shield.contract.test.tsx ${targetDisplay}/tests/oui-table.contract.test.tsx ${targetDisplay}/tests/oui-form.contract.test.tsx`
   }
 
 ========================================================================

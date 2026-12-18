@@ -1,14 +1,14 @@
 # Omni UI Kit 企业级高密度抗污染前端设计系统总纲
 
-本规则集为 `omni-ui-kit` 套件的全局前置铁律。凡涉及 **企业级中后台高密度表单、工具栏筛选、五大选择器、高密度企业列表、Semi Design 缩放浮层、经营看板与 SVG 图表** 的架构设计、接入开发或质量验收任务，均须遵守以下跨项目硬标准，并按需调用对应 Skill：
+本规则集为 `omni-ui-kit` 套件的全局前置铁律。凡涉及 **企业级中后台高密度表单、双承载标准表单（全页左轴与 560px 页签内抽屉）、工具栏筛选、五大选择器、高密度企业列表、Semi Design 缩放浮层、经营看板与 SVG 图表** 的架构设计、接入开发或质量验收任务，均须遵守以下跨项目硬标准，并按需调用对应 Skill：
 
-## 1. 七条跨项目前端铁律
+## 1. 八条跨项目前端铁律
 
 1. **双锁命名空间与四层 CSS 防污染装甲**：
    - 套件命名空间固定为 **`omni-ui-kit`**，CSS 类前缀固定为 **`oui-`**，设计令牌固定为 **`--oui-*`**，React 组件前缀固定为 **`Omni*`**。
    - 所有样式规则必须严格收敛在双锁作用域 **`.oui-root[data-oui="1"]`**（正文控件根）与 **`.oui-portal[data-oui-portal="1"]`**（弹出浮层根）内——既能稳压宿主全局样式（Tailwind / 旧样式）与晚加载的 Semi Foundation CSS，又**绝不反向污染宿主页面中未改造的原生 Semi 组件**。
    - 全部 `--oui-*` 令牌均自带硬编码默认值，确保迁入任意裸 React + Semi 项目零走样；**仅 `--oui-brand` 可选桥接宿主 `--brand-primary`（默认 `#0F5EA8`）**。
-   - 接入或改造样式时必须保留并跑通抗污染自动化契约单测（`oui-shield.contract.test.tsx` 与 `oui-table.contract.test.tsx`）。
+   - 接入或改造样式时必须保留并跑通抗污染自动化契约单测（`oui-shield.contract.test.tsx`、`oui-table.contract.test.tsx` 与 `oui-form.contract.test.tsx`）。
 
 2. **已拍板的默认视觉偏好与三档高度体系**：
    - **标签槽默认**：`slotVariant="clean"` —— **纯白底 + 中间 `1px × 14px` 居中细竖线 `#e2e8f0`（无 label 背景色）**；`slotVariant="tint"`（浅灰槽 `#f6f8fb` + 满高右分隔线）作为可选变体。
@@ -44,9 +44,16 @@
    - `自适应` 列按表头与本页内容在 `[minWidth, maxWidth]` 间撑全；状态芯片列必须设 `td.is-tag-cell { text-overflow: clip }` 并由 `.oui-status-tag` 在 `.oui-tag-text` 内敛省略 + `title` 看全文，杜绝芯片边框外冒出孤儿 `...`；行内二值开关复用 Semi 原生 `small (26×16)` 纯净 `<Switch>`。
    - 右冻结操作列采用方案 A 极简无底色文字 + `1px×12px` 竖线 + 「更多 ⌄」（危险项置底红字分隔）且宽屏严禁拉伸；字段设置采用页签内 `416px` 精密图例抽屉；分页器采用 `< [手输页码] / 总页数 >`（`≥100`/`≥1000` 页自动扩宽至 `48px`/`62px`）；完整覆盖五态并支持 `renderStateArtwork` 品牌空态插槽。
 
+8. **双承载标准企业表单、去套框左轴与脏状态守卫铁律**：
+   - 多区块主档建档/复杂编辑固定采用全页表单 **`OmniFormPage`**（`md 32px` 控件，纯白通栏 + `140px` 左侧编号标题轴 + `1px` 分区细线，严禁多层圆角卡片套娃）；`≤ 8` 字段快捷录入/跟进固定采用 **`560px`** 页签内右滑抽屉 **`OmniDrawerForm`**（`lg 34px` 控件），严格通过 `getPopupContainer` 收束在当前激活页签内，严禁遮挡顶部多页签栏或侧边导航。
+   - 企业/客户主体名称统一采用 **`OmniLookupInput`**（融合右侧检索按钮 + 1:1 等宽贴底候选浮层 + 单行核验摘要条 + 等宽企业登记详情 Popover，选中后自动回填关联字段并脉冲提示）；联系人等多行明细采用 **`OmniRepeatableCardGroup`** 紧凑分组卡并支持地址智能识别；所有负责人与协作人字段必须 **`100%` 复用 `OmniOrgMemberPicker`**，严禁退回扁平下拉框选人。
+   - 全页表单右侧 `204px` 锚点目录与填写规范贴士必须共同包裹在 `.oui-rail-wrap` 整体粘性固定，绝不互相遮挡；`OmniFormFloatingStack`（`OmniFormDraftBanner` 本地草稿条 + `OmniFormErrorBanner` 报错芯片条）严格收束于左主列内吸顶，点击报错芯片自动扣除吸顶条高度平滑滚动定位并脉冲聚焦目标字段。
+   - 全页与抽屉底栏左显同步/脏状态圆点、右置 `2px` 商务微圆角操作按钮；有未保存修改时点取消、关闭页签或抽屉退出均拦截防误丢（抽屉脏态自动锁定遮罩），统一弹出限定于当前页签内的居中 **`OmniUnsavedGuardModal`**。
+
 ## 2. Skill 路由表
 
 - 套件接入（`install-into-project.mjs`）、四层 CSS 防污染装甲、`--oui-*` 令牌桥接、10 类控件边界、Semi `html { zoom }` 补丁与抗污染契约单测 → 读取 **`omni-ui-kit-core`**
 - 框内前置标签五大选择器（`OmniSelect` / `OmniMultiSelect` / `OmniTreeSelect` / `OmniOrgMemberPicker` / `OmniCascader`）、`OmniFieldShell` / `OmniInputs` 选型、官方图标交互与正圆微头像 → 读取 **`omni-pickers-suite`**
 - 高密度经营看板五层架构、`OmniResponsiveSvg` 1:1 抗形变图表、`toLayoutPoint` 缩放逆算 Tooltip、窄屏刻度防碰撞与页签内浮层约束 → 读取 **`omni-dashboard-charts`**
 - 高密度企业列表体系（`OmniDataTable`、四段式工具栏去重、六件套与三档量级表头漏斗、紧密 `2px` 排序双箭头、真自适应与芯片内敛防孤儿省略号、方案 A 操作列、`416px` 精密图例字段抽屉、大表中间手输跳页分页器与五态品牌插槽）→ 读取 **`omni-table-suite`**
+- 双承载企业表单体系（`OmniFormPage` 去套框左轴通栏、`560px` 页签内 `OmniDrawerForm` 抽屉、`OmniLookupInput` 主体检索回填与等宽详情浮层、`OmniRepeatableCardGroup` 多行明细卡、右轨整体粘性目录+贴士、`OmniFormFloatingStack` 草稿/报错芯片定位与 `OmniUnsavedGuardModal` 脏状态守卫）→ 读取 **`omni-form-suite`**

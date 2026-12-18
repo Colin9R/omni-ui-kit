@@ -1,0 +1,3390 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>omni-form-suite · 企业客户建档标准全页表单（OmniFormPage · md 32px）与 560px 抽屉交互演示</title>
+<style>
+  /* ==========================================================================
+     1. 评审壳层与模拟工作区多页签壳（仅用于本 Demo 外框，非套件生产样式）
+     ========================================================================== */
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #1d2129;
+    background: #eef2f6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .demo-bar {
+    position: sticky;
+    top: 0;
+    z-index: 120;
+    background: #102A43;
+    color: #f8fafc;
+    padding: 9px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    box-shadow: 0 4px 16px rgba(16, 42, 67, 0.2);
+  }
+  .demo-bar-brand { display: flex; align-items: center; gap: 9px; }
+  .demo-pill {
+    background: rgba(56, 189, 248, 0.18);
+    border: 1px solid rgba(125, 211, 252, 0.38);
+    color: #bae6fd;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .demo-bar-brand strong { font-size: 13px; font-weight: 600; letter-spacing: 0.01em; }
+  .demo-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+  .demo-grp {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.13);
+    border-radius: 5px;
+    padding: 3px 5px 3px 8px;
+  }
+  .demo-grp > span { font-size: 11px; color: #cbd5e1; white-space: nowrap; }
+  .demo-seg { display: inline-flex; gap: 2px; }
+  .demo-seg button {
+    border: 0;
+    background: transparent;
+    color: #cbd5e1;
+    font-size: 11px;
+    padding: 3px 7px;
+    border-radius: 3px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.14s;
+    white-space: nowrap;
+  }
+  .demo-seg button:hover { color: #ffffff; background: rgba(255,255,255,0.1); }
+  .demo-seg button.active { background: #ffffff; color: #0F5EA8; font-weight: 600; }
+  .demo-swatch {
+    width: 15px; height: 15px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.35);
+    cursor: pointer; padding: 0; transition: transform 0.12s;
+  }
+  .demo-swatch.active { border-color: #ffffff; transform: scale(1.16); }
+  .demo-act-btn {
+    border: 1px solid rgba(255,255,255,0.22);
+    background: rgba(255,255,255,0.1);
+    color: #f1f5f9;
+    font-size: 11.5px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.14s;
+    white-space: nowrap;
+  }
+  .demo-act-btn:hover { background: rgba(255,255,255,0.18); color: #ffffff; }
+  .demo-act-btn.is-primary {
+    background: #0ea5e9;
+    border-color: #38bdf8;
+    color: #082f49;
+    font-weight: 600;
+  }
+  .demo-act-btn.is-primary:hover { background: #38bdf8; }
+  .demo-act-btn.is-amber {
+    border-color: rgba(251, 191, 36, 0.52);
+    background: rgba(245, 158, 11, 0.18);
+    color: #fde68a;
+  }
+  .demo-act-btn.is-amber.active { background: #f59e0b; color: #102A43; border-color: #f59e0b; font-weight: 700; }
+  .demo-act-btn.is-danger {
+    border-color: rgba(248, 113, 113, 0.52);
+    background: rgba(220, 38, 38, 0.22);
+    color: #fecaca;
+  }
+  .demo-act-btn.is-danger.active { background: #dc2626; color: #ffffff; border-color: #dc2626; font-weight: 600; }
+
+  .demo-wrap {
+    max-width: 1280px;
+    margin: 16px auto 48px;
+    padding: 0 16px;
+    display: grid;
+    gap: 18px;
+  }
+
+  /* 模拟企业多页签工作区框架 */
+  .mock-workspace {
+    background: #ffffff;
+    border: 1px solid #d9e2ec;
+    border-radius: 8px;
+    box-shadow: 0 10px 28px rgba(16, 42, 67, 0.08);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .mock-tabstrip {
+    height: 36px;
+    background: #f1f5f9;
+    border-bottom: 1px solid #dce4ee;
+    padding: 0 12px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 8px;
+    user-select: none;
+  }
+  .mock-tabs-left { display: flex; align-items: flex-end; gap: 4px; height: 100%; padding-top: 5px; }
+  .mock-tab {
+    height: 31px;
+    padding: 0 12px;
+    border-radius: 5px 5px 0 0;
+    font-size: 12px;
+    color: #64748b;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid transparent;
+    border-bottom: 0;
+    cursor: pointer;
+    transition: background-color 0.12s;
+  }
+  .mock-tab:hover:not(.is-active) { background: rgba(255,255,255,0.55); color: #334155; }
+  .mock-tab.is-active {
+    background: #ffffff;
+    color: #0f172a;
+    font-weight: 600;
+    border-color: #dce4ee;
+    position: relative;
+    top: 1px;
+    padding-bottom: 1px;
+  }
+  .mock-tab-dot { width: 6px; height: 6px; border-radius: 50%; background: #d97706; display: none; }
+  .mock-tab-dot.is-dirty { display: inline-block; }
+  .mock-tab-close {
+    width: 16px; height: 16px; border: 0; background: transparent; color: #94a3b8;
+    border-radius: 3px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
+  }
+  .mock-tab-close:hover { background: #e2e8f0; color: #334155; }
+  .mock-tabstrip-meta { height: 100%; display: flex; align-items: center; gap: 10px; font-size: 11px; color: #64748b; }
+  .mock-tabstrip-badge {
+    background: #e2e8f0; color: #334155; padding: 1px 7px; border-radius: 3px;
+    font-family: ui-monospace, monospace; font-size: 10.5px;
+  }
+
+  /* 页签内舞台（560px 抽屉与关闭守卫严格限定在此容器内，严禁遮挡顶部页签栏） */
+  .mock-tab-stage {
+    position: relative;
+    height: 770px;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .mock-tab-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background: #ffffff;
+    scroll-behavior: smooth;
+  }
+
+  /* 评审辅助卡片 */
+  .demo-section-card {
+    background: #ffffff;
+    border: 1px solid #d9e2ec;
+    border-radius: 8px;
+    box-shadow: 0 6px 18px rgba(16, 42, 67, 0.05);
+    overflow: hidden;
+  }
+  .demo-section-head {
+    padding: 11px 18px;
+    background: #fafcfe;
+    border-bottom: 1px solid #e8eff6;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .demo-section-title { display: flex; align-items: center; gap: 8px; }
+  .demo-no {
+    font-family: ui-monospace, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--demo-accent, #0F5EA8);
+    background: color-mix(in srgb, var(--demo-accent, #0F5EA8) 10%, #ffffff);
+    padding: 1px 7px;
+    border-radius: 4px;
+  }
+  .demo-section-title h3 { margin: 0; font-size: 13.5px; font-weight: 600; color: #102A43; }
+  .demo-section-sub { font-size: 11.5px; color: #64748b; }
+  .demo-section-body { padding: 16px 18px 18px; }
+
+  .spec-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .spec-item {
+    border: 1px solid #e6edf5; border-radius: 5px; padding: 11px 13px; background: #fcfdff;
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  .spec-item-head { display: flex; align-items: center; gap: 7px; }
+  .spec-idx {
+    font-family: ui-monospace, monospace; font-size: 10.5px; font-weight: 700;
+    color: var(--demo-accent, #0F5EA8);
+    background: color-mix(in srgb, var(--demo-accent, #0F5EA8) 10%, #ffffff);
+    padding: 1px 5px; border-radius: 3px;
+  }
+  .spec-item-head strong { font-size: 12.5px; color: #102A43; font-weight: 600; }
+  .spec-item p { margin: 0; font-size: 11.5px; line-height: 1.55; color: #475569; }
+  .spec-item code {
+    font-family: ui-monospace, monospace; font-size: 10.5px; color: #0F5EA8;
+    background: #eef5fb; padding: 0 4px; border-radius: 2px;
+  }
+
+  .lab-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .lab-box { border: 1px solid #e2e8f0; border-radius: 6px; padding: 13px 14px; background: #fafcfe; }
+  .lab-box.is-canary { border-color: #fed7aa; background: #fffbf5; }
+  .lab-box-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 10px; font-size: 12px; font-weight: 600; color: #102A43;
+  }
+  .lab-tag { font-size: 10.5px; padding: 1px 6px; border-radius: 3px; font-weight: 600; }
+  .lab-tag.is-bad { background: #fee2e2; color: #b91c1c; }
+  .lab-tag.is-good { background: #dcfce7; color: #15803d; }
+
+  .canary-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .canary-field label { display: block; font-size: 12px; color: #475569; margin-bottom: 4px; }
+  .canary-field input {
+    width: 100%; height: 32px; padding: 0 9px; border: 1px solid #cbd5e1;
+    border-radius: 4px; background: #ffffff; font-size: 12px; color: #1e293b;
+  }
+
+  /* ==========================================================================
+     2. 宿主恶意样式污染开关（点击顶部「注入宿主污染」挂到 body.host-polluted）
+     ========================================================================== */
+  body.host-polluted {
+    font-size: 20px !important;
+    letter-spacing: 2.5px !important;
+    font-style: italic !important;
+    line-height: 2.2 !important;
+  }
+  body.host-polluted input,
+  body.host-polluted textarea {
+    height: 50px;
+    font-size: 20px;
+    border: 3px dashed #9333ea;
+    border-radius: 18px;
+    background: #fae8ff;
+    color: #6b21a8;
+    letter-spacing: 3px;
+  }
+  body.host-polluted button:not(.demo-act-btn):not(.demo-swatch):not(.demo-seg button) {
+    border-radius: 99px;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+  }
+
+  /* ==========================================================================
+     3. ★ omni-ui-kit + omni-form-suite 四层 CSS 防污染装甲（生产资产原型）
+     ========================================================================== */
+  .oui-root[data-oui="1"],
+  .oui-portal[data-oui-portal="1"] {
+    --oui-brand: var(--brand-primary, #0F5EA8);
+    --oui-brand-soft: color-mix(in srgb, var(--oui-brand) 9%, #ffffff);
+    --oui-brand-hover: color-mix(in srgb, var(--oui-brand) 86%, #000000);
+    --oui-brand-ring: color-mix(in srgb, var(--oui-brand) 16%, transparent);
+    --oui-surface: #ffffff;
+    --oui-prefix-bg: #f6f8fb;
+    --oui-prefix-border: #e6ecf4;
+    --oui-border: #d1dae5;
+    --oui-border-hover: #9cb4cc;
+    --oui-line: #e8eff6;
+    --oui-panel-border: #dfe5ec;
+    --oui-option-hover: #eef2f7;
+    --oui-text: #1d2129;
+    --oui-muted: #5c6b7f;
+    --oui-placeholder: #9aa7b8;
+    --oui-danger: #dc2626;
+    --oui-danger-bg: #fffafa;
+    --oui-disabled-bg: #f5f7fa;
+    --oui-height: 32px;
+    --oui-radius: 4px;
+    --oui-btn-radius: 2px;
+    --oui-panel-radius: 2px;
+    --oui-prefix-width: auto;
+    --oui-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+
+    box-sizing: border-box !important;
+    font-family: var(--oui-font) !important;
+    font-size: 12px !important;
+    font-style: normal !important;
+    font-weight: 400 !important;
+    line-height: 1.5 !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+    text-align: left !important;
+    color: var(--oui-text) !important;
+  }
+  .oui-root[data-oui="1"] *,
+  .oui-portal[data-oui-portal="1"] * {
+    box-sizing: border-box !important;
+    font-family: var(--oui-font) !important;
+    font-style: normal !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+  }
+  .oui-root[data-oui="1"] button,
+  .oui-portal[data-oui-portal="1"] button {
+    font-family: var(--oui-font) !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+    margin: 0 !important;
+  }
+
+  .oui-root[data-oui="1"][data-oui-size="sm"] { --oui-height: 28px; }
+  .oui-root[data-oui="1"][data-oui-size="md"] { --oui-height: 32px; }
+  .oui-root[data-oui="1"][data-oui-size="lg"] { --oui-height: 34px; }
+  .oui-root[data-oui="1"][data-oui-align="fixed"] { --oui-prefix-width: 86px; }
+
+  /* ── 统一按钮（2px 微圆角企业规范） ── */
+  .oui-root[data-oui="1"] .oui-btn,
+  .oui-portal[data-oui-portal="1"] .oui-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    height: 32px !important;
+    padding: 0 14px !important;
+    border-radius: var(--oui-btn-radius) !important;
+    border: 1px solid #cfd9e5 !important;
+    background: #ffffff !important;
+    color: #334155 !important;
+    font-size: 12.5px !important;
+    font-weight: 500 !important;
+    line-height: 1 !important;
+    cursor: pointer !important;
+    white-space: nowrap !important;
+    transition: background-color 0.14s, border-color 0.14s, color 0.14s !important;
+  }
+  .oui-root[data-oui="1"][data-oui-size="lg"] .oui-btn { height: 34px !important; padding: 0 16px !important; font-size: 13px !important; }
+  .oui-root[data-oui="1"] .oui-btn.is-sm { height: 26px !important; padding: 0 10px !important; font-size: 12px !important; }
+  .oui-root[data-oui="1"] .oui-btn:hover:not(:disabled) { border-color: #9cb4cc !important; color: #0f172a !important; background: #f8fafd !important; }
+  .oui-root[data-oui="1"] .oui-btn.is-primary,
+  .oui-portal[data-oui-portal="1"] .oui-btn.is-primary {
+    background: var(--oui-brand) !important;
+    border-color: var(--oui-brand) !important;
+    color: #ffffff !important;
+    font-weight: 600 !important;
+  }
+  .oui-root[data-oui="1"] .oui-btn.is-primary:hover:not(:disabled),
+  .oui-portal[data-oui-portal="1"] .oui-btn.is-primary:hover:not(:disabled) {
+    background: var(--oui-brand-hover) !important;
+    border-color: var(--oui-brand-hover) !important;
+    color: #ffffff !important;
+  }
+  .oui-root[data-oui="1"] .oui-btn.is-danger { background: #dc2626 !important; border-color: #dc2626 !important; color: #ffffff !important; font-weight: 600 !important; }
+  .oui-root[data-oui="1"] .oui-btn.is-danger:hover:not(:disabled) { background: #b91c1c !important; border-color: #b91c1c !important; }
+  .oui-root[data-oui="1"] .oui-btn:disabled { opacity: 0.5 !important; cursor: not-allowed !important; }
+
+  /* ── OmniFormPage 全页去套框左轴骨架 ── */
+  .oui-root[data-oui="1"].oui-form-page {
+    width: 100% !important;
+    max-width: 1140px !important;
+    margin: 0 auto !important;
+    padding: 20px 28px 36px !important;
+    background: #ffffff !important;
+  }
+  .oui-root[data-oui="1"] .oui-form-header {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: wrap !important;
+    gap: 10px 16px !important;
+    padding-bottom: 14px !important;
+    border-bottom: 1px solid var(--oui-line) !important;
+    margin-bottom: 14px !important;
+  }
+  .oui-root[data-oui="1"] .oui-form-header-left { display: flex !important; align-items: center !important; flex-wrap: wrap !important; gap: 10px !important; }
+  .oui-root[data-oui="1"] .oui-form-title { margin: 0 !important; font-size: 17px !important; font-weight: 600 !important; line-height: 24px !important; color: #102A43 !important; }
+  .oui-root[data-oui="1"] .oui-code-pill {
+    display: inline-flex !important; align-items: center !important; gap: 5px !important;
+    height: 22px !important; padding: 0 8px !important; border-radius: 3px !important;
+    background: #f1f5f9 !important; border: 1px solid #e2e8f0 !important;
+    color: #475569 !important; font-size: 11px !important;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
+  }
+  .oui-root[data-oui="1"] .oui-code-pill em { font-style: normal !important; color: var(--oui-brand) !important; font-weight: 600 !important; font-family: var(--oui-font) !important; }
+  .oui-root[data-oui="1"] .oui-form-header-right { display: flex !important; align-items: center !important; gap: 8px !important; }
+
+  /* ── 吸顶悬浮堆叠区（收束于左主列内，绝不遮挡右侧目录栏） ── */
+  .oui-root[data-oui="1"] .oui-floating-stack {
+    position: sticky !important;
+    top: 10px !important;
+    z-index: 35 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    margin-bottom: 14px !important;
+  }
+  .oui-root[data-oui="1"] .oui-floating-stack:empty { display: none !important; margin: 0 !important; }
+  .oui-root[data-oui="1"] .oui-banner {
+    display: flex !important; align-items: flex-start !important; justify-content: space-between !important;
+    flex-wrap: wrap !important; gap: 10px 14px !important; padding: 10px 14px !important;
+    border-radius: 4px !important; backdrop-filter: blur(8px) !important;
+  }
+  .oui-root[data-oui="1"] .oui-banner.is-draft {
+    background: linear-gradient(90deg, rgba(254, 240, 184, 0.97) 0%, rgba(254, 246, 212, 0.97) 100%) !important;
+    border: 1px solid #e59a28 !important; border-left: 4px solid #b45309 !important;
+    color: #5c2d06 !important; box-shadow: 0 8px 22px rgba(146, 64, 14, 0.16) !important;
+  }
+  .oui-root[data-oui="1"] .oui-banner.is-error {
+    background: linear-gradient(90deg, rgba(254, 226, 226, 0.97) 0%, rgba(254, 236, 236, 0.97) 100%) !important;
+    border: 1px solid #ef4444 !important; border-left: 4px solid #b91c1c !important;
+    color: #7f1d1d !important; box-shadow: 0 8px 22px rgba(185, 28, 28, 0.16) !important;
+  }
+  .oui-root[data-oui="1"] .oui-banner-main { display: flex !important; align-items: flex-start !important; gap: 9px !important; flex: 1 1 260px !important; min-width: 0 !important; }
+  .oui-root[data-oui="1"] .oui-banner-icon { flex-shrink: 0 !important; margin-top: 2px !important; display: inline-flex !important; }
+  .oui-root[data-oui="1"] .oui-banner.is-draft .oui-banner-icon { color: #b45309 !important; }
+  .oui-root[data-oui="1"] .oui-banner.is-error .oui-banner-icon { color: #b91c1c !important; }
+  .oui-root[data-oui="1"] .oui-banner-body { flex: 1 1 auto !important; min-width: 0 !important; }
+  .oui-root[data-oui="1"] .oui-banner-headline { display: flex !important; align-items: center !important; flex-wrap: wrap !important; gap: 6px 8px !important; }
+  .oui-root[data-oui="1"] .oui-banner-title { font-size: 12.5px !important; font-weight: 600 !important; }
+  .oui-root[data-oui="1"] .oui-banner-time {
+    font-size: 11px !important; font-weight: 500 !important; padding: 0 6px !important; border-radius: 2px !important;
+    background: rgba(180, 83, 9, 0.16) !important; color: #78350f !important; font-variant-numeric: tabular-nums !important;
+  }
+  .oui-root[data-oui="1"] .oui-banner-desc { margin-top: 2px !important; font-size: 12px !important; line-height: 18px !important; }
+  .oui-root[data-oui="1"] .oui-banner-actions { display: flex !important; align-items: center !important; gap: 7px !important; flex-shrink: 0 !important; }
+  .oui-root[data-oui="1"] .oui-draft-restore {
+    height: 26px !important; padding: 0 11px !important; border-radius: 2px !important;
+    border: 1px solid #b45309 !important; background: #b45309 !important; color: #ffffff !important;
+    font-size: 12px !important; font-weight: 600 !important; cursor: pointer !important;
+  }
+  .oui-root[data-oui="1"] .oui-draft-restore:hover { background: #92400e !important; border-color: #92400e !important; }
+  .oui-root[data-oui="1"] .oui-draft-discard {
+    height: 26px !important; padding: 0 10px !important; border-radius: 2px !important;
+    border: 1px solid #d97706 !important; background: #ffffff !important; color: #78350f !important;
+    font-size: 12px !important; font-weight: 500 !important; cursor: pointer !important;
+  }
+  .oui-root[data-oui="1"] .oui-draft-discard:hover { background: #fef3c7 !important; }
+  .oui-root[data-oui="1"] .oui-err-jump-list { display: flex !important; flex-wrap: wrap !important; gap: 5px !important; margin-top: 6px !important; }
+  .oui-root[data-oui="1"] .oui-err-chip {
+    display: inline-flex !important; align-items: center !important; gap: 4px !important;
+    height: 22px !important; padding: 0 8px !important; border-radius: 3px !important;
+    border: 1px solid #fca5a5 !important; background: #ffffff !important; color: #b91c1c !important;
+    font-size: 11.5px !important; font-weight: 500 !important; cursor: pointer !important;
+  }
+  .oui-root[data-oui="1"] .oui-err-chip:hover { background: #fee2e2 !important; border-color: #dc2626 !important; }
+  .oui-root[data-oui="1"] .oui-banner-close {
+    width: 22px !important; height: 22px !important; border: 0 !important; background: transparent !important;
+    color: #991b1b !important; border-radius: 3px !important; display: inline-flex !important;
+    align-items: center !important; justify-content: center !important; cursor: pointer !important; padding: 0 !important;
+  }
+  .oui-root[data-oui="1"] .oui-banner-close:hover { background: rgba(185, 28, 28, 0.12) !important; }
+
+  /* ── 主体两栏（左 860px 通栏左轴 + 右 204px 整体固定目录+贴士） ── */
+  .oui-root[data-oui="1"] .oui-form-layout {
+    display: grid !important;
+    grid-template-columns: minmax(0, 860px) 204px !important;
+    gap: 0 28px !important;
+    align-items: start !important;
+  }
+  .oui-root[data-oui="1"] .oui-form-main { min-width: 0 !important; display: flex !important; flex-direction: column !important; }
+
+  .oui-root[data-oui="1"] .oui-axis-row {
+    display: grid !important;
+    grid-template-columns: 140px minmax(0, 1fr) !important;
+    gap: 24px !important;
+    padding: 20px 0 !important;
+    border-bottom: 1px solid var(--oui-line) !important;
+    scroll-margin-top: 76px !important;
+  }
+  .oui-root[data-oui="1"] .oui-axis-row:first-of-type { padding-top: 8px !important; }
+  .oui-root[data-oui="1"] .oui-axis-row:last-child { border-bottom: 0 !important; padding-bottom: 10px !important; }
+  .oui-root[data-oui="1"] .oui-axis-meta { display: flex !important; flex-direction: column !important; gap: 4px !important; padding-top: 4px !important; }
+  .oui-root[data-oui="1"] .oui-axis-idx {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
+    font-size: 11px !important; font-weight: 700 !important; color: var(--oui-brand) !important;
+    line-height: 1 !important; display: inline-flex !important; align-items: center !important; gap: 6px !important;
+  }
+  .oui-root[data-oui="1"] .oui-axis-exempt {
+    font-family: var(--oui-font) !important; font-size: 10px !important; font-weight: 600 !important;
+    color: #0369a1 !important; background: #e0f2fe !important; padding: 1px 5px !important; border-radius: 2px !important;
+  }
+  .oui-root[data-oui="1"] .oui-axis-title { margin: 0 !important; font-size: 13.5px !important; font-weight: 600 !important; color: #102A43 !important; line-height: 20px !important; }
+  .oui-root[data-oui="1"] .oui-axis-desc { margin: 0 !important; font-size: 11.5px !important; color: #64748b !important; line-height: 17px !important; }
+  .oui-root[data-oui="1"] .oui-axis-fields {
+    min-width: 0 !important;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px 14px !important;
+  }
+  .oui-root[data-oui="1"] .oui-axis-fields .is-span-2 { grid-column: 1 / -1 !important; }
+  .oui-root[data-oui="1"] .oui-grid-3 {
+    grid-column: 1 / -1 !important;
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 12px 14px !important;
+  }
+
+  /* ── 右侧整体固定导航栏（目录 + 贴士同包在 .oui-rail-wrap，永不互相覆盖） ── */
+  .oui-root[data-oui="1"] .oui-rail-wrap {
+    position: sticky !important;
+    top: 14px !important;
+    align-self: start !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+  }
+  .oui-root[data-oui="1"] .oui-rail-toc { border: 1px solid var(--oui-line) !important; border-radius: 4px !important; background: #fafcfe !important; padding: 12px 10px !important; }
+  .oui-root[data-oui="1"] .oui-rail-title {
+    font-size: 11.5px !important; font-weight: 600 !important; color: #475569 !important;
+    padding: 0 6px 8px !important; border-bottom: 1px solid #e8eff6 !important; margin-bottom: 6px !important;
+    display: flex !important; align-items: center !important; justify-content: space-between !important;
+  }
+  .oui-root[data-oui="1"] .oui-toc-list { display: flex !important; flex-direction: column !important; gap: 2px !important; }
+  .oui-root[data-oui="1"] .oui-toc-link {
+    display: flex !important; align-items: center !important; justify-content: space-between !important;
+    gap: 6px !important; width: 100% !important; border: 0 !important; background: transparent !important;
+    padding: 6px 8px !important; border-radius: 3px !important; border-left: 2px solid transparent !important;
+    color: #475569 !important; font-size: 12px !important; text-align: left !important; cursor: pointer !important;
+  }
+  .oui-root[data-oui="1"] .oui-toc-link:hover { background: #eef4fa !important; color: #0f172a !important; }
+  .oui-root[data-oui="1"] .oui-toc-link.is-active {
+    background: var(--oui-brand-soft) !important; color: var(--oui-brand) !important;
+    border-left-color: var(--oui-brand) !important; font-weight: 600 !important;
+  }
+  .oui-root[data-oui="1"] .oui-toc-left { display: inline-flex !important; align-items: center !important; gap: 6px !important; min-width: 0 !important; }
+  .oui-root[data-oui="1"] .oui-toc-num { font-family: ui-monospace, monospace !important; font-size: 10.5px !important; opacity: 0.72 !important; }
+  .oui-root[data-oui="1"] .oui-toc-err-dot { width: 6px !important; height: 6px !important; border-radius: 50% !important; background: #dc2626 !important; display: none !important; flex-shrink: 0 !important; }
+  .oui-root[data-oui="1"] .oui-toc-link.has-err .oui-toc-err-dot { display: inline-block !important; }
+
+  .oui-root[data-oui="1"] .oui-rail-tips { border: 1px solid var(--oui-line) !important; border-radius: 4px !important; background: #ffffff !important; padding: 12px !important; }
+  .oui-root[data-oui="1"] .oui-tips-list { margin: 0 !important; padding: 0 !important; list-style: none !important; display: flex !important; flex-direction: column !important; gap: 7px !important; }
+  .oui-root[data-oui="1"] .oui-tips-list li { font-size: 11.5px !important; line-height: 1.5 !important; color: #5c6b7f !important; padding-left: 11px !important; position: relative !important; }
+  .oui-root[data-oui="1"] .oui-tips-list li::before {
+    content: "" !important; position: absolute !important; left: 0 !important; top: 6px !important;
+    width: 4px !important; height: 4px !important; border-radius: 50% !important; background: var(--oui-brand) !important; opacity: 0.65 !important;
+  }
+
+  /* ── 底部吸底操作栏 ── */
+  .oui-root[data-oui="1"].oui-form-footer {
+    flex-shrink: 0 !important; height: 52px !important; padding: 0 28px !important;
+    background: rgba(255, 255, 255, 0.96) !important; backdrop-filter: blur(8px) !important;
+    border-top: 1px solid #dce4ee !important; display: flex !important; align-items: center !important;
+    justify-content: space-between !important; gap: 12px !important; z-index: 25 !important;
+  }
+  .oui-root[data-oui="1"] .oui-dirty-status { display: inline-flex !important; align-items: center !important; gap: 7px !important; font-size: 12px !important; color: #5c6b7f !important; }
+  .oui-root[data-oui="1"] .oui-status-dot { width: 7px !important; height: 7px !important; border-radius: 50% !important; background: #16a34a !important; }
+  .oui-root[data-oui="1"] .oui-status-dot.is-dirty { background: #d97706 !important; box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.18) !important; }
+  .oui-root[data-oui="1"] .oui-footer-actions { display: flex !important; align-items: center !important; gap: 8px !important; }
+
+  /* ==========================================================================
+     4. ★ 框内前置标签控件体系（默认 clean 白底 + 14px 细竖线，支持切 tint 浅灰槽）
+     ========================================================================== */
+  .oui-root[data-oui="1"] .oui-field { display: flex !important; flex-direction: column !important; min-width: 0 !important; width: 100% !important; }
+  .oui-root[data-oui="1"] .oui-field.is-pulse .oui-trigger,
+  .oui-root[data-oui="1"] .oui-field.is-pulse .oui-textarea-box { animation: ouiFieldPulse 1.1s ease 1 !important; }
+  .oui-root[data-oui="1"] .oui-field.is-synced .oui-trigger { animation: ouiFieldSync 1.15s ease 1 !important; }
+  @keyframes ouiFieldPulse {
+    0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.45); }
+    45% { box-shadow: 0 0 0 5px rgba(220, 38, 38, 0.22); }
+    100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+  }
+  @keyframes ouiFieldSync {
+    0% { border-color: var(--oui-brand); box-shadow: 0 0 0 0 var(--oui-brand-ring); background: var(--oui-brand-soft); }
+    45% { border-color: var(--oui-brand); box-shadow: 0 0 0 4px var(--oui-brand-ring); background: var(--oui-brand-soft); }
+    100% { border-color: var(--oui-border); box-shadow: 0 0 0 0 transparent; background: var(--oui-surface); }
+  }
+
+  .oui-root[data-oui="1"] .oui-trigger {
+    position: relative !important; display: flex !important; align-items: center !important;
+    width: 100% !important; min-height: var(--oui-height) !important; padding: 0 !important;
+    background: var(--oui-surface) !important; border: 1px solid var(--oui-border) !important;
+    border-radius: var(--oui-radius) !important; transition: border-color 0.14s, box-shadow 0.14s, background-color 0.14s !important;
+    overflow: hidden !important;
+  }
+  .oui-root[data-oui="1"] .oui-trigger.is-clickable { cursor: pointer !important; }
+  .oui-root[data-oui="1"] .oui-trigger:hover:not(.is-disabled):not(.is-readonly) { border-color: var(--oui-border-hover) !important; }
+  .oui-root[data-oui="1"] .oui-trigger.is-open:not(.is-disabled),
+  .oui-root[data-oui="1"] .oui-trigger:focus-within:not(.is-disabled):not(.is-readonly) {
+    border-color: var(--oui-brand) !important;
+    box-shadow: 0 0 0 2px var(--oui-brand-ring) !important;
+  }
+  .oui-root[data-oui="1"] .oui-trigger.is-disabled,
+  .oui-root[data-oui="1"] .oui-trigger.is-readonly { background: var(--oui-disabled-bg) !important; border-color: #e2e8f0 !important; cursor: default !important; }
+  .oui-root[data-oui="1"] .oui-trigger.is-disabled { cursor: not-allowed !important; }
+  .oui-root[data-oui="1"] .oui-field.is-error .oui-trigger,
+  .oui-root[data-oui="1"] .oui-field.is-error .oui-textarea-box { border-color: var(--oui-danger) !important; background: var(--oui-danger-bg) !important; }
+  .oui-root[data-oui="1"] .oui-field.is-error .oui-trigger:focus-within,
+  .oui-root[data-oui="1"] .oui-field.is-error .oui-trigger.is-open,
+  .oui-root[data-oui="1"] .oui-field.is-error .oui-textarea-box:focus-within { box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.14) !important; }
+  .oui-root[data-oui="1"] .oui-trigger.is-multiline { align-items: stretch !important; height: auto !important; }
+
+  /* 前置标签槽（默认 clean：白底 + 1×14px 细竖线） */
+  .oui-root[data-oui="1"] .oui-prefix {
+    flex: 0 0 auto !important; width: var(--oui-prefix-width) !important; align-self: stretch !important;
+    display: inline-flex !important; align-items: center !important; gap: 2px !important;
+    padding: 0 9px !important; background: transparent !important; border-right: 0 !important;
+    color: var(--oui-muted) !important; font-size: 12px !important; font-weight: 400 !important;
+    line-height: 1 !important; white-space: nowrap !important; user-select: none !important; position: relative !important;
+  }
+  .oui-root[data-oui="1"] .oui-prefix::after {
+    content: "" !important; position: absolute !important; right: 0 !important; top: 50% !important;
+    transform: translateY(-50%) !important; width: 1px !important; height: 14px !important; background: #e2e8f0 !important;
+  }
+  .oui-root[data-oui="1"] .oui-trigger.is-multiline .oui-prefix { align-items: flex-start !important; padding-top: calc((var(--oui-height) - 14px) / 2) !important; }
+  .oui-root[data-oui="1"] .oui-trigger.is-multiline .oui-prefix::after { top: calc(var(--oui-height) / 2 - 1px) !important; }
+  .oui-root[data-oui="1"][data-oui-slot="tint"] .oui-prefix { background: var(--oui-prefix-bg) !important; border-right: 1px solid var(--oui-prefix-border) !important; color: #4b5c73 !important; }
+  .oui-root[data-oui="1"][data-oui-slot="tint"] .oui-prefix::after { display: none !important; }
+  .oui-root[data-oui="1"] .oui-field.is-error .oui-prefix { color: #b91c1c !important; }
+  .oui-root[data-oui="1"] .oui-req { color: var(--oui-danger) !important; font-weight: 600 !important; margin-right: 1px !important; }
+
+  .oui-root[data-oui="1"] .oui-value-area {
+    flex: 1 1 auto !important; min-width: 0 !important; display: flex !important; align-items: center !important;
+    gap: 5px !important; padding: 0 8px 0 9px !important; min-height: calc(var(--oui-height) - 2px) !important;
+    font-size: 12px !important; color: var(--oui-text) !important;
+  }
+  .oui-root[data-oui="1"] .oui-native-input {
+    flex: 1 1 auto !important; min-width: 0 !important; width: 100% !important;
+    height: calc(var(--oui-height) - 2px) !important; border: 0 !important; outline: 0 !important;
+    background: transparent !important; border-radius: 0 !important; padding: 0 !important; margin: 0 !important;
+    font-size: 12px !important; font-weight: 500 !important; color: var(--oui-text) !important; line-height: normal !important;
+  }
+  .oui-root[data-oui="1"] .oui-native-input::placeholder { color: var(--oui-placeholder) !important; font-weight: 400 !important; }
+  .oui-root[data-oui="1"] .oui-native-input:disabled,
+  .oui-root[data-oui="1"] .oui-native-input:read-only { color: #64748b !important; font-weight: 400 !important; cursor: inherit !important; }
+  .oui-root[data-oui="1"] .oui-native-input.is-num { font-variant-numeric: tabular-nums !important; }
+
+  .oui-root[data-oui="1"] .oui-value-text {
+    flex: 1 1 auto !important; min-width: 0 !important; font-size: 12px !important; font-weight: 500 !important;
+    color: var(--oui-text) !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important;
+  }
+  .oui-root[data-oui="1"] .oui-value-text.is-placeholder { font-weight: 400 !important; color: var(--oui-placeholder) !important; }
+  .oui-root[data-oui="1"] .oui-trigger.is-disabled .oui-value-text,
+  .oui-root[data-oui="1"] .oui-trigger.is-readonly .oui-value-text { color: #64748b !important; font-weight: 400 !important; }
+  .oui-root[data-oui="1"] .oui-value-sub { font-size: 11px !important; font-weight: 400 !important; color: var(--oui-muted) !important; margin-left: 4px !important; }
+
+  /* 内嵌后缀单位、同步胶囊、融合动作按钮（检索工商 / 识别地址） */
+  .oui-root[data-oui="1"] .oui-suffix-unit { flex-shrink: 0 !important; padding: 0 8px 0 4px !important; font-size: 11.5px !important; color: #64748b !important; user-select: none !important; }
+  .oui-root[data-oui="1"] .oui-suffix-pill {
+    flex-shrink: 0 !important; margin-right: 7px !important; height: 18px !important; padding: 0 6px !important;
+    border-radius: 3px !important; background: #eef2f6 !important; color: #64748b !important;
+    font-size: 10.5px !important; display: inline-flex !important; align-items: center !important;
+  }
+  .oui-root[data-oui="1"] .oui-suffix-pill.is-synced { background: #ecfdf5 !important; color: #15803d !important; border: 1px solid #bbf7d0 !important; }
+  .oui-root[data-oui="1"] .oui-suffix-action {
+    flex-shrink: 0 !important; align-self: stretch !important; padding: 0 11px !important;
+    border: 0 !important; border-left: 1px solid #e6ecf4 !important; border-radius: 0 !important;
+    background: #f8fafd !important; color: var(--oui-brand) !important; font-size: 11.5px !important; font-weight: 600 !important;
+    cursor: pointer !important; display: inline-flex !important; align-items: center !important; gap: 5px !important;
+    white-space: nowrap !important; transition: background-color 0.12s !important;
+  }
+  .oui-root[data-oui="1"] .oui-suffix-action:hover:not(:disabled) { background: var(--oui-brand-soft) !important; }
+  .oui-root[data-oui="1"] .oui-suffix-action:disabled { opacity: 0.45 !important; cursor: not-allowed !important; }
+
+  /* ── 客户名称工商核验摘要条（单行紧凑，紧贴客户名称输入框下方） ── */
+  .oui-root[data-oui="1"] .oui-reg-bar {
+    margin-top: 6px !important; min-height: 30px !important; padding: 4px 10px !important;
+    border-radius: 4px !important; border: 1px solid #dce8f5 !important; background: #f7fafd !important;
+    display: flex !important; align-items: center !important; justify-content: space-between !important;
+    flex-wrap: wrap !important; gap: 6px 10px !important; font-size: 11.5px !important; color: #334155 !important;
+  }
+  .oui-root[data-oui="1"] .oui-reg-bar.is-empty {
+    border-style: dashed !important; border-color: #cbd8e6 !important; background: #fafcfe !important; color: #64748b !important;
+  }
+  .oui-root[data-oui="1"] .oui-reg-bar-left { display: flex !important; align-items: center !important; flex-wrap: wrap !important; gap: 6px !important; min-width: 0 !important; flex: 1 1 260px !important; }
+  .oui-root[data-oui="1"] .oui-reg-verified {
+    display: inline-flex !important; align-items: center !important; gap: 4px !important;
+    height: 19px !important; padding: 0 6px !important; border-radius: 3px !important;
+    background: var(--oui-brand-soft) !important; color: var(--oui-brand) !important;
+    font-size: 11px !important; font-weight: 600 !important; flex-shrink: 0 !important;
+  }
+  .oui-root[data-oui="1"] .oui-reg-status-tag {
+    display: inline-flex !important; align-items: center !important; height: 19px !important; padding: 0 6px !important;
+    border-radius: 3px !important; font-size: 11px !important; font-weight: 500 !important;
+    background: #ecfdf5 !important; color: #15803d !important; border: 1px solid #bbf7d0 !important; flex-shrink: 0 !important;
+  }
+  .oui-root[data-oui="1"] .oui-reg-code-mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
+    font-size: 11px !important; color: #334155 !important; background: #eef3f9 !important;
+    padding: 1px 6px !important; border-radius: 3px !important; font-variant-numeric: tabular-nums !important;
+  }
+  .oui-root[data-oui="1"] .oui-reg-facts { color: #5c6b7f !important; font-size: 11.5px !important; }
+  .oui-root[data-oui="1"] .oui-reg-bar-actions { display: inline-flex !important; align-items: center !important; gap: 2px !important; flex-shrink: 0 !important; }
+  .oui-root[data-oui="1"] .oui-reg-link {
+    border: 0 !important; background: transparent !important; color: var(--oui-brand) !important;
+    font-size: 11.5px !important; font-weight: 500 !important; padding: 2px 6px !important;
+    border-radius: 3px !important; cursor: pointer !important; white-space: nowrap !important;
+  }
+  .oui-root[data-oui="1"] .oui-reg-link:hover:not(:disabled) { background: var(--oui-brand-soft) !important; }
+  .oui-root[data-oui="1"] .oui-reg-link.is-muted { color: #64748b !important; }
+  .oui-root[data-oui="1"] .oui-reg-link.is-muted:hover:not(:disabled) { background: #eef2f7 !important; color: #dc2626 !important; }
+  .oui-root[data-oui="1"] .oui-reg-link:disabled { opacity: 0.45 !important; cursor: not-allowed !important; }
+
+  /* ── 一体化内嵌步进按钮（OmniInputNumber） ── */
+  .oui-root[data-oui="1"] .oui-num-steppers {
+    flex-shrink: 0 !important; align-self: stretch !important; width: 22px !important;
+    border-left: 1px solid #e6ecf4 !important; display: flex !important; flex-direction: column !important; background: #fafcfe !important;
+  }
+  .oui-root[data-oui="1"] .oui-step-btn {
+    flex: 1 1 0 !important; width: 100% !important; border: 0 !important; border-radius: 0 !important;
+    background: transparent !important; color: #64748b !important; display: flex !important;
+    align-items: center !important; justify-content: center !important; padding: 0 !important; cursor: pointer !important;
+  }
+  .oui-root[data-oui="1"] .oui-step-btn:first-child { border-bottom: 1px solid #e6ecf4 !important; }
+  .oui-root[data-oui="1"] .oui-step-btn:hover:not(:disabled) { background: var(--oui-brand-soft) !important; color: var(--oui-brand) !important; }
+  .oui-root[data-oui="1"] .oui-step-btn:disabled { opacity: 0.4 !important; cursor: not-allowed !important; }
+
+  /* ── 右侧清除与箭头（仅下拉与日期展示，Switch/Input 不出箭头） ── */
+  .oui-root[data-oui="1"] .oui-trigger-end {
+    flex-shrink: 0 !important; align-self: stretch !important; width: 28px !important;
+    min-height: calc(var(--oui-height) - 2px) !important; display: inline-flex !important;
+    align-items: center !important; justify-content: center !important; color: #64748b !important;
+  }
+  .oui-root[data-oui="1"] .oui-clear-btn {
+    width: 16px !important; height: 16px !important; border: 0 !important; background: transparent !important;
+    color: #b8c4d4 !important; display: none !important; align-items: center !important;
+    justify-content: center !important; padding: 0 !important; cursor: pointer !important;
+  }
+  .oui-root[data-oui="1"] .oui-clear-btn:hover { color: #5c6b7f !important; }
+  .oui-root[data-oui="1"] .oui-trigger:hover:not(.is-disabled) .oui-clear-btn.is-visible { display: inline-flex !important; }
+  .oui-root[data-oui="1"] .oui-trigger:hover:not(.is-disabled):has(.oui-clear-btn.is-visible) .oui-chevron { display: none !important; }
+  .oui-root[data-oui="1"] .oui-chevron { width: 14px !important; height: 14px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; transition: transform 0.15s ease, color 0.15s ease !important; }
+  .oui-root[data-oui="1"] .oui-trigger.is-open .oui-chevron.is-rotatable { transform: rotate(180deg) !important; color: var(--oui-brand) !important; }
+
+  /* ── OmniTextArea：融合浅灰顶栏 + 右上角字数统计 ── */
+  .oui-root[data-oui="1"] .oui-textarea-box {
+    display: flex !important; flex-direction: column !important; width: 100% !important;
+    border: 1px solid var(--oui-border) !important; border-radius: var(--oui-radius) !important;
+    background: var(--oui-surface) !important; overflow: hidden !important; transition: border-color 0.14s, box-shadow 0.14s !important;
+  }
+  .oui-root[data-oui="1"] .oui-textarea-box:hover:not(.is-disabled) { border-color: var(--oui-border-hover) !important; }
+  .oui-root[data-oui="1"] .oui-textarea-box:focus-within:not(.is-disabled) { border-color: var(--oui-brand) !important; box-shadow: 0 0 0 2px var(--oui-brand-ring) !important; }
+  .oui-root[data-oui="1"] .oui-textarea-box.is-disabled { background: var(--oui-disabled-bg) !important; border-color: #e2e8f0 !important; }
+  .oui-root[data-oui="1"] .oui-textarea-bar {
+    height: 28px !important; padding: 0 10px !important; background: #f6f8fb !important;
+    border-bottom: 1px solid #e8eff6 !important; display: flex !important; align-items: center !important;
+    justify-content: space-between !important; gap: 8px !important; user-select: none !important;
+  }
+  .oui-root[data-oui="1"] .oui-textarea-bar-left { display: inline-flex !important; align-items: center !important; gap: 8px !important; min-width: 0 !important; }
+  .oui-root[data-oui="1"] .oui-textarea-label { font-size: 12px !important; font-weight: 500 !important; color: #4b5c73 !important; white-space: nowrap !important; }
+  .oui-root[data-oui="1"] .oui-textarea-label .oui-req { margin-right: 3px !important; }
+  .oui-root[data-oui="1"] .oui-textarea-hint { font-size: 11px !important; color: #8499ad !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
+  .oui-root[data-oui="1"] .oui-textarea-count { font-size: 11px !important; color: #64748b !important; font-variant-numeric: tabular-nums !important; white-space: nowrap !important; flex-shrink: 0 !important; }
+  .oui-root[data-oui="1"] .oui-textarea-count.is-over { color: var(--oui-danger) !important; font-weight: 600 !important; }
+  .oui-root[data-oui="1"] .oui-textarea-input {
+    width: 100% !important; min-height: 82px !important; height: auto !important; padding: 8px 10px !important;
+    border: 0 !important; outline: 0 !important; border-radius: 0 !important; background: transparent !important;
+    resize: vertical !important; font-size: 12px !important; line-height: 1.55 !important; color: var(--oui-text) !important;
+  }
+  .oui-root[data-oui="1"] .oui-textarea-input::placeholder { color: var(--oui-placeholder) !important; }
+  .oui-root[data-oui="1"] .oui-textarea-input:disabled { color: #64748b !important; cursor: not-allowed !important; resize: none !important; }
+
+  /* ── OmniSegmentedChoice & OmniSwitchField（Semi 原生纯净开关） ── */
+  .oui-root[data-oui="1"] .oui-seg-choice { flex: 1 1 auto !important; display: flex !important; align-items: center !important; gap: 3px !important; padding: 3px 4px !important; min-height: calc(var(--oui-height) - 2px) !important; }
+  .oui-root[data-oui="1"] .oui-seg-opt {
+    flex: 1 1 0 !important; height: calc(var(--oui-height) - 8px) !important; border: 1px solid transparent !important;
+    border-radius: 3px !important; background: transparent !important; color: #5c6b7f !important;
+    font-size: 12px !important; font-weight: 500 !important; cursor: pointer !important;
+    display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  }
+  .oui-root[data-oui="1"] .oui-seg-opt:hover:not(:disabled):not(.is-active) { background: #f1f5f9 !important; color: #1e293b !important; }
+  .oui-root[data-oui="1"] .oui-seg-opt.is-active { background: var(--oui-brand-soft) !important; border-color: color-mix(in srgb, var(--oui-brand) 28%, transparent) !important; color: var(--oui-brand) !important; font-weight: 600 !important; }
+  .oui-root[data-oui="1"] .oui-seg-opt:disabled { cursor: not-allowed !important; opacity: 0.6 !important; }
+
+  .oui-root[data-oui="1"] .oui-switch-area { flex: 1 1 auto !important; display: flex !important; align-items: center !important; gap: 9px !important; padding: 0 10px !important; min-height: calc(var(--oui-height) - 2px) !important; }
+  .oui-root[data-oui="1"] .semi-switch {
+    position: relative !important; display: inline-flex !important; align-items: center !important;
+    width: 40px !important; min-width: 40px !important; height: 22px !important; border-radius: 11px !important;
+    border: 1px solid transparent !important; background-color: rgba(46, 50, 56, 0.18) !important;
+    cursor: pointer !important; flex-shrink: 0 !important; transition: background-color 0.2s ease !important; user-select: none !important;
+  }
+  .oui-root[data-oui="1"] .semi-switch:hover:not(.semi-switch-disabled) { background-color: rgba(46, 50, 56, 0.26) !important; }
+  .oui-root[data-oui="1"] .semi-switch.semi-switch-checked { background-color: #3bb346 !important; }
+  .oui-root[data-oui="1"] .semi-switch.semi-switch-checked:hover:not(.semi-switch-disabled) { background-color: #30953b !important; }
+  .oui-root[data-oui="1"] .semi-switch.semi-switch-disabled { cursor: not-allowed !important; opacity: 0.55 !important; }
+  .oui-root[data-oui="1"] .semi-switch .semi-switch-knob {
+    position: absolute !important; top: 1px !important; left: 0 !important; width: 18px !important; height: 18px !important;
+    border-radius: 999px !important; background-color: #ffffff !important;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.14), 0 0 1px rgba(0, 0, 0, 0.25) !important;
+    transform: translateX(1px) !important; transition: transform 0.18s ease !important; pointer-events: none !important;
+  }
+  .oui-root[data-oui="1"] .semi-switch.semi-switch-checked .semi-switch-knob { transform: translateX(19px) !important; }
+  .oui-root[data-oui="1"] .oui-switch-status { font-size: 12px !important; font-weight: 500 !important; color: var(--oui-muted) !important; white-space: nowrap !important; cursor: pointer !important; user-select: none !important; }
+  .oui-root[data-oui="1"] .oui-switch-status.is-checked { color: var(--oui-text) !important; }
+  .oui-root[data-oui="1"] .oui-switch-status.is-disabled { color: #94a3b8 !important; cursor: not-allowed !important; }
+
+  /* ── 多选 Tag、正圆细环微头像、红字报错 ── */
+  .oui-root[data-oui="1"] .oui-tags-flow { flex: 1 1 auto !important; min-width: 0 !important; display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 4px !important; padding: 4px 4px 4px 8px !important; min-height: calc(var(--oui-height) - 2px) !important; }
+  .oui-tag {
+    display: inline-flex !important; align-items: center !important; gap: 4px !important; height: 20px !important; max-width: 100% !important;
+    padding: 0 6px !important; border-radius: 3px !important; font-size: 11.5px !important; font-weight: 500 !important;
+    line-height: 1 !important; white-space: nowrap !important; background: var(--oui-brand-soft) !important; color: var(--oui-brand) !important;
+    border: 1px solid color-mix(in srgb, var(--oui-brand) 18%, transparent) !important;
+  }
+  .oui-tag.tone-dept { background: #eff6ff !important; color: #1d4ed8 !important; border-color: #dbeafe !important; }
+  .oui-tag.tone-user { background: #f0fdf4 !important; color: #15803d !important; border-color: #dcfce7 !important; }
+  .oui-tag-x { width: 14px !important; height: 14px !important; border: 0 !important; background: transparent !important; color: inherit !important; opacity: 0.65 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; padding: 0 !important; cursor: pointer !important; }
+  .oui-tag-x:hover { opacity: 1 !important; color: var(--oui-danger) !important; }
+
+  .oui-avatar {
+    width: 22px !important; height: 22px !important; min-width: 22px !important; min-height: 22px !important;
+    border-radius: 50% !important; border: 1px solid color-mix(in srgb, var(--oui-brand) 24%, transparent) !important;
+    background: color-mix(in srgb, var(--oui-brand) 12%, #ffffff) !important; color: var(--oui-brand) !important;
+    font-size: 11px !important; font-weight: 600 !important; line-height: 1 !important;
+    display: inline-grid !important; place-items: center !important; flex: 0 0 auto !important; user-select: none !important;
+  }
+  .oui-portal[data-oui-portal="1"] .oui-avatar { width: 26px !important; height: 26px !important; min-width: 26px !important; min-height: 26px !important; font-size: 11.5px !important; }
+  .oui-avatar.is-green { background: #ecfdf5 !important; color: #15803d !important; border-color: #a7f3d0 !important; }
+  .oui-avatar.is-amber { background: #fffbeb !important; color: #b45309 !important; border-color: #fde68a !important; }
+  .oui-avatar.is-indigo { background: #eef2ff !important; color: #4338ca !important; border-color: #c7d2fe !important; }
+
+  .oui-dot { width: 7px !important; height: 7px !important; border-radius: 50% !important; flex-shrink: 0 !important; }
+  .oui-badge {
+    display: inline-flex !important; align-items: center !important; height: 17px !important; padding: 0 5px !important;
+    border-radius: 3px !important; font-size: 10.5px !important; font-weight: 500 !important;
+    background: var(--oui-brand-soft) !important; color: var(--oui-brand) !important; flex-shrink: 0 !important;
+  }
+  .oui-badge.is-grey { background: #f1f5f9 !important; color: #64748b !important; }
+  .oui-error-msg { display: none !important; margin-top: 3px !important; font-size: 11.5px !important; color: var(--oui-danger) !important; line-height: 16px !important; }
+  .oui-root[data-oui="1"] .oui-field.is-error .oui-error-msg { display: block !important; }
+
+  /* ── 02 联系人：多行联系人明细卡片列表 ── */
+  .oui-root[data-oui="1"] .oui-contacts-stack {
+    grid-column: 1 / -1 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+  }
+  .oui-root[data-oui="1"] .oui-contact-card {
+    border: 1px solid #e2eaf2 !important;
+    border-radius: 4px !important;
+    background: #fcfdff !important;
+    padding: 10px 12px 12px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+  }
+  .oui-root[data-oui="1"] .oui-contact-card.is-err-card {
+    border-color: #fca5a5 !important;
+    background: #fffcfc !important;
+  }
+  .oui-root[data-oui="1"] .oui-contact-head {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    padding-bottom: 7px !important;
+    border-bottom: 1px solid #eef2f7 !important;
+  }
+  .oui-root[data-oui="1"] .oui-contact-head-left { display: flex !important; align-items: center !important; gap: 7px !important; }
+  .oui-root[data-oui="1"] .oui-contact-head strong { font-size: 12.5px !important; font-weight: 600 !important; color: #102A43 !important; }
+  .oui-root[data-oui="1"] .oui-contact-hint { font-size: 11px !important; color: #8499ad !important; }
+  .oui-root[data-oui="1"] .oui-contact-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 9px 12px !important;
+  }
+  .oui-root[data-oui="1"] .oui-contact-grid .is-span-2 { grid-column: 1 / -1 !important; }
+  .oui-root[data-oui="1"] .oui-contact-add-row {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+  }
+
+  /* ==========================================================================
+     5. ★ OmniDrawerForm（560px 页签内右滑抽屉，严格限定于 .mock-tab-stage 内）
+     ========================================================================== */
+  .oui-drawer-layer { position: absolute !important; inset: 0 !important; z-index: 60 !important; display: none !important; justify-content: flex-end !important; }
+  .oui-drawer-layer.is-open { display: flex !important; }
+  .oui-drawer-mask { position: absolute !important; inset: 0 !important; background: rgba(15, 23, 42, 0.36) !important; animation: ouiFadeIn 0.16s ease !important; }
+  @keyframes ouiFadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes ouiSlideIn { from { transform: translateX(28px); opacity: 0.7; } to { transform: translateX(0); opacity: 1; } }
+
+  .oui-root[data-oui="1"].oui-drawer-panel {
+    position: relative !important; z-index: 2 !important; width: 560px !important; max-width: 100% !important;
+    height: 100% !important; background: #ffffff !important; box-shadow: -8px 0 28px rgba(16, 42, 67, 0.16) !important;
+    display: flex !important; flex-direction: column !important; animation: ouiSlideIn 0.18s ease !important;
+  }
+  .oui-root[data-oui="1"] .oui-drawer-head {
+    flex-shrink: 0 !important; padding: 15px 24px !important; background: #f3f5f8 !important;
+    border-bottom: 1px solid #e2e8f0 !important; display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 12px !important;
+  }
+  .oui-root[data-oui="1"] .oui-drawer-head-left { display: flex !important; align-items: center !important; gap: 9px !important; }
+  .oui-root[data-oui="1"] .oui-drawer-title { margin: 0 !important; font-size: 16px !important; font-weight: 600 !important; color: #102A43 !important; line-height: 22px !important; }
+  .oui-root[data-oui="1"] .oui-drawer-close {
+    width: 28px !important; height: 28px !important; border: 0 !important; border-radius: 3px !important;
+    background: transparent !important; color: #64748b !important; display: inline-flex !important;
+    align-items: center !important; justify-content: center !important; cursor: pointer !important;
+  }
+  .oui-root[data-oui="1"] .oui-drawer-close:hover { background: #e2e8f0 !important; color: #0f172a !important; }
+  .oui-root[data-oui="1"] .oui-drawer-body { flex: 1 1 auto !important; min-height: 0 !important; overflow-y: auto !important; padding: 20px 24px 24px !important; display: flex !important; flex-direction: column !important; gap: 18px !important; }
+  .oui-root[data-oui="1"] .oui-drawer-sec-head { display: flex !important; align-items: center !important; gap: 8px !important; padding-bottom: 7px !important; border-bottom: 1px solid #e8eff6 !important; margin-bottom: 12px !important; }
+  .oui-root[data-oui="1"] .oui-drawer-sec-head strong { font-size: 13px !important; font-weight: 600 !important; color: #102A43 !important; }
+  .oui-root[data-oui="1"] .oui-drawer-grid { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 12px !important; }
+  .oui-root[data-oui="1"] .oui-drawer-grid .is-span-2 { grid-column: 1 / -1 !important; }
+  .oui-root[data-oui="1"] .oui-drawer-foot {
+    flex-shrink: 0 !important; padding: 12px 24px !important; background: #ffffff !important;
+    border-top: 1px solid #e2e8f0 !important; display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 10px !important;
+  }
+  .oui-root[data-oui="1"] .oui-drawer-hint { font-size: 11.5px !important; color: #64748b !important; display: inline-flex !important; align-items: center !important; gap: 6px !important; }
+
+  /* ── 页签内居中未保存关闭守卫 Modal ── */
+  .oui-guard-layer { position: absolute !important; inset: 0 !important; z-index: 90 !important; background: rgba(15, 23, 42, 0.42) !important; display: none !important; align-items: center !important; justify-content: center !important; padding: 20px !important; }
+  .oui-guard-layer.is-open { display: flex !important; }
+  .oui-root[data-oui="1"].oui-guard-modal { width: 400px !important; max-width: 100% !important; background: #ffffff !important; border-radius: 6px !important; border: 1px solid #dce4ee !important; box-shadow: 0 20px 44px rgba(15, 23, 42, 0.24) !important; overflow: hidden !important; }
+  .oui-root[data-oui="1"] .oui-guard-body { padding: 20px 22px 16px !important; display: flex !important; align-items: flex-start !important; gap: 12px !important; }
+  .oui-root[data-oui="1"] .oui-guard-icon { width: 34px !important; height: 34px !important; border-radius: 50% !important; background: #fef3c7 !important; color: #b45309 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; flex-shrink: 0 !important; }
+  .oui-root[data-oui="1"] .oui-guard-title { font-size: 14.5px !important; font-weight: 600 !important; color: #102A43 !important; margin: 0 0 5px !important; }
+  .oui-root[data-oui="1"] .oui-guard-desc { font-size: 12.5px !important; color: #5c6b7f !important; line-height: 1.55 !important; margin: 0 !important; }
+  .oui-root[data-oui="1"] .oui-guard-foot { padding: 12px 22px !important; background: #f8fafd !important; border-top: 1px solid #e8eff6 !important; display: flex !important; justify-content: flex-end !important; gap: 8px !important; }
+
+  /* ==========================================================================
+     6. ★ Portal 贴底浮层（工商候选 / 工商详情 / Select / OrgPicker / Cascader / DatePicker）
+     ========================================================================== */
+  .oui-portal[data-oui-portal="1"] {
+    position: fixed !important; z-index: 9999 !important; background: var(--oui-surface) !important;
+    border: 1px solid var(--oui-panel-border) !important; border-radius: var(--oui-panel-radius) !important;
+    box-shadow: 0 10px 28px rgba(16, 42, 67, 0.14) !important; display: none !important; flex-direction: column !important; overflow: hidden !important;
+  }
+  .oui-portal[data-oui-portal="1"].is-open { display: flex !important; }
+  .oui-portal[data-oui-portal="1"] .oui-panel-search { padding: 8px 10px !important; border-bottom: 1px solid var(--oui-line) !important; background: #fafcfe !important; }
+  .oui-portal[data-oui-portal="1"] .oui-search-box {
+    display: flex !important; align-items: center !important; gap: 6px !important; height: 26px !important;
+    padding: 0 8px !important; background: #ffffff !important; border: 1px solid var(--oui-border) !important; border-radius: 3px !important;
+    color: #94a3b8 !important;
+  }
+  .oui-portal[data-oui-portal="1"] .oui-search-box:focus-within { border-color: var(--oui-brand) !important; box-shadow: 0 0 0 2px var(--oui-brand-ring) !important; }
+  .oui-portal[data-oui-portal="1"] .oui-search-input {
+    flex: 1 1 auto !important; min-width: 0 !important; height: 100% !important; border: 0 !important; outline: 0 !important;
+    border-radius: 0 !important; background: transparent !important; font-size: 12px !important; color: var(--oui-text) !important; padding: 0 !important;
+  }
+  .oui-portal[data-oui-portal="1"] .oui-link-btn {
+    border: 0 !important; background: transparent !important; color: var(--oui-brand) !important;
+    font-size: 11.5px !important; font-weight: 500 !important; padding: 2px 6px !important; border-radius: 3px !important; cursor: pointer !important;
+  }
+  .oui-portal[data-oui-portal="1"] .oui-link-btn:hover { background: var(--oui-brand-soft) !important; }
+  .oui-portal[data-oui-portal="1"] .oui-link-btn.is-muted { color: var(--oui-muted) !important; }
+
+  .oui-portal[data-oui-portal="1"] .oui-list { padding: 4px 0 !important; max-height: 240px !important; overflow-y: auto !important; }
+  .oui-portal[data-oui-portal="1"] .oui-option {
+    height: 34px !important; padding: 0 12px !important; display: flex !important; align-items: center !important;
+    justify-content: space-between !important; gap: 8px !important; font-size: 12px !important;
+    color: var(--oui-text) !important; cursor: pointer !important; user-select: none !important;
+  }
+  .oui-portal[data-oui-portal="1"] .oui-option:hover { background: var(--oui-option-hover) !important; }
+  .oui-portal[data-oui-portal="1"] .oui-option.is-selected { background: var(--oui-brand-soft) !important; color: var(--oui-brand) !important; font-weight: 600 !important; }
+  .oui-portal[data-oui-portal="1"] .oui-opt-main { display: flex !important; align-items: center !important; gap: 7px !important; min-width: 0 !important; flex: 1 1 auto !important; }
+  .oui-portal[data-oui-portal="1"] .oui-opt-title { white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
+  .oui-portal[data-oui-portal="1"] .oui-opt-sub { font-size: 11px !important; color: #8499ad !important; font-weight: 400 !important; flex-shrink: 0 !important; }
+  .oui-portal[data-oui-portal="1"] .oui-opt-check { width: 14px !important; height: 14px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; color: var(--oui-brand) !important; opacity: 0 !important; flex-shrink: 0 !important; }
+  .oui-portal[data-oui-portal="1"] .oui-option.is-selected .oui-opt-check { opacity: 1 !important; }
+  .oui-portal[data-oui-portal="1"] .oui-checkbox { width: 14px !important; height: 14px !important; border-radius: 3px !important; border: 1px solid #cbd5e1 !important; background: #ffffff !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; flex-shrink: 0 !important; }
+  .oui-portal[data-oui-portal="1"] .oui-checkbox.is-checked { background: var(--oui-brand) !important; border-color: var(--oui-brand) !important; color: #ffffff !important; }
+  .oui-portal[data-oui-portal="1"] .oui-hl { background: rgba(250, 204, 21, 0.35) !important; border-radius: 2px !important; padding: 0 1px !important; }
+  .oui-portal[data-oui-portal="1"] .oui-empty { padding: 20px 12px !important; text-align: center !important; color: #94a3b8 !important; font-size: 12px !important; }
+
+  /* 工商主体候选浮层 & 19 字段工商信息详情 Popover */
+  .oui-portal[data-oui-portal="1"] .oui-reg-cap {
+    padding: 6px 12px !important; background: #f8fafd !important; border-bottom: 1px solid var(--oui-line) !important;
+    display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 8px !important;
+    font-size: 11px !important; color: #64748b !important;
+  }
+  .oui-portal[data-oui-portal="1"] .oui-reg-list { max-height: 270px !important; overflow-y: auto !important; }
+  .oui-portal[data-oui-portal="1"] .oui-reg-opt {
+    width: 100% !important; border: 0 !important; border-bottom: 1px solid #f1f5f9 !important; background: #ffffff !important;
+    padding: 8px 12px !important; display: flex !important; align-items: center !important; justify-content: space-between !important;
+    gap: 10px !important; text-align: left !important; cursor: pointer !important; transition: background-color 0.1s !important;
+  }
+  .oui-portal[data-oui-portal="1"] .oui-reg-opt:last-child { border-bottom: 0 !important; }
+  .oui-portal[data-oui-portal="1"] .oui-reg-opt:hover:not(.is-disabled) { background: #f4f8fc !important; }
+  .oui-portal[data-oui-portal="1"] .oui-reg-opt.is-selected { background: var(--oui-brand-soft) !important; box-shadow: inset 3px 0 0 var(--oui-brand) !important; }
+  .oui-portal[data-oui-portal="1"] .oui-reg-opt.is-disabled { background: #fafbfc !important; opacity: 0.62 !important; cursor: not-allowed !important; }
+  .oui-portal[data-oui-portal="1"] .oui-reg-opt-main { min-width: 0 !important; flex: 1 1 auto !important; display: flex !important; flex-direction: column !important; gap: 2px !important; }
+  .oui-portal[data-oui-portal="1"] .oui-reg-opt-title { font-size: 12.5px !important; font-weight: 600 !important; color: #102A43 !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
+  .oui-portal[data-oui-portal="1"] .oui-reg-opt-sub { display: flex !important; align-items: center !important; flex-wrap: wrap !important; gap: 10px !important; font-size: 11px !important; color: #64748b !important; }
+  .oui-portal[data-oui-portal="1"] .oui-reg-opt-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important; color: #475569 !important; font-variant-numeric: tabular-nums !important; }
+  .oui-portal[data-oui-portal="1"] .oui-reg-opt-right { display: flex !important; align-items: center !important; gap: 6px !important; flex-shrink: 0 !important; }
+  .oui-portal[data-oui-portal="1"] .oui-reg-st {
+    height: 19px !important; padding: 0 6px !important; border-radius: 3px !important; font-size: 10.5px !important; font-weight: 500 !important;
+    display: inline-flex !important; align-items: center !important; background: #ecfdf5 !important; color: #15803d !important; border: 1px solid #bbf7d0 !important;
+  }
+  .oui-portal[data-oui-portal="1"] .oui-reg-st.is-closed { background: #f1f5f9 !important; color: #64748b !important; border-color: #cbd5e1 !important; }
+
+  .oui-portal[data-oui-portal="1"] .oui-reg-pop-head {
+    padding: 9px 14px !important; background: #f8fafd !important; border-bottom: 1px solid #e2e8f0 !important;
+    display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 10px !important;
+  }
+  .oui-portal[data-oui-portal="1"] .oui-reg-pop-title { display: flex !important; align-items: center !important; gap: 8px !important; font-size: 13px !important; font-weight: 600 !important; color: #102A43 !important; }
+  .oui-portal[data-oui-portal="1"] .oui-reg-pop-body { padding: 12px 14px 14px !important; max-height: 440px !important; overflow-y: auto !important; }
+  .oui-portal[data-oui-portal="1"] .oui-reg-dl {
+    margin: 0 !important; display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    border: 1px solid #e2e8f0 !important; border-radius: 4px !important; overflow: hidden !important;
+  }
+  .oui-portal[data-oui-portal="1"] .oui-reg-dl-row { display: grid !important; grid-template-columns: 124px minmax(0, 1fr) !important; border-bottom: 1px solid #eef2f7 !important; font-size: 12px !important; }
+  .oui-portal[data-oui-portal="1"] .oui-reg-dl-row.is-wide { grid-column: 1 / -1 !important; }
+  .oui-portal[data-oui-portal="1"] .oui-reg-dl-row:last-child { border-bottom: 0 !important; }
+  .oui-portal[data-oui-portal="1"] .oui-reg-dl dt { padding: 6px 10px !important; background: #f6f8fb !important; color: #5c6b7f !important; font-weight: 500 !important; border-right: 1px solid #eef2f7 !important; white-space: nowrap !important; }
+  .oui-portal[data-oui-portal="1"] .oui-reg-dl dd { margin: 0 !important; padding: 6px 10px !important; color: #1d2129 !important; overflow-wrap: anywhere !important; }
+
+  /* ★ OmniOrgMemberPicker 原版样式（100% 复用 omni-pickers-suite：面包屑 + 232px 引导竖线部门树 + 38px 单行成员 + 多选底栏） */
+  .oui-portal[data-oui-portal="1"] .oui-tree-row {
+    height: 32px !important; padding-right: 10px !important; display: flex !important; align-items: center !important;
+    gap: 6px !important; cursor: pointer !important; font-size: 12px !important; position: relative !important; user-select: none !important;
+  }
+  .oui-portal[data-oui-portal="1"] .oui-tree-row:hover { background: var(--oui-option-hover) !important; }
+  .oui-portal[data-oui-portal="1"] .oui-tree-row.is-selected { background: var(--oui-brand-soft) !important; color: var(--oui-brand) !important; font-weight: 600 !important; }
+  .oui-portal[data-oui-portal="1"] .oui-tree-guide {
+    position: absolute !important; top: 0 !important; bottom: 0 !important; width: 1px !important;
+    background: #e6ecf4 !important; pointer-events: none !important;
+  }
+  .oui-portal[data-oui-portal="1"] .oui-tree-caret {
+    width: 16px !important; height: 16px !important; display: inline-flex !important; align-items: center !important;
+    justify-content: center !important; color: #64748b !important; border-radius: 3px !important; flex-shrink: 0 !important; transition: transform 0.14s !important;
+  }
+  .oui-portal[data-oui-portal="1"] .oui-tree-caret:hover { background: rgba(15, 94, 168, 0.1) !important; color: var(--oui-brand) !important; }
+  .oui-portal[data-oui-portal="1"] .oui-tree-caret.is-open { transform: rotate(90deg) !important; }
+  .oui-portal[data-oui-portal="1"] .oui-tree-caret.is-leaf { visibility: hidden !important; }
+
+  .oui-portal[data-oui-portal="1"] .oui-org-breadcrumb {
+    padding: 6px 12px !important; border-bottom: 1px solid var(--oui-line) !important; background: #ffffff !important;
+    display: flex !important; align-items: center !important; gap: 4px !important; font-size: 11.5px !important;
+    color: var(--oui-muted) !important; overflow-x: auto !important; white-space: nowrap !important;
+  }
+  .oui-portal[data-oui-portal="1"] .oui-org-crumb-btn {
+    border: 0 !important; background: transparent !important; color: var(--oui-muted) !important;
+    font-size: 11.5px !important; padding: 1px 4px !important; border-radius: 3px !important; cursor: pointer !important;
+  }
+  .oui-portal[data-oui-portal="1"] .oui-org-crumb-btn:hover { background: var(--oui-option-hover) !important; color: var(--oui-brand) !important; }
+  .oui-portal[data-oui-portal="1"] .oui-org-crumb-btn.is-current { color: var(--oui-text) !important; font-weight: 600 !important; }
+
+  .oui-portal[data-oui-portal="1"] .oui-org-split { display: grid !important; grid-template-columns: 232px minmax(0, 1fr) !important; height: 276px !important; }
+  .oui-portal[data-oui-portal="1"] .oui-org-left { border-right: 1px solid var(--oui-line) !important; overflow-y: auto !important; padding: 6px 0 !important; background: #fcfdff !important; }
+  .oui-portal[data-oui-portal="1"] .oui-org-right { display: flex !important; flex-direction: column !important; min-width: 0 !important; overflow: hidden !important; }
+  .oui-portal[data-oui-portal="1"] .oui-org-right-head {
+    padding: 6px 12px !important; border-bottom: 1px solid var(--oui-line) !important;
+    display: flex !important; align-items: center !important; justify-content: space-between !important;
+    font-size: 11.5px !important; color: var(--oui-muted) !important; background: #fafcfe !important;
+  }
+  .oui-portal[data-oui-portal="1"] .oui-org-member-list { flex: 1 1 auto !important; overflow-y: auto !important; padding: 4px 0 !important; }
+  .oui-portal[data-oui-portal="1"] .oui-member-row {
+    height: 38px !important; padding: 0 12px !important; display: flex !important; align-items: center !important;
+    gap: 8px !important; cursor: pointer !important; transition: background-color 0.1s !important;
+  }
+  .oui-portal[data-oui-portal="1"] .oui-member-row:hover { background: var(--oui-option-hover) !important; }
+  .oui-portal[data-oui-portal="1"] .oui-member-row.is-selected { background: var(--oui-brand-soft) !important; }
+  .oui-portal[data-oui-portal="1"] .oui-member-info { flex: 1 1 auto !important; min-width: 0 !important; display: flex !important; align-items: baseline !important; gap: 6px !important; }
+  .oui-portal[data-oui-portal="1"] .oui-member-name { font-size: 12px !important; font-weight: 500 !important; color: var(--oui-text) !important; flex-shrink: 0 !important; }
+  .oui-portal[data-oui-portal="1"] .oui-member-role { font-size: 11px !important; color: #8499ad !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; }
+
+  .oui-portal[data-oui-portal="1"] .oui-org-footer {
+    border-top: 1px solid var(--oui-line) !important; background: #fafcfe !important; padding: 8px 12px !important;
+    display: flex !important; flex-direction: column !important; gap: 7px !important;
+  }
+  .oui-portal[data-oui-portal="1"] .oui-org-selected-strip { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 4px !important; max-height: 54px !important; overflow-y: auto !important; }
+  .oui-portal[data-oui-portal="1"] .oui-org-actions { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 8px !important; }
+  .oui-portal[data-oui-portal="1"] .oui-org-btn {
+    height: 26px !important; padding: 0 12px !important; border-radius: 2px !important; font-size: 12px !important;
+    font-weight: 500 !important; cursor: pointer !important; border: 1px solid transparent !important;
+  }
+  .oui-portal[data-oui-portal="1"] .oui-org-btn.is-soft { background: #f1f5f9 !important; color: #334155 !important; }
+  .oui-portal[data-oui-portal="1"] .oui-org-btn.is-soft:hover { border-color: #cbd5e1 !important; color: var(--oui-brand) !important; }
+  .oui-portal[data-oui-portal="1"] .oui-org-btn.is-primary { background: var(--oui-brand) !important; color: #ffffff !important; }
+  .oui-portal[data-oui-portal="1"] .oui-org-btn.is-primary:hover { background: var(--oui-brand-hover) !important; }
+
+  /* 级联选择器（与触发框 1:1 等宽分栏） */
+  .oui-portal[data-oui-portal="1"] .oui-cascader-cols { display: flex !important; width: 100% !important; height: 224px !important; }
+  .oui-portal[data-oui-portal="1"] .oui-cascader-col { flex: 1 1 0 !important; min-width: 0 !important; overflow-y: auto !important; padding: 4px 0 !important; border-right: 1px solid var(--oui-line) !important; }
+  .oui-portal[data-oui-portal="1"] .oui-cascader-col:last-child { border-right: 0 !important; }
+
+  /* 贴底日历面板 */
+  .oui-portal[data-oui-portal="1"] .oui-cal { padding: 10px 12px 12px !important; width: 268px !important; }
+  .oui-portal[data-oui-portal="1"] .oui-cal-head { display: flex !important; align-items: center !important; justify-content: space-between !important; margin-bottom: 8px !important; font-weight: 600 !important; color: #102A43 !important; }
+  .oui-portal[data-oui-portal="1"] .oui-cal-nav { width: 24px !important; height: 24px !important; border: 0 !important; background: transparent !important; border-radius: 3px !important; color: #475569 !important; cursor: pointer !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; }
+  .oui-portal[data-oui-portal="1"] .oui-cal-nav:hover { background: #eef2f7 !important; color: var(--oui-brand) !important; }
+  .oui-portal[data-oui-portal="1"] .oui-cal-grid { display: grid !important; grid-template-columns: repeat(7, 1fr) !important; gap: 2px !important; text-align: center !important; }
+  .oui-portal[data-oui-portal="1"] .oui-cal-wk { font-size: 11px !important; color: #94a3b8 !important; padding: 3px 0 5px !important; }
+  .oui-portal[data-oui-portal="1"] .oui-cal-day { height: 28px !important; border: 0 !important; border-radius: 3px !important; background: transparent !important; color: #1d2129 !important; font-size: 12px !important; font-variant-numeric: tabular-nums !important; cursor: pointer !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; }
+  .oui-portal[data-oui-portal="1"] .oui-cal-day:hover { background: var(--oui-option-hover) !important; }
+  .oui-portal[data-oui-portal="1"] .oui-cal-day.is-today { border: 1px solid var(--oui-brand) !important; color: var(--oui-brand) !important; font-weight: 600 !important; }
+  .oui-portal[data-oui-portal="1"] .oui-cal-day.is-selected { background: var(--oui-brand) !important; color: #ffffff !important; font-weight: 600 !important; }
+  .oui-portal[data-oui-portal="1"] .oui-cal-foot { margin-top: 8px !important; padding-top: 7px !important; border-top: 1px solid var(--oui-line) !important; display: flex !important; justify-content: space-between !important; align-items: center !important; }
+
+  /* 顶部 Toast（自带抗污染重置） */
+  .oui-toast-host { position: fixed; top: 62px; left: 50%; transform: translateX(-50%); z-index: 12000; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+  .oui-toast {
+    background: #102A43; color: #ffffff;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif !important;
+    font-size: 12px !important; font-style: normal !important; font-weight: 500 !important; line-height: 1.4 !important; letter-spacing: 0 !important;
+    padding: 7px 14px; border-radius: 4px; box-shadow: 0 8px 24px rgba(16, 42, 67, 0.22);
+    display: inline-flex; align-items: center; gap: 7px; animation: ouiFadeIn 0.16s ease;
+  }
+  .oui-toast.is-ok { background: #14532d; }
+  .oui-toast.is-warn { background: #92400e; }
+  .oui-toast.is-err { background: #991b1b; }
+
+  @media (max-width: 1080px) {
+    .oui-root[data-oui="1"] .oui-form-layout { grid-template-columns: minmax(0, 1fr) !important; }
+    .oui-root[data-oui="1"] .oui-rail-wrap { display: none !important; }
+    .spec-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     顶部交互评审控制栏
+     ═══════════════════════════════════════════════════════════════════════════ -->
+<header class="demo-bar">
+  <div class="demo-bar-brand">
+    <span class="demo-pill">omni-form-suite</span>
+    <strong>企业客户建档标准全页表单（OmniFormPage · md 32px）</strong>
+  </div>
+  <div class="demo-controls">
+    <button type="button" class="demo-act-btn is-primary" id="btn-open-drawer-top">
+      演练 560px 页签内抽屉（34px）
+    </button>
+
+    <div class="demo-grp">
+      <span>标签样式</span>
+      <div class="demo-seg" id="seg-slot">
+        <button type="button" data-val="clean" class="active">白底细竖线(默认)</button>
+        <button type="button" data-val="tint">浅灰槽</button>
+      </div>
+    </div>
+
+    <div class="demo-grp">
+      <span>标签宽度</span>
+      <div class="demo-seg" id="seg-align">
+        <button type="button" data-val="auto" class="active">按字贴合(默认)</button>
+        <button type="button" data-val="fixed">定宽 86px</button>
+      </div>
+    </div>
+
+    <div class="demo-grp">
+      <span>主色</span>
+      <button type="button" class="demo-swatch active" data-brand="#0F5EA8" style="background:#0F5EA8" title="默认深海蓝"></button>
+      <button type="button" class="demo-swatch" data-brand="#1D4ED8" style="background:#1D4ED8" title="科技钴蓝"></button>
+      <button type="button" class="demo-swatch" data-brand="#0F766E" style="background:#0F766E" title="工业松石绿"></button>
+      <button type="button" class="demo-swatch" data-brand="#4F46E5" style="background:#4F46E5" title="靛紫"></button>
+    </div>
+
+    <button type="button" class="demo-act-btn is-amber active" id="btn-toggle-draft">本地草稿提示</button>
+    <button type="button" class="demo-act-btn is-danger" id="btn-trigger-validate">触发校验报错</button>
+    <button type="button" class="demo-act-btn" id="btn-toggle-readonly">只读态</button>
+    <button type="button" class="demo-act-btn is-danger" id="btn-toggle-pollute">注入宿主污染</button>
+  </div>
+</header>
+
+<main class="demo-wrap">
+
+  <!-- ═══════════════════════════════════════════════════════════════════════════
+       SECTION 01 · 企业客户建档标准全页表单（OmniFormPage · md 32px）
+       ═══════════════════════════════════════════════════════════════════════════ -->
+  <section class="mock-workspace" aria-label="企业客户建档标准全页表单实景演示">
+    <div class="mock-tabstrip">
+      <div class="mock-tabs-left">
+        <div class="mock-tab" id="tab-list"><span>客户列表</span></div>
+        <div class="mock-tab is-active" id="tab-form">
+          <span class="mock-tab-dot" id="tab-dirty-dot"></span>
+          <span>新建客户</span>
+          <button type="button" class="mock-tab-close" id="btn-tab-close" title="尝试关闭页签（有改动时触发未保存守卫）">×</button>
+        </div>
+      </div>
+      <div class="mock-tabstrip-meta">
+        <span class="mock-tabstrip-badge">企业客户建档标准全页表单（OmniFormPage · md 32px）</span>
+        <span>5 分区全特性标准示范，560px 快捷抽屉与未保存守卫收束于页签舞台内</span>
+      </div>
+    </div>
+
+    <div class="mock-tab-stage" id="tab-stage">
+      <div class="mock-tab-scroll" id="form-scroll-host">
+        <div class="oui-root oui-form-page" data-oui="1" data-oui-size="md" data-oui-slot="clean" data-oui-align="auto" id="oui-page-root">
+
+          <!-- 精简单行页头 -->
+          <div class="oui-form-header">
+            <div class="oui-form-header-left">
+              <h1 class="oui-form-title">新建客户</h1>
+              <span class="oui-code-pill">KH-20261218-0026 <em>保存后自动发号</em></span>
+            </div>
+            <div class="oui-form-header-right">
+              <button type="button" class="oui-btn is-sm" id="btn-open-drawer-inline">唤出 560px 页签内快捷抽屉</button>
+              <button type="button" class="oui-btn is-sm" id="btn-reset-form">重置演示值</button>
+            </div>
+          </div>
+
+          <!-- 主体两栏：左 860px 去套框左轴分区 + 右 204px 目录与贴士整体固定 -->
+          <div class="oui-form-layout">
+            <div class="oui-form-main" id="form-sections">
+
+              <!-- 吸顶悬浮堆叠区（严格收束于左主列宽内，绝不遮挡右侧目录） -->
+              <div class="oui-floating-stack" id="page-floating-stack"></div>
+
+              <!-- 01 主体与工商信息 -->
+              <div class="oui-axis-row" id="sec-identity" data-sec="sec-identity">
+                <div class="oui-axis-meta">
+                  <span class="oui-axis-idx">01</span>
+                  <h2 class="oui-axis-title">主体与工商信息</h2>
+                  <p class="oui-axis-desc">企业主体检索、统一社会信用代码与所在地区</p>
+                </div>
+                <div class="oui-axis-fields">
+                  <div id="mount-p-name" class="is-span-2"></div>
+                  <div id="mount-p-region" class="is-span-2"></div>
+                </div>
+              </div>
+
+              <!-- 02 联系人 -->
+              <div class="oui-axis-row" id="sec-contacts" data-sec="sec-contacts">
+                <div class="oui-axis-meta">
+                  <span class="oui-axis-idx">02 <span class="oui-axis-exempt">多行明细</span></span>
+                  <h2 class="oui-axis-title">联系人</h2>
+                  <p class="oui-axis-desc">维护客户侧关键业务联系人及通讯方式，支持地址智能识别</p>
+                </div>
+                <div class="oui-axis-fields">
+                  <div class="oui-contacts-stack" id="mount-p-contacts"></div>
+                </div>
+              </div>
+
+              <!-- 03 经营资料 -->
+              <div class="oui-axis-row" id="sec-business" data-sec="sec-business">
+                <div class="oui-axis-meta">
+                  <span class="oui-axis-idx">03</span>
+                  <h2 class="oui-axis-title">经营资料</h2>
+                  <p class="oui-axis-desc">企业性质、发展阶段与年销售额规模</p>
+                </div>
+                <div class="oui-axis-fields">
+                  <div class="oui-grid-3">
+                    <div id="mount-p-econ"></div>
+                    <div id="mount-p-stage"></div>
+                    <div id="mount-p-sales"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 04 分类与归属 -->
+              <div class="oui-axis-row" id="sec-ownership" data-sec="sec-ownership">
+                <div class="oui-axis-meta">
+                  <span class="oui-axis-idx">04</span>
+                  <h2 class="oui-axis-title">分类与归属</h2>
+                  <p class="oui-axis-desc">客户来源、客户分类、负责人及转介绍归属</p>
+                </div>
+                <div class="oui-axis-fields">
+                  <div id="mount-p-source"></div>
+                  <div id="mount-p-class"></div>
+                  <div id="mount-p-owner"></div>
+                  <div id="mount-p-referrer"></div>
+                </div>
+              </div>
+
+              <!-- 05 备注 -->
+              <div class="oui-axis-row" id="sec-note" data-sec="sec-note">
+                <div class="oui-axis-meta">
+                  <span class="oui-axis-idx">05</span>
+                  <h2 class="oui-axis-title">备注</h2>
+                  <p class="oui-axis-desc">内部跟进与协作备忘说明</p>
+                </div>
+                <div class="oui-axis-fields">
+                  <div id="mount-p-note" class="is-span-2"></div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- 右侧整体粘性导航栏（目录 + 客户建档规范卡包在同一 sticky 容器，永不重叠） -->
+            <aside class="oui-rail-wrap" aria-label="本页锚点目录与客户建档规范">
+              <div class="oui-rail-toc">
+                <div class="oui-rail-title">
+                  <span>本页目录</span>
+                  <span style="font-size:10.5px;color:#94a3b8;font-weight:400;">整体固定</span>
+                </div>
+                <nav class="oui-toc-list" id="rail-toc-list">
+                  <button type="button" class="oui-toc-link is-active" data-target="sec-identity">
+                    <span class="oui-toc-left"><span class="oui-toc-num">01</span><span>主体与工商信息</span></span>
+                    <span class="oui-toc-err-dot"></span>
+                  </button>
+                  <button type="button" class="oui-toc-link" data-target="sec-contacts">
+                    <span class="oui-toc-left"><span class="oui-toc-num">02</span><span>联系人</span></span>
+                    <span class="oui-toc-err-dot"></span>
+                  </button>
+                  <button type="button" class="oui-toc-link" data-target="sec-business">
+                    <span class="oui-toc-left"><span class="oui-toc-num">03</span><span>经营资料</span></span>
+                    <span class="oui-toc-err-dot"></span>
+                  </button>
+                  <button type="button" class="oui-toc-link" data-target="sec-ownership">
+                    <span class="oui-toc-left"><span class="oui-toc-num">04</span><span>分类与归属</span></span>
+                    <span class="oui-toc-err-dot"></span>
+                  </button>
+                  <button type="button" class="oui-toc-link" data-target="sec-note">
+                    <span class="oui-toc-left"><span class="oui-toc-num">05</span><span>备注</span></span>
+                    <span class="oui-toc-err-dot"></span>
+                  </button>
+                </nav>
+              </div>
+
+              <div class="oui-rail-tips">
+                <div class="oui-rail-title"><span>客户建档规范</span></div>
+                <ul class="oui-tips-list">
+                  <li>填写企业名称后可一键检索工商主体，自动带出统一社会信用代码与所在地区，避免重复建客。</li>
+                  <li>联系人若填写信息，手机号、邮箱、微信至少保留一种，粘贴整段地址可直接点击「识别地址」。</li>
+                  <li>本页目录与规范提示整体粘性跟随，绝不互相遮挡。</li>
+                </ul>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部吸底操作栏（Sticky Save Bar） -->
+      <div class="oui-root oui-form-footer" data-oui="1" data-oui-size="md" id="oui-page-footer">
+        <div class="oui-dirty-status" id="page-dirty-status">
+          <span class="oui-status-dot" id="page-dirty-dot"></span>
+          <span id="page-dirty-text">所有修改已同步 · 点击「取消」或页签关闭可检验守卫</span>
+        </div>
+        <div class="oui-footer-actions">
+          <button type="button" class="oui-btn" id="btn-page-cancel">取消</button>
+          <button type="button" class="oui-btn" id="btn-page-draft">暂存草稿</button>
+          <button type="button" class="oui-btn is-primary" id="btn-page-submit">保存客户</button>
+        </div>
+      </div>
+
+      <!-- ★ 560px 页签内滑出抽屉（OmniDrawerForm · lg 34px 控件，严禁遮挡上方页签栏） -->
+      <div class="oui-drawer-layer" id="drawer-layer" aria-hidden="true">
+        <div class="oui-drawer-mask" id="drawer-mask"></div>
+        <div class="oui-root oui-drawer-panel" data-oui="1" data-oui-size="lg" data-oui-slot="clean" data-oui-align="auto" id="oui-drawer-root" role="dialog" aria-label="快速写跟进抽屉">
+          <div class="oui-drawer-head">
+            <div class="oui-drawer-head-left">
+              <h2 class="oui-drawer-title">快速写跟进</h2>
+              <span class="oui-code-pill">560px 页签内抽屉 <em>lg 34px</em></span>
+            </div>
+            <button type="button" class="oui-drawer-close" id="btn-drawer-close" aria-label="关闭抽屉"></button>
+          </div>
+
+          <div class="oui-drawer-body" id="drawer-scroll-host">
+            <div class="oui-floating-stack" id="drawer-floating-stack"></div>
+
+            <div>
+              <div class="oui-drawer-sec-head">
+                <span class="oui-axis-idx">01</span>
+                <strong>跟进记录</strong>
+              </div>
+              <div class="oui-drawer-grid">
+                <div id="mount-d-type"></div>
+                <div id="mount-d-date"></div>
+                <div id="mount-d-stage"></div>
+                <div id="mount-d-remind"></div>
+                <div id="mount-d-content" class="is-span-2"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="oui-drawer-sec-head">
+                <span class="oui-axis-idx">02</span>
+                <strong>关联协作与下次动作</strong>
+              </div>
+              <div class="oui-drawer-grid">
+                <div id="mount-d-cc" class="is-span-2"></div>
+                <div id="mount-d-nextdate"></div>
+                <div id="mount-d-priority"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="oui-drawer-foot">
+            <div class="oui-drawer-hint" id="drawer-dirty-hint">
+              <span class="oui-status-dot" id="drawer-dirty-dot"></span>
+              <span id="drawer-dirty-text">未改动 · 点击遮罩可直接关闭</span>
+            </div>
+            <div class="oui-footer-actions">
+              <button type="button" class="oui-btn" id="btn-drawer-cancel">取消</button>
+              <button type="button" class="oui-btn is-primary" id="btn-drawer-submit">保存跟进</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ★ 页签内居中未保存关闭守卫 Modal -->
+      <div class="oui-guard-layer" id="guard-layer" aria-hidden="true">
+        <div class="oui-root oui-guard-modal" data-oui="1" data-oui-size="md" role="alertdialog" aria-modal="true">
+          <div class="oui-guard-body">
+            <div class="oui-guard-icon" id="guard-icon"></div>
+            <div>
+              <h3 class="oui-guard-title">存在未保存的修改</h3>
+              <p class="oui-guard-desc" id="guard-desc">当前表单有尚未提交的编辑内容。放弃后将清除本次改动，是否确认退出？</p>
+            </div>
+          </div>
+          <div class="oui-guard-foot">
+            <button type="button" class="oui-btn" id="btn-guard-stay">继续编辑</button>
+            <button type="button" class="oui-btn is-danger" id="btn-guard-discard">放弃修改</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════════
+       SECTION 02 · 四层 CSS 防污染装甲对比实验
+       ═══════════════════════════════════════════════════════════════════════════ -->
+  <section class="demo-section-card">
+    <div class="demo-section-head">
+      <div class="demo-section-title">
+        <span class="demo-no">02</span>
+        <h3>四层 CSS 防污染装甲实时对比</h3>
+      </div>
+      <span class="demo-section-sub">点击顶部「注入宿主污染」后，左侧无装甲普通表单立即失真，右侧 <code>.oui-root[data-oui="1"]</code> 全表单纹丝不动</span>
+    </div>
+    <div class="demo-section-body">
+      <div class="lab-grid">
+        <div class="lab-box is-canary">
+          <div class="lab-box-head">
+            <span>对照组：未装甲普通宿主表单</span>
+            <span class="lab-tag is-bad">易受全局污染</span>
+          </div>
+          <div class="canary-row">
+            <div class="canary-field">
+              <label>客户名称</label>
+              <input type="text" value="华东精密装备制造有限公司" />
+            </div>
+            <div class="canary-field">
+              <label>年销售额（万元）</label>
+              <input type="text" value="6800" />
+            </div>
+          </div>
+        </div>
+
+        <div class="lab-box">
+          <div class="lab-box-head">
+            <span>实装组：omni-form-suite 四层装甲字段</span>
+            <span class="lab-tag is-good">0px 零形变</span>
+          </div>
+          <div class="oui-root" data-oui="1" data-oui-size="md" data-oui-slot="clean" data-oui-align="auto" id="oui-lab-root" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div id="mount-lab-input"></div>
+            <div id="mount-lab-switch"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════════
+       SECTION 03 · 全局表单 12 条样式与交互规范界定速查
+       ═══════════════════════════════════════════════════════════════════════════ -->
+  <section class="demo-section-card">
+    <div class="demo-section-head">
+      <div class="demo-section-title">
+        <span class="demo-no">03</span>
+        <h3>全局表单 12 条规范界定（<code>omni-form-suite</code> 生产组件与 Skill 标准）</h3>
+      </div>
+      <span class="demo-section-sub">覆盖双承载形态、去套框左轴骨架、工商检索回填、地址识别、多联系人卡片、粘性目录、草稿报错与脏状态守卫</span>
+    </div>
+    <div class="demo-section-body">
+      <div class="spec-grid">
+        <div class="spec-item">
+          <div class="spec-item-head"><span class="spec-idx">01</span><strong>双承载决策树</strong></div>
+          <p>多区块主建档/编辑固定落全页页签 <code>OmniFormPage</code>（<code>md 32px</code>）；≤8 字段快捷录入/跟进落 <code>560px</code> 页签内抽屉 <code>OmniDrawerForm</code>（<code>lg 34px</code>），严禁遮挡顶部页签栏。</p>
+        </div>
+        <div class="spec-item">
+          <div class="spec-item-head"><span class="spec-idx">02</span><strong>去套框左轴通栏</strong></div>
+          <p>全页表单采用纯白通栏 + <code>140px</code> 左侧编号标题轴 + <code>1px #e8eff6</code> 分区细线，零嵌套卡片套娃，纵向信息密度最大化且扫读路径清晰。</p>
+        </div>
+        <div class="spec-item">
+          <div class="spec-item-head"><span class="spec-idx">03</span><strong>白底细竖线默认态</strong></div>
+          <p>全站表单默认 <code>slotVariant="clean"</code>（纯白底 + <code>1×14px</code> <code>#e2e8f0</code> 居中细竖线）与 <code>labelAlign="auto"</code>（按字贴合），全控件 <code>12px</code> 字号彻底告别标签字号割裂。</p>
+        </div>
+        <div class="spec-item">
+          <div class="spec-item-head"><span class="spec-idx">04</span><strong>标签 2–5 字精简红线</strong></div>
+          <p>框内前置标签精简在 2–5 字，必填红色 <code>*</code> 置前；placeholder 仅提示格式或操作指引，输入后字段名常驻可见。</p>
+        </div>
+        <div class="spec-item">
+          <div class="spec-item-head"><span class="spec-idx">05</span><strong>主体检索回填复合范式</strong></div>
+          <p>客户名称融合内联后缀 <code>检索工商</code> + 1:1 等宽贴底候选浮层 + 单行工商核验摘要条 + 19 字段工商详情 Popover，选中后自动回填信用代码与省市区并脉冲提示。</p>
+        </div>
+        <div class="spec-item">
+          <div class="spec-item-head"><span class="spec-idx">06</span><strong>多行明细与智能识别</strong></div>
+          <p>联系人等多行明细采用紧凑分组卡（内用 <code>32px</code> 框内前置输入），详细地址右侧融合 <code>识别地址</code> 后缀，一键回填姓名、手机、省市区与街道门牌。</p>
+        </div>
+        <div class="spec-item">
+          <div class="spec-item-head"><span class="spec-idx">07</span><strong>TextArea 与纯净开关</strong></div>
+          <p><code>TextArea</code> 采用融合浅灰顶栏 + 右上角 <code>tabular-nums</code> 字数统计（严禁窄左标签）；开关统一 <code>OmniSwitchField</code>，Semi 原生无多字折行裁切且无多余箭头。</p>
+        </div>
+        <div class="spec-item">
+          <div class="spec-item-head"><span class="spec-idx">08</span><strong>全贴底浮层与滚动跟随</strong></div>
+          <p>严禁浏览器原生 <code>&lt;select&gt;</code>；单选、级联省市区、<code>604px</code> 双栏选人、关联客户检索与日历均走 <code>.oui-portal</code> 贴底展开，滚动实时同步跟随。</p>
+        </div>
+        <div class="spec-item">
+          <div class="spec-item-head"><span class="spec-idx">09</span><strong>右侧目录与贴士整体固定</strong></div>
+          <p>锚点目录置右，与建档规范提示卡同包在 <code>.oui-rail-wrap</code> 统一 <code>sticky</code>，滚动高亮当前区且永不覆盖提示卡，含错区块自动亮红点。</p>
+        </div>
+        <div class="spec-item">
+          <div class="spec-item-head"><span class="spec-idx">10</span><strong>吸顶草稿与报错精准定位</strong></div>
+          <p><code>OmniFormFloatingStack</code> 收束在左主列宽内垂直吸顶（绝不遮挡右侧目录）；点击红色报错芯片自动避开吸顶条滚动定位并脉冲高亮目标字段。</p>
+        </div>
+        <div class="spec-item">
+          <div class="spec-item-head"><span class="spec-idx">11</span><strong>吸底操作栏与脏守卫</strong></div>
+          <p>底部固定栏左显脏状态圆点、右置 <code>2px</code> 微圆角操作按钮；有未保存修改时点取消、页签关闭或抽屉遮罩均触发页签内居中守卫弹窗。</p>
+        </div>
+        <div class="spec-item">
+          <div class="spec-item-head"><span class="spec-idx">12</span><strong>官方图标与四层装甲</strong></div>
+          <p>全站图标 100% 复用 <code>@douyinfe/semi-icons</code>，外包 <code>.oui-root[data-oui="1"]</code> 与 <code>.oui-portal</code> 防火墙，任何宿主项目零侵入零污染。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="oui-portal" data-oui-portal="1" id="oui-portal"></div>
+<div class="oui-toast-host" id="oui-toast-host"></div>
+
+<script>
+// ============================================================================
+// 官方 @douyinfe/semi-icons SVG 矢量
+// ============================================================================
+const SVG_CLEAR = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 23a11 11 0 1 0 0-22 11 11 0 0 0 0 22Zm5.04-6.14a1.5 1.5 0 0 1-2.13.04l-2.87-2.78L9.26 17A1.5 1.5 0 0 1 7.1 14.9l2.78-2.87L7 9.26A1.5 1.5 0 1 1 9.1 7.1l2.87 2.78L14.74 7A1.5 1.5 0 0 1 16.9 9.1l-2.78 2.87L17 14.74c.6.58.61 1.53.04 2.12Z" fill="currentColor"/></svg>`;
+const SVG_CLOSE_SM = `<svg width="10" height="10" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M17.66 19.78a1.5 1.5 0 0 0 2.12-2.12L14.12 12l5.66-5.66a1.5 1.5 0 0 0-2.12-2.12L12 9.88 6.34 4.22a1.5 1.5 0 1 0-2.12 2.12L9.88 12l-5.66 5.66a1.5 1.5 0 0 0 2.12 2.12L12 14.12l5.66 5.66Z" fill="currentColor"/></svg>`;
+const SVG_CLOSE_MD = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M17.66 19.78a1.5 1.5 0 0 0 2.12-2.12L14.12 12l5.66-5.66a1.5 1.5 0 0 0-2.12-2.12L12 9.88 6.34 4.22a1.5 1.5 0 1 0-2.12 2.12L9.88 12l-5.66 5.66a1.5 1.5 0 0 0 2.12 2.12L12 14.12l5.66 5.66Z" fill="currentColor"/></svg>`;
+const SVG_CHEVRON = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.08 7.6a1.5 1.5 0 0 1 2.12 0l5.66 5.65 5.66-5.65a1.5 1.5 0 1 1 2.12 2.12l-6.72 6.72a1.5 1.5 0 0 1-2.12 0L4.08 9.72a1.5 1.5 0 0 1 0-2.12Z" fill="currentColor"/></svg>`;
+const SVG_CHECK = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+const SVG_CHECK_SM = `<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+const SVG_SEARCH = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M10.5 2a8.5 8.5 0 1 0 4.86 15.48l4.08 4.08a1.5 1.5 0 1 0 2.12-2.12l-4.08-4.08A8.5 8.5 0 0 0 10.5 2ZM5 10.5a5.5 5.5 0 1 1 11 0 5.5 5.5 0 0 1-11 0Z" fill="currentColor"/></svg>`;
+const SVG_CARET = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg>`;
+const SVG_CALENDAR = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`;
+const SVG_ALERT = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2Zm0 5.25a1.25 1.25 0 0 1 1.25 1.25v4a1.25 1.25 0 1 1-2.5 0v-4c0-.69.56-1.25 1.25-1.25Zm0 8.25a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z" fill="currentColor"/></svg>`;
+const SVG_WARN = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M10.27 3.74a2 2 0 0 1 3.46 0l8.08 14A2 2 0 0 1 20.08 20.74H3.92a2 2 0 0 1-1.73-3l8.08-14ZM12 8.25a1.15 1.15 0 0 1 1.15 1.15v4.1a1.15 1.15 0 1 1-2.3 0V9.4c0-.64.51-1.15 1.15-1.15Zm0 7.75a1.35 1.35 0 1 0 0 2.7 1.35 1.35 0 0 0 0-2.7Z" fill="currentColor"/></svg>`;
+const SVG_PLUS = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`;
+const SVG_SPARK = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"/></svg>`;
+const SVG_STEP_UP = `<svg width="8" height="8" viewBox="0 0 12 12" fill="none"><path d="M2.5 7.5L6 4L9.5 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const SVG_STEP_DN = `<svg width="8" height="8" viewBox="0 0 12 12" fill="none"><path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const SVG_PREV = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>`;
+const SVG_NEXT = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>`;
+
+// ============================================================================
+// 全局配置与企业客户建档标准字典数据
+// ============================================================================
+const uiConfig = { slot: "clean", align: "auto", brand: "#0F5EA8", readonly: false, polluted: false, showDraftBanner: true };
+
+const ECON_OPTS = [
+  { value: "private", label: "民营企业" },
+  { value: "state_owned", label: "国有企业" },
+  { value: "foreign", label: "外商独资" },
+  { value: "joint_venture", label: "中外合资" },
+  { value: "listed", label: "上市公司" },
+  { value: "collective", label: "集体企业" },
+  { value: "individual", label: "个体工商户" },
+  { value: "other", label: "其他" }
+];
+
+const DEV_STAGE_OPTS = [
+  { value: "startup", label: "初创期" },
+  { value: "growth", label: "成长期" },
+  { value: "mature", label: "成熟期" },
+  { value: "expansion", label: "扩张期" },
+  { value: "leading", label: "行业龙头" },
+  { value: "transformation", label: "转型期" }
+];
+
+const SOURCE_OPTS = [
+  { value: "exhibition", label: "展会获取" },
+  { value: "referral", label: "老客户转介绍" },
+  { value: "b2b_mall", label: "线上商城" },
+  { value: "official_website", label: "官网/搜索引擎" },
+  { value: "cold_outreach", label: "主动开发" }
+];
+
+const CLASS_OPTS = [
+  { value: "KA", label: "A 类核心大客户", dot: "#16a34a" },
+  { value: "KEY", label: "B 类重点跟进", dot: "#0F5EA8" },
+  { value: "STD", label: "C 类常规活跃", dot: "#d97706" },
+  { value: "NEW", label: "D 类潜力培育", dot: "#64748b" }
+];
+
+const REFERRER_CUSTOMERS = [
+  { value: "KH-20260912-0018", label: "深圳市汇通精密机电股份有限公司", sub: "KH-20260912-0018" },
+  { value: "KH-20261008-0042", label: "苏州工业园区星恒动力设备有限公司", sub: "KH-20261008-0042" },
+  { value: "KH-20261119-0007", label: "东莞松山湖瑞能储能系统有限公司", sub: "KH-20261119-0007" },
+  { value: "KH-20261201-0015", label: "杭州云帆机器人技术有限公司", sub: "KH-20261201-0015" }
+];
+
+const REGION_TREE = [
+  { value: "广东省", label: "广东省", children: [
+    { value: "深圳市", label: "深圳市", children: [{ value: "宝安区", label: "宝安区" }, { value: "南山区", label: "南山区" }, { value: "龙华区", label: "龙华区" }] },
+    { value: "东莞市", label: "东莞市", children: [{ value: "长安镇", label: "长安镇" }, { value: "松山湖", label: "松山湖" }, { value: "虎门镇", label: "虎门镇" }] },
+    { value: "广州市", label: "广州市", children: [{ value: "黄埔区", label: "黄埔区" }, { value: "番禺区", label: "番禺区" }] }
+  ]},
+  { value: "江苏省", label: "江苏省", children: [
+    { value: "苏州市", label: "苏州市", children: [{ value: "工业园区", label: "工业园区" }, { value: "昆山市", label: "昆山市" }] },
+    { value: "无锡市", label: "无锡市", children: [{ value: "新吴区", label: "新吴区" }, { value: "滨湖区", label: "滨湖区" }] }
+  ]},
+  { value: "浙江省", label: "浙江省", children: [
+    { value: "杭州市", label: "杭州市", children: [{ value: "滨江区", label: "滨江区" }, { value: "余杭区", label: "余杭区" }] },
+    { value: "宁波市", label: "宁波市", children: [{ value: "鄞州区", label: "鄞州区" }, { value: "北仑区", label: "北仑区" }] }
+  ]}
+];
+
+// 多级组织架构树（100% 复用 OmniOrgMemberPicker 数据结构与索引）
+const ORG_TREE = [
+  {
+    id: "d-root", name: "星辰工业集团", children: [
+      {
+        id: "d-sales", name: "营销中心", children: [
+          {
+            id: "d-south", name: "华南销售部", members: [
+              { id: "u-chen", name: "陈志远", role: "华南大区经理", code: "EMP0102", tone: "" },
+              { id: "u-he", name: "何思齐", role: "高级销售顾问", code: "EMP0118", tone: "is-green" },
+              { id: "u-zhou", name: "周明轩", role: "销售主管", code: "EMP0126", tone: "is-indigo" },
+              { id: "u-xu", name: "徐若琳", role: "商务跟单", code: "EMP0134", tone: "is-amber" },
+            ]
+          },
+          {
+            id: "d-east", name: "华东销售部", members: [
+              { id: "u-lin", name: "林启明", role: "华东大区总监", code: "EMP0201", tone: "is-indigo" },
+              { id: "u-shen", name: "沈浩然", role: "大客户经理", code: "EMP0209", tone: "is-green" },
+              { id: "u-wu", name: "吴思远", role: "新能源销售", code: "EMP0215", tone: "" },
+            ]
+          }
+        ]
+      },
+      {
+        id: "d-rd", name: "工程研发中心", children: [
+          {
+            id: "d-conn", name: "精密结构组", members: [
+              { id: "u-han", name: "韩明宇", role: "首席结构工程师", code: "EMP0301", tone: "is-amber" },
+              { id: "u-lu", name: "陆景川", role: "测试验证主管", code: "EMP0312", tone: "" },
+            ]
+          },
+          {
+            id: "d-wire", name: "工业线束工艺组", members: [
+              { id: "u-li", name: "李佳琪", role: "非标评估工程师", code: "EMP0322", tone: "is-green" },
+            ]
+          }
+        ]
+      },
+      {
+        id: "d-fin", name: "财务与商务部", members: [
+          { id: "u-wang", name: "王静怡", role: "应收风控主管", code: "EMP0401", tone: "is-amber" },
+          { id: "u-zhao", name: "赵凯文", role: "成本核价专员", code: "EMP0408", tone: "is-indigo" },
+        ]
+      }
+    ]
+  }
+];
+const orgDeptMap = new Map();
+const orgMemberMap = new Map();
+const orgParentMap = new Map();
+(function indexOrg(nodes, parentId = null) {
+  nodes.forEach(d => {
+    orgDeptMap.set(d.id, d);
+    orgParentMap.set(d.id, parentId);
+    (d.members || []).forEach(m => orgMemberMap.set(m.id, { ...m, deptId: d.id, deptName: d.name }));
+    if (d.children?.length) indexOrg(d.children, d.id);
+  });
+})(ORG_TREE);
+function collectDeptMembers(dept) {
+  if (!dept) return [];
+  const direct = (dept.members || []).map(m => orgMemberMap.get(m.id));
+  const sub = (dept.children || []).flatMap(collectDeptMembers);
+  return [...direct, ...sub];
+}
+function getDeptBreadcrumbs(deptId) {
+  const path = [];
+  let cur = deptId;
+  while (cur && orgDeptMap.has(cur)) {
+    path.unshift(orgDeptMap.get(cur));
+    cur = orgParentMap.get(cur);
+  }
+  return path;
+}
+
+// 模拟企业主体检索主数据（完整 19 字段企业登记详情）
+const REGISTRY_DB = [
+  {
+    name: "华东精密装备制造有限公司",
+    oper_name: "张建华",
+    contact: "0512-62889100",
+    email: "info@hdprecision.cn",
+    regist_capi: "5,000 万元人民币",
+    start_date: "2018-06-15",
+    status: "存续",
+    credit_code: "91320594MA26X8912K",
+    org_no: "MA26X891-2",
+    econ_kind: "有限责任公司（自然人投资或控股）",
+    industry: "通用设备制造业",
+    term_end: "2018-06-15 至 长期",
+    check_date: "2025-11-12",
+    english_name: "East China Precision Equipment Co., Ltd.",
+    belong_org: "苏州工业园区行政审批局",
+    original_name: "苏州华东精密机械厂",
+    reg_no: "320594000841291",
+    address: "中国（江苏）自由贸易试验区苏州片区苏州工业园区兴浦路 188 号 3 号厂房",
+    scope: "精密工业连接器组件、新能源汽车高压线束装配设备、储能系统结构件的研发、生产与销售；自营和代理各类商品及技术的进出口业务。",
+    region: ["江苏省", "苏州市", "工业园区"]
+  },
+  {
+    name: "深圳南山精密连接器件有限公司",
+    oper_name: "黄伟明",
+    contact: "0755-26918820",
+    email: "bd@nsconn.com",
+    regist_capi: "3,200 万元人民币",
+    start_date: "2015-11-04",
+    status: "存续",
+    credit_code: "91440300319645821M",
+    org_no: "31964582-1",
+    econ_kind: "有限责任公司",
+    industry: "计算机、通信和其他电子设备制造业",
+    term_end: "2015-11-04 至 长期",
+    check_date: "2026-02-20",
+    english_name: "Shenzhen Nanshan Precision Connector Co., Ltd.",
+    belong_org: "深圳市市场监督管理局南山局",
+    original_name: "—",
+    reg_no: "440301112981203",
+    address: "深圳市南山区西丽街道留仙大道创智云城 A3 栋 12 层",
+    scope: "高密度板对板连接器、工业防水接插件、伺服编码器线束组件的研发设计与销售。",
+    region: ["广东省", "深圳市", "南山区"]
+  },
+  {
+    name: "杭州智造工业自动化股份有限公司",
+    oper_name: "陈思敏",
+    contact: "0571-86621900",
+    email: "supply@hzzhizao.com",
+    regist_capi: "8,600 万元人民币",
+    start_date: "2020-09-10",
+    status: "在业",
+    credit_code: "91330108MA28U7326X",
+    org_no: "MA28U732-6",
+    econ_kind: "股份有限公司（非上市）",
+    industry: "专用设备制造业",
+    term_end: "2020-09-10 至 长期",
+    check_date: "2026-04-08",
+    english_name: "Hangzhou Zhizao Industrial Automation Co., Ltd.",
+    belong_org: "杭州市滨江区市场监督管理局",
+    original_name: "杭州智造科技有限公司",
+    reg_no: "330108000512981",
+    address: "浙江省杭州市滨江区长河街道网商路 599 号 2 号楼 8 层",
+    scope: "工业机器人控制系统、智能产线集成装备、伺服驱动与传感连接方案的设计制造及技术服务。",
+    region: ["浙江省", "杭州市", "滨江区"]
+  },
+  {
+    name: "东莞松山湖新能储能科技有限公司",
+    oper_name: "刘永强",
+    contact: "0769-22894510",
+    email: "purchasing@ssl-ess.com",
+    regist_capi: "10,000 万元人民币",
+    start_date: "2019-03-22",
+    status: "存续",
+    credit_code: "91441900MA54L9128E",
+    org_no: "MA54L912-8",
+    econ_kind: "有限责任公司（法人独资）",
+    industry: "电气机械和器材制造业",
+    term_end: "2019-03-22 至 2049-03-21",
+    check_date: "2025-12-03",
+    english_name: "Songshan Lake New Energy Storage Tech Co., Ltd.",
+    belong_org: "东莞市市场监督管理局松山湖分局",
+    original_name: "—",
+    reg_no: "441900005612904",
+    address: "广东省东莞市松山湖园区工业东路 24 号研发中心 5 栋",
+    scope: "工商业储能电池 Pack 集成、BMS 管理系统、高压直流配电盒与快插连接器研发及制造。",
+    region: ["广东省", "东莞市", "松山湖"]
+  },
+  {
+    name: "苏州市吴中区华东老厂有限公司",
+    oper_name: "王德福",
+    contact: "—",
+    email: "—",
+    regist_capi: "500 万元人民币",
+    start_date: "2009-04-12",
+    status: "注销",
+    disabled: true,
+    credit_code: "91320506081234561A",
+    org_no: "08123456-1",
+    econ_kind: "有限责任公司",
+    industry: "金属制品业",
+    term_end: "2009-04-12 至 2024-08-01",
+    check_date: "2024-08-01",
+    english_name: "—",
+    belong_org: "苏州市吴中区行政审批局",
+    original_name: "—",
+    reg_no: "320506000129840",
+    address: "江苏省苏州市吴中区木渎镇工业园 12 号",
+    scope: "五金冲压件加工（已注销，不可选为建档主体）。",
+    region: ["江苏省", "苏州市", "工业园区"]
+  }
+];
+
+const REG_FIELD_LABELS = [
+  ["name", "工商登记名称"], ["oper_name", "法定代表人"],
+  ["contact", "联系方式"], ["email", "邮箱"],
+  ["regist_capi", "注册资本"], ["start_date", "成立日期"],
+  ["status", "经营状态"], ["credit_code", "统一社会信用代码"],
+  ["org_no", "组织机构代码"], ["econ_kind", "企业类型"],
+  ["industry", "所属行业"], ["term_end", "营业期限"],
+  ["check_date", "核准日期"], ["english_name", "企业英文名"],
+  ["belong_org", "登记机关"], ["original_name", "曾用名"],
+  ["reg_no", "注册号"], ["address", "注册地址", true],
+  ["scope", "经营范围", true]
+];
+
+const FOLLOW_TYPES = [
+  { value: "visit", label: "客户现场拜访", dot: "#16a34a" },
+  { value: "call", label: "电话沟通", dot: "#0F5EA8" },
+  { value: "wechat", label: "即时通讯 / 在线会议", dot: "#0284c7" },
+  { value: "sample", label: "寄样与技术评测", dot: "#d97706" }
+];
+const STAGE_OPTS = [
+  { value: "s1", label: "需求澄清与选型", dot: "#64748b" },
+  { value: "s2", label: "打样测试中", dot: "#0F5EA8" },
+  { value: "s3", label: "商务报价谈判", dot: "#d97706" },
+  { value: "s4", label: "待签年度框架协议", dot: "#16a34a" }
+];
+
+// ============================================================================
+// 全页表单状态模型（企业客户建档 5 分区完整字段集合）
+// ============================================================================
+function createDefaultPageState() {
+  return {
+    name: "华东精密装备制造有限公司",
+    registrationInfo: REGISTRY_DB[0],
+    credit_code: REGISTRY_DB[0].credit_code,
+    region: [...REGISTRY_DB[0].region],
+    contacts: [
+      {
+        id: 1,
+        name: "赵志刚",
+        mobile: "13800138920",
+        email: "zhaozg@hdprecision.cn",
+        wechat: "zzg_supply2026",
+        region: ["江苏省", "苏州市", "工业园区"],
+        address: "兴浦路 188 号 3 号厂房采购收货台"
+      }
+    ],
+    economic_type: "listed",
+    development_stage: "expansion",
+    annual_sales: 6800,
+    source: "exhibition",
+    customer_classification: "KA",
+    ownerId: "u-chen",
+    referrer_customer_code: "KH-20260912-0018",
+    note: "客户已通过一期高压连接器温升测试，二期预计新增 3 个储能 Pack 平台项目，交付需附 RoHS 报告与批次检验单。"
+  };
+}
+
+function createDefaultDrawerState() {
+  return {
+    type: "visit",
+    date: "2026-12-18",
+    stage: "s2",
+    remind: true,
+    content: "现场与赵总评审了 250A 储能快插样品测试数据，客户要求下周三前补充盐雾 96h 报告并提交阶梯报价。",
+    cc: [{ type: "user", id: "u-han", label: "韩明宇" }],
+    nextDate: "2026-12-23",
+    priority: "high"
+  };
+}
+
+let pageState = createDefaultPageState();
+let pageDirty = false;
+let pageErrors = {};
+let pageDraftTime = "12:18";
+
+let drawerState = createDefaultDrawerState();
+let drawerOpen = false;
+let drawerDirty = false;
+let drawerErrors = {};
+let guardPendingAction = null;
+
+// ============================================================================
+// 工具函数 & Toast
+// ============================================================================
+function escapeHtml(s) {
+  return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+}
+function highlightText(text, kw) {
+  if (!kw) return escapeHtml(text);
+  const idx = text.toLowerCase().indexOf(kw.toLowerCase());
+  if (idx < 0) return escapeHtml(text);
+  return escapeHtml(text.slice(0, idx)) + `<span class="oui-hl">${escapeHtml(text.slice(idx, idx + kw.length))}</span>` + escapeHtml(text.slice(idx + kw.length));
+}
+function showToast(msg, tone = "") {
+  const host = document.getElementById("oui-toast-host");
+  host.innerHTML = "";
+  const el = document.createElement("div");
+  el.className = "oui-toast" + (tone ? " is-" + tone : "");
+  el.textContent = msg;
+  host.append(el);
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => { host.innerHTML = ""; }, 2600);
+}
+
+function markPageDirty() { pageDirty = true; updateDirtyIndicators(); }
+function markDrawerDirty() { drawerDirty = true; updateDirtyIndicators(); }
+function updateDirtyIndicators() {
+  document.getElementById("tab-dirty-dot").classList.toggle("is-dirty", pageDirty);
+  document.getElementById("page-dirty-dot").classList.toggle("is-dirty", pageDirty);
+  const nowStr = new Date().toTimeString().slice(0, 5);
+  document.getElementById("page-dirty-text").textContent = pageDirty
+    ? `有未保存修改 · 已自动暂存本地草稿（${nowStr}）`
+    : "所有修改已同步 · 点击「取消」或页签关闭可检验守卫";
+
+  document.getElementById("drawer-dirty-dot").classList.toggle("is-dirty", drawerDirty);
+  document.getElementById("drawer-dirty-text").textContent = drawerDirty
+    ? "有未保存改动 · 点击遮罩已锁定防误关"
+    : "未改动 · 点击遮罩可直接关闭";
+}
+
+// ============================================================================
+// 全局贴底 Portal 定位与滚动实时跟随引擎
+// ============================================================================
+const portalEl = document.getElementById("oui-portal");
+let activeCloseFn = null;
+let activePortalAnchor = null;
+
+portalEl.addEventListener("click", e => e.stopPropagation());
+document.addEventListener("click", () => closeAllPopups());
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    if (portalEl.classList.contains("is-open")) { closeAllPopups(); return; }
+    if (document.getElementById("guard-layer").classList.contains("is-open")) { closeGuard(); return; }
+    if (drawerOpen) attemptCloseDrawer();
+  }
+});
+
+function closeAllPopups() {
+  activePortalAnchor = null;
+  if (activeCloseFn) { const fn = activeCloseFn; activeCloseFn = null; fn(); }
+  portalEl.classList.remove("is-open");
+  portalEl.innerHTML = "";
+}
+
+function syncPortalPosition() {
+  if (!activePortalAnchor || !portalEl.classList.contains("is-open")) return;
+  const { mountId, minWidth, fixedWidth, exactMatch, anchorSelector } = activePortalAnchor;
+  const triggerEl = anchorSelector
+    ? document.querySelector(anchorSelector)
+    : document.querySelector(`#${mountId} .oui-trigger`);
+  if (!triggerEl) { closeAllPopups(); return; }
+
+  const r = triggerEl.getBoundingClientRect();
+  const clipHost = triggerEl.closest("#drawer-scroll-host") || triggerEl.closest("#form-scroll-host");
+  const bar = document.querySelector(".demo-bar");
+  const barBottom = bar ? bar.getBoundingClientRect().bottom : 0;
+  let topBound = barBottom;
+  let bottomBound = window.innerHeight;
+  if (clipHost) {
+    const cr = clipHost.getBoundingClientRect();
+    topBound = Math.max(topBound, cr.top);
+    bottomBound = Math.min(bottomBound, cr.bottom);
+  }
+  if (r.bottom <= topBound + 2 || r.top >= bottomBound - 2) {
+    portalEl.style.visibility = "hidden";
+    portalEl.style.pointerEvents = "none";
+    return;
+  }
+  portalEl.style.visibility = "visible";
+  portalEl.style.pointerEvents = "auto";
+
+  const w = exactMatch
+    ? Math.round(r.width)
+    : (fixedWidth ? Math.min(fixedWidth, window.innerWidth - 16) : Math.max(Math.round(r.width), minWidth || 0));
+  portalEl.style.width = w + "px";
+
+  const ph = portalEl.offsetHeight || 260;
+  const below = window.innerHeight - r.bottom;
+  const above = r.top - barBottom;
+  const top = below >= ph + 8
+    ? r.bottom + 4
+    : (above >= ph + 8 || above > below)
+      ? Math.max(barBottom + 4, r.top - ph - 4)
+      : Math.max(barBottom + 4, window.innerHeight - ph - 8);
+  const left = Math.min(r.left, Math.max(8, window.innerWidth - w - 8));
+  portalEl.style.top = (Math.round(top * 2) / 2) + "px";
+  portalEl.style.left = (Math.round(Math.max(8, left) * 2) / 2) + "px";
+}
+
+function positionPortal(mountId, { minWidth = 0, fixedWidth = 0, exactMatch = false, anchorSelector = null } = {}) {
+  activePortalAnchor = { mountId, minWidth, fixedWidth, exactMatch, anchorSelector };
+  portalEl.style.setProperty("--oui-brand", uiConfig.brand);
+  portalEl.classList.add("is-open");
+  syncPortalPosition();
+  requestAnimationFrame(syncPortalPosition);
+}
+
+window.addEventListener("scroll", syncPortalPosition, true);
+window.addEventListener("resize", syncPortalPosition);
+
+// ============================================================================
+// 通用框内前置字段壳层
+// ============================================================================
+function buildFieldShell(mountId, { label, required, errorMsg, multiline = false, disabled = false, readonly = false, hasDropdown = false, endIcon = SVG_CHEVRON, rotatable = true, clearable = false }) {
+  const host = document.getElementById(mountId);
+  host.innerHTML = "";
+  const field = document.createElement("div");
+  field.className = "oui-field" + (errorMsg ? " is-error" : "");
+  field.dataset.mount = mountId;
+
+  const trigger = document.createElement("div");
+  trigger.className = "oui-trigger"
+    + (multiline ? " is-multiline" : "")
+    + (disabled ? " is-disabled" : "")
+    + (readonly ? " is-readonly" : "")
+    + (hasDropdown && !disabled ? " is-clickable" : "");
+
+  const prefix = document.createElement("span");
+  prefix.className = "oui-prefix";
+  prefix.innerHTML = (required ? `<span class="oui-req">*</span>` : "") + escapeHtml(label);
+  trigger.append(prefix);
+
+  const content = document.createElement("div");
+  content.className = multiline ? "oui-tags-flow" : "oui-value-area";
+  trigger.append(content);
+
+  let clearBtn = null;
+  if (hasDropdown || clearable) {
+    const end = document.createElement("div");
+    end.className = "oui-trigger-end";
+    if (clearable && !disabled && !readonly) {
+      clearBtn = document.createElement("button");
+      clearBtn.type = "button";
+      clearBtn.className = "oui-clear-btn";
+      clearBtn.innerHTML = SVG_CLEAR;
+      clearBtn.title = "清空";
+      end.append(clearBtn);
+    }
+    if (hasDropdown) {
+      const chev = document.createElement("span");
+      chev.className = "oui-chevron" + (rotatable ? " is-rotatable" : "");
+      chev.innerHTML = endIcon;
+      end.append(chev);
+    }
+    trigger.append(end);
+  }
+
+  field.append(trigger);
+  if (errorMsg) {
+    const err = document.createElement("div");
+    err.className = "oui-error-msg";
+    err.textContent = errorMsg;
+    field.append(err);
+  }
+  host.append(field);
+  return { field, trigger, content, clearBtn };
+}
+
+function flashSyncedFields(mountIds) {
+  mountIds.forEach(id => {
+    const f = document.querySelector(`#${id} .oui-field`);
+    if (!f) return;
+    f.classList.remove("is-synced");
+    void f.offsetWidth;
+    f.classList.add("is-synced");
+  });
+}
+
+// ============================================================================
+// 基础控件渲染器
+// ============================================================================
+function renderOmniInput(mountId, cfg) {
+  const disabled = cfg.disabled || uiConfig.readonly;
+  const { trigger, content, clearBtn } = buildFieldShell(mountId, {
+    label: cfg.label, required: cfg.required, errorMsg: cfg.errorMsg,
+    disabled: disabled && !cfg.readonly, readonly: cfg.readonly,
+    hasDropdown: false, clearable: !cfg.readonly && !disabled && !cfg.suffixAction
+  });
+  const input = document.createElement("input");
+  input.type = "text";
+  input.className = "oui-native-input" + (cfg.mono ? " is-num" : "");
+  input.value = cfg.value || "";
+  input.placeholder = cfg.placeholder || "";
+  input.disabled = disabled;
+  content.append(input);
+
+  const syncClear = () => clearBtn?.classList.toggle("is-visible", Boolean(input.value) && !disabled);
+  syncClear();
+  input.addEventListener("input", () => { cfg.onChange(input.value); syncClear(); });
+  if (clearBtn) {
+    clearBtn.onclick = e => { e.stopPropagation(); input.value = ""; cfg.onChange(""); syncClear(); input.focus(); };
+  }
+  if (cfg.suffixAction) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "oui-suffix-action";
+    btn.innerHTML = (cfg.suffixAction.icon || "") + `<span>${escapeHtml(cfg.suffixAction.text)}</span>`;
+    btn.disabled = disabled;
+    btn.onclick = e => { e.stopPropagation(); cfg.suffixAction.onClick(input.value); };
+    trigger.append(btn);
+  }
+}
+
+function renderOmniInputNumber(mountId, cfg) {
+  const disabled = cfg.disabled || uiConfig.readonly;
+  const { trigger, content } = buildFieldShell(mountId, { label: cfg.label, required: cfg.required, errorMsg: cfg.errorMsg, disabled, hasDropdown: false });
+  const input = document.createElement("input");
+  input.type = "text"; input.inputMode = "decimal"; input.className = "oui-native-input is-num";
+  input.value = cfg.value ?? ""; input.placeholder = cfg.placeholder || "0.00"; input.disabled = disabled;
+  content.append(input);
+  if (cfg.unit) {
+    const u = document.createElement("span"); u.className = "oui-suffix-unit"; u.textContent = cfg.unit; trigger.append(u);
+  }
+  const stepWrap = document.createElement("div"); stepWrap.className = "oui-num-steppers";
+  const up = document.createElement("button"); up.type = "button"; up.className = "oui-step-btn"; up.innerHTML = SVG_STEP_UP; up.disabled = disabled;
+  const dn = document.createElement("button"); dn.type = "button"; dn.className = "oui-step-btn"; dn.innerHTML = SVG_STEP_DN; dn.disabled = disabled;
+  const step = cfg.step || 100;
+  up.onclick = () => { const n = Math.max(0, (Number(input.value) || 0) + step); input.value = String(n); cfg.onChange(n); };
+  dn.onclick = () => { const n = Math.max(0, (Number(input.value) || 0) - step); input.value = String(n); cfg.onChange(n); };
+  input.addEventListener("input", () => { const c = input.value.replace(/[^\d.]/g, ""); input.value = c; cfg.onChange(c === "" ? "" : Number(c)); });
+  stepWrap.append(up, dn);
+  trigger.append(stepWrap);
+}
+
+function renderOmniTextArea(mountId, cfg) {
+  const disabled = cfg.disabled || uiConfig.readonly;
+  const host = document.getElementById(mountId);
+  host.innerHTML = "";
+  const field = document.createElement("div");
+  field.className = "oui-field" + (cfg.errorMsg ? " is-error" : "");
+  field.dataset.mount = mountId;
+
+  const box = document.createElement("div");
+  box.className = "oui-textarea-box" + (disabled ? " is-disabled" : "");
+  const maxLen = cfg.maxLength || 1024;
+  const curLen = (cfg.value || "").length;
+  box.innerHTML = `
+    <div class="oui-textarea-bar">
+      <div class="oui-textarea-bar-left">
+        <span class="oui-textarea-label">${cfg.required ? `<span class="oui-req">*</span>` : ""}${escapeHtml(cfg.label)}</span>
+        ${cfg.hint ? `<span class="oui-textarea-hint">${escapeHtml(cfg.hint)}</span>` : ""}
+      </div>
+      <span class="oui-textarea-count ${curLen > maxLen ? "is-over" : ""}">${curLen} / ${maxLen}</span>
+    </div>
+  `;
+  const ta = document.createElement("textarea");
+  ta.className = "oui-textarea-input";
+  ta.rows = cfg.rows || 4;
+  ta.placeholder = cfg.placeholder || "";
+  ta.value = cfg.value || "";
+  ta.disabled = disabled;
+  const counter = box.querySelector(".oui-textarea-count");
+  ta.addEventListener("input", () => {
+    const len = ta.value.length;
+    counter.textContent = `${len} / ${maxLen}`;
+    counter.classList.toggle("is-over", len > maxLen);
+    cfg.onChange(ta.value);
+  });
+  box.append(ta);
+  field.append(box);
+  if (cfg.errorMsg) {
+    const err = document.createElement("div"); err.className = "oui-error-msg"; err.textContent = cfg.errorMsg; field.append(err);
+  }
+  host.append(field);
+}
+
+function renderOmniSwitch(mountId, cfg) {
+  const disabled = cfg.disabled || uiConfig.readonly;
+  const { content } = buildFieldShell(mountId, { label: cfg.label, required: cfg.required, disabled, hasDropdown: false });
+  content.className = "oui-switch-area";
+  const sw = document.createElement("div");
+  sw.className = "semi-switch" + (cfg.checked ? " semi-switch-checked" : "") + (disabled ? " semi-switch-disabled" : "");
+  sw.setAttribute("role", "switch"); sw.setAttribute("aria-checked", String(Boolean(cfg.checked)));
+  sw.innerHTML = `<div class="semi-switch-knob"></div>`;
+  const txt = document.createElement("span");
+  txt.className = "oui-switch-status" + (cfg.checked ? " is-checked" : "") + (disabled ? " is-disabled" : "");
+  txt.textContent = cfg.checked ? cfg.checkedLabel : cfg.uncheckedLabel;
+  const toggle = () => { if (!disabled) cfg.onChange(!cfg.checked); };
+  sw.onclick = toggle; txt.onclick = toggle;
+  content.append(sw, txt);
+}
+
+function renderOmniSegmented(mountId, cfg) {
+  const disabled = cfg.disabled || uiConfig.readonly;
+  const { content } = buildFieldShell(mountId, { label: cfg.label, disabled, hasDropdown: false });
+  content.className = "oui-seg-choice";
+  cfg.options.forEach(opt => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "oui-seg-opt" + (cfg.value === opt.value ? " is-active" : "");
+    btn.textContent = opt.label; btn.disabled = disabled;
+    btn.onclick = () => cfg.onChange(opt.value);
+    content.append(btn);
+  });
+}
+
+function renderOmniSelect(mountId, cfg) {
+  const disabled = cfg.disabled || uiConfig.readonly;
+  const { trigger, content, clearBtn } = buildFieldShell(mountId, {
+    label: cfg.label, required: cfg.required, errorMsg: cfg.errorMsg,
+    disabled, hasDropdown: true, clearable: !disabled
+  });
+  const sel = cfg.options.find(o => o.value === cfg.value);
+  if (sel) {
+    content.innerHTML = `${sel.dot ? `<span class="oui-dot" style="background:${sel.dot}"></span>` : ""}<span class="oui-value-text">${escapeHtml(sel.label)}</span>`;
+    clearBtn?.classList.add("is-visible");
+  } else {
+    content.innerHTML = `<span class="oui-value-text is-placeholder">${escapeHtml(cfg.placeholder || "请选择")}</span>`;
+  }
+  if (clearBtn) clearBtn.onclick = e => { e.stopPropagation(); closeAllPopups(); cfg.onChange(null); };
+  trigger.onclick = e => {
+    if (disabled) return;
+    e.stopPropagation();
+    if (activePortalAnchor?.mountId === mountId) { closeAllPopups(); return; }
+    closeAllPopups();
+    trigger.classList.add("is-open");
+    activeCloseFn = () => trigger.classList.remove("is-open");
+
+    let kw = "";
+    portalEl.innerHTML = "";
+    let inp = null;
+    if (cfg.searchable) {
+      const sw = document.createElement("div"); sw.className = "oui-panel-search";
+      sw.innerHTML = `<div class="oui-search-box">${SVG_SEARCH}<input class="oui-search-input" placeholder="${escapeHtml(cfg.searchPlaceholder || "搜索…")}" /></div>`;
+      inp = sw.querySelector("input");
+      portalEl.append(sw);
+    }
+    const list = document.createElement("div"); list.className = "oui-list";
+    portalEl.append(list);
+
+    function paint() {
+      list.innerHTML = "";
+      const items = cfg.options.filter(o => !kw || o.label.includes(kw) || (o.sub || "").toLowerCase().includes(kw.toLowerCase()));
+      if (!items.length) { list.innerHTML = `<div class="oui-empty">未找到匹配项</div>`; return; }
+      items.forEach(o => {
+        const row = document.createElement("div");
+        row.className = "oui-option" + (o.value === cfg.value ? " is-selected" : "");
+        row.innerHTML = `
+          <div class="oui-opt-main">
+            ${o.dot ? `<span class="oui-dot" style="background:${o.dot}"></span>` : ""}
+            <span class="oui-opt-title">${highlightText(o.label, kw)}</span>
+            ${o.sub ? `<span class="oui-opt-sub">${highlightText(o.sub, kw)}</span>` : ""}
+          </div>
+          <span class="oui-opt-check">${SVG_CHECK}</span>
+        `;
+        row.onclick = () => { closeAllPopups(); cfg.onChange(o.value); };
+        list.append(row);
+      });
+    }
+    if (inp) inp.oninput = () => { kw = inp.value.trim(); paint(); };
+    paint();
+    positionPortal(mountId);
+    inp?.focus();
+  };
+}
+
+function renderOmniCascader(mountId, cfg) {
+  const disabled = cfg.disabled || uiConfig.readonly;
+  const { trigger, content, clearBtn } = buildFieldShell(mountId, {
+    label: cfg.label, required: cfg.required, errorMsg: cfg.errorMsg,
+    disabled, hasDropdown: true, clearable: !disabled
+  });
+  const vals = (cfg.value || []).filter(Boolean);
+  if (vals.length) {
+    content.innerHTML = `<span class="oui-value-text">${escapeHtml(vals.join(" / "))}</span>`;
+    clearBtn?.classList.add("is-visible");
+  } else {
+    content.innerHTML = `<span class="oui-value-text is-placeholder">${escapeHtml(cfg.placeholder || "请选择省 / 市 / 区")}</span>`;
+  }
+  if (cfg.syncedPill) {
+    const p = document.createElement("span");
+    p.className = "oui-suffix-pill is-synced";
+    p.textContent = cfg.syncedPill;
+    trigger.insertBefore(p, trigger.querySelector(".oui-trigger-end"));
+  }
+  if (clearBtn) clearBtn.onclick = e => { e.stopPropagation(); closeAllPopups(); cfg.onChange([]); };
+  trigger.onclick = e => {
+    if (disabled) return;
+    e.stopPropagation();
+    if (activePortalAnchor?.mountId === mountId) { closeAllPopups(); return; }
+    closeAllPopups();
+    trigger.classList.add("is-open");
+    activeCloseFn = () => trigger.classList.remove("is-open");
+
+    let activePath = [...vals];
+    function paint() {
+      portalEl.innerHTML = "";
+      const cols = document.createElement("div"); cols.className = "oui-cascader-cols";
+      let levelNodes = cfg.tree;
+      for (let depth = 0; depth < 3; depth++) {
+        const col = document.createElement("div"); col.className = "oui-cascader-col";
+        (levelNodes || []).forEach(node => {
+          const isSel = activePath[depth] === node.value;
+          const row = document.createElement("div");
+          row.className = "oui-option" + (isSel ? " is-selected" : "");
+          row.innerHTML = `<span class="oui-opt-title">${escapeHtml(node.label)}</span>` + (node.children ? `<span style="color:#94a3b8;display:inline-flex;">${SVG_CARET}</span>` : `<span class="oui-opt-check">${SVG_CHECK}</span>`);
+          row.onclick = () => {
+            activePath = activePath.slice(0, depth);
+            activePath[depth] = node.value;
+            if (!node.children || !node.children.length) { closeAllPopups(); cfg.onChange([...activePath]); }
+            else paint();
+          };
+          col.append(row);
+        });
+        cols.append(col);
+        const selNode = (levelNodes || []).find(n => n.value === activePath[depth]);
+        levelNodes = selNode ? selNode.children : [];
+      }
+      portalEl.append(cols);
+    }
+    paint();
+    positionPortal(mountId, { exactMatch: true });
+  };
+}
+
+function renderOmniOrgPicker(mountId, cfg) {
+  const disabled = cfg.disabled || uiConfig.readonly;
+  const isMulti = Boolean(cfg.multiple);
+  const { trigger, content, clearBtn } = buildFieldShell(mountId, {
+    label: cfg.label, required: cfg.required, errorMsg: cfg.errorMsg,
+    multiline: isMulti, disabled, hasDropdown: true, clearable: !disabled
+  });
+
+  if (!isMulti) {
+    const u = cfg.value ? orgMemberMap.get(cfg.value) : null;
+    if (u) {
+      content.innerHTML = `<span class="oui-avatar ${u.tone || ""}">${escapeHtml(u.name[0])}</span><span class="oui-value-text">${escapeHtml(u.name)}<span class="oui-value-sub">· ${escapeHtml(u.deptName)}</span></span>`;
+      clearBtn?.classList.add("is-visible");
+    } else {
+      content.innerHTML = `<span class="oui-value-text is-placeholder">${escapeHtml(cfg.placeholder || "选择员工")}</span>`;
+    }
+  } else {
+    const list = cfg.values || [];
+    if (!list.length) {
+      content.innerHTML = `<span class="oui-value-text is-placeholder" style="line-height:22px;">${escapeHtml(cfg.placeholder || "选择部门或员工")}</span>`;
+    } else {
+      list.forEach(item => {
+        const tag = document.createElement("span");
+        tag.className = "oui-tag " + (item.type === "dept" ? "tone-dept" : "tone-user");
+        tag.innerHTML = `<span>${item.type === "dept" ? "部·" : ""}${escapeHtml(item.label)}</span>` + (disabled ? "" : `<button type="button" class="oui-tag-x" aria-label="移除">${SVG_CLOSE_SM}</button>`);
+        const xb = tag.querySelector(".oui-tag-x");
+        if (xb) xb.onclick = e => { e.stopPropagation(); cfg.onChange(list.filter(x => !(x.type === item.type && x.id === item.id))); };
+        content.append(tag);
+      });
+      clearBtn?.classList.add("is-visible");
+    }
+  }
+
+  if (clearBtn) clearBtn.onclick = e => { e.stopPropagation(); closeAllPopups(); cfg.onChange(isMulti ? [] : null); };
+
+  trigger.onclick = e => {
+    if (disabled) return;
+    e.stopPropagation();
+    if (activePortalAnchor?.mountId === mountId) { closeAllPopups(); return; }
+    closeAllPopups();
+    trigger.classList.add("is-open");
+    activeCloseFn = () => trigger.classList.remove("is-open");
+
+    const curInit = isMulti ? (cfg.getValues() || []) : [];
+    const draftUsers = new Set(isMulti ? curInit.filter(x => x.type === "user").map(x => x.id) : (cfg.getValue() ? [cfg.getValue()] : []));
+    const draftDepts = new Set(isMulti ? curInit.filter(x => x.type === "dept").map(x => x.id) : []);
+    const firstMember = [...draftUsers][0] ? orgMemberMap.get([...draftUsers][0]) : null;
+    let activeDeptId = firstMember?.deptId || "d-south";
+    const expandedDepts = new Set(["d-root", "d-sales", "d-rd"]);
+    let kw = "";
+
+    portalEl.innerHTML = "";
+    const searchBar = document.createElement("div");
+    searchBar.className = "oui-panel-search";
+    searchBar.innerHTML = `<div class="oui-search-box">${SVG_SEARCH}<input class="oui-search-input" placeholder="跨部门搜索姓名、部门、职位或工号（如：陈志远 / 华东 / 工程）…" /></div>`;
+    const inp = searchBar.querySelector("input");
+
+    const crumbEl = document.createElement("div");
+    crumbEl.className = "oui-org-breadcrumb";
+
+    const splitEl = document.createElement("div");
+    splitEl.className = "oui-org-split";
+    const leftEl = document.createElement("div");
+    leftEl.className = "oui-org-left";
+    const rightEl = document.createElement("div");
+    rightEl.className = "oui-org-right";
+    splitEl.append(leftEl, rightEl);
+
+    const footerEl = document.createElement("div");
+    footerEl.className = "oui-org-footer";
+
+    portalEl.append(searchBar, crumbEl, splitEl);
+    if (isMulti) portalEl.append(footerEl);
+
+    function paintAll() {
+      // 1. 面包屑导航条
+      const crumbs = getDeptBreadcrumbs(activeDeptId);
+      crumbEl.innerHTML = kw
+        ? `<span>跨部门全局检索：「<strong>${escapeHtml(kw)}</strong>」</span>`
+        : crumbs.map((d, i) =>
+            `${i > 0 ? `<span style="color:#cbd5e1;">/</span>` : ""}<button type="button" class="oui-org-crumb-btn ${i === crumbs.length - 1 ? "is-current" : ""}" data-did="${d.id}">${escapeHtml(d.name)}</button>`
+          ).join("");
+      crumbEl.querySelectorAll("[data-did]").forEach(btn => {
+        btn.onclick = ev => { ev.stopPropagation(); activeDeptId = btn.dataset.did; paintAll(); };
+      });
+
+      // 2. 左侧多级部门树（带引导竖线、展开三角、人数灰胶囊）
+      leftEl.innerHTML = "";
+      function walkDept(nodes, depth) {
+        nodes.forEach(d => {
+          const hasKids = Boolean(d.children?.length);
+          const isExp = expandedDepts.has(d.id);
+          const totalCount = collectDeptMembers(d).length;
+          const row = document.createElement("div");
+          row.className = "oui-tree-row" + (!kw && activeDeptId === d.id ? " is-selected" : "");
+          row.style.paddingLeft = (8 + depth * 15) + "px";
+
+          for (let i = 1; i <= depth; i++) {
+            const g = document.createElement("span");
+            g.className = "oui-tree-guide";
+            g.style.left = (8 + (i - 1) * 15 + 7) + "px";
+            row.append(g);
+          }
+
+          const caret = document.createElement("span");
+          caret.className = "oui-tree-caret" + (isExp ? " is-open" : "") + (!hasKids ? " is-leaf" : "");
+          caret.innerHTML = SVG_CARET;
+          caret.onclick = ev => {
+            ev.stopPropagation();
+            if (!hasKids) return;
+            if (expandedDepts.has(d.id)) expandedDepts.delete(d.id); else expandedDepts.add(d.id);
+            paintAll();
+          };
+          row.append(caret);
+
+          if (isMulti && d.id !== "d-root") {
+            const checked = draftDepts.has(d.id);
+            const cb = document.createElement("span");
+            cb.className = "oui-checkbox" + (checked ? " is-checked" : "");
+            cb.innerHTML = checked ? SVG_CHECK_SM : "";
+            cb.onclick = ev => {
+              ev.stopPropagation();
+              if (draftDepts.has(d.id)) draftDepts.delete(d.id); else draftDepts.add(d.id);
+              paintAll();
+            };
+            row.append(cb);
+          }
+
+          const nameSpan = document.createElement("span");
+          nameSpan.className = "oui-opt-title";
+          nameSpan.style.flex = "1";
+          nameSpan.innerHTML = highlightText(d.name, kw);
+          const badge = document.createElement("span");
+          badge.className = "oui-badge is-grey";
+          badge.textContent = totalCount + "人";
+          row.append(nameSpan, badge);
+
+          row.onclick = ev => {
+            ev.stopPropagation();
+            kw = ""; inp.value = ""; activeDeptId = d.id;
+            if (hasKids) expandedDepts.add(d.id);
+            paintAll();
+          };
+          leftEl.append(row);
+          if (hasKids && isExp) walkDept(d.children, depth + 1);
+        });
+      }
+      walkDept(ORG_TREE, 0);
+
+      // 3. 右侧部门头 + 38px 单行正圆微头像成员列表
+      const currentDept = orgDeptMap.get(activeDeptId) || ORG_TREE[0];
+      const members = kw
+        ? [...orgMemberMap.values()].filter(m =>
+            m.name.includes(kw) || m.role.includes(kw) || m.deptName.includes(kw) || m.code.toLowerCase().includes(kw.toLowerCase())
+          )
+        : collectDeptMembers(currentDept);
+
+      const allChecked = members.length > 0 && members.every(m => draftUsers.has(m.id));
+      rightEl.innerHTML = `
+        <div class="oui-org-right-head">
+          <span>${kw ? `搜索命中 ${members.length} 名成员` : `${escapeHtml(currentDept.name)} · 共 ${members.length} 人`}</span>
+          ${isMulti && members.length ? `<button type="button" class="oui-link-btn" data-act="toggle-dept-all">${allChecked ? "取消本组全选" : "全选当前成员"}</button>` : ""}
+        </div>
+        <div class="oui-org-member-list"></div>
+      `;
+      const toggleAllBtn = rightEl.querySelector('[data-act="toggle-dept-all"]');
+      if (toggleAllBtn) {
+        toggleAllBtn.onclick = ev => {
+          ev.stopPropagation();
+          if (allChecked) members.forEach(m => draftUsers.delete(m.id));
+          else members.forEach(m => draftUsers.add(m.id));
+          paintAll();
+        };
+      }
+      const mList = rightEl.querySelector(".oui-org-member-list");
+      if (!members.length) {
+        mList.innerHTML = `<div class="oui-empty">未找到匹配成员</div>`;
+      } else {
+        members.forEach(m => {
+          const checked = draftUsers.has(m.id);
+          const row = document.createElement("div");
+          row.className = "oui-member-row" + (checked ? " is-selected" : "");
+          row.innerHTML = `
+            ${isMulti ? `<span class="oui-checkbox ${checked ? "is-checked" : ""}">${checked ? SVG_CHECK_SM : ""}</span>` : ""}
+            <span class="oui-avatar ${m.tone || ""}">${escapeHtml(m.name[0])}</span>
+            <div class="oui-member-info">
+              <span class="oui-member-name">${highlightText(m.name, kw)}</span>
+              <span class="oui-member-role">${highlightText(m.role, kw)}</span>
+            </div>
+            <span class="oui-badge is-grey">${escapeHtml(m.deptName)}</span>
+            ${!isMulti && checked ? `<span style="color:var(--oui-brand);display:inline-flex;">${SVG_CHECK}</span>` : ""}
+          `;
+          row.onclick = ev => {
+            ev.stopPropagation();
+            if (!isMulti) {
+              closeAllPopups();
+              cfg.onChange(m.id);
+            } else {
+              if (draftUsers.has(m.id)) draftUsers.delete(m.id); else draftUsers.add(m.id);
+              paintAll();
+            }
+          };
+          mList.append(row);
+        });
+      }
+
+      // 4. 底部已选汇总栏与确定/取消操作（多选/混合模式）
+      if (isMulti) {
+        const stripHtml = [
+          ...[...draftDepts].map(id => `<span class="oui-tag tone-dept">部·${escapeHtml(orgDeptMap.get(id)?.name || "")}<button type="button" class="oui-tag-x" data-rm-dept="${id}" aria-label="移除">${SVG_CLOSE_SM}</button></span>`),
+          ...[...draftUsers].map(id => `<span class="oui-tag tone-user">${escapeHtml(orgMemberMap.get(id)?.name || "")}<button type="button" class="oui-tag-x" data-rm-user="${id}" aria-label="移除">${SVG_CLOSE_SM}</button></span>`)
+        ].join("");
+        footerEl.innerHTML = `
+          ${stripHtml ? `<div class="oui-org-selected-strip">${stripHtml}</div>` : ""}
+          <div class="oui-org-actions">
+            <span style="font-size:11.5px;color:#5c6b7f;">已选 <strong>${draftDepts.size}</strong> 个部门、<strong>${draftUsers.size}</strong> 名员工</span>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="oui-link-btn is-muted" data-act="clear">清空</button>
+              <button type="button" class="oui-org-btn is-soft" data-act="cancel">取消</button>
+              <button type="button" class="oui-org-btn is-primary" data-act="ok">确定</button>
+            </div>
+          </div>
+        `;
+        footerEl.querySelectorAll("[data-rm-dept]").forEach(b => b.onclick = ev => { ev.stopPropagation(); draftDepts.delete(b.dataset.rmDept); paintAll(); });
+        footerEl.querySelectorAll("[data-rm-user]").forEach(b => b.onclick = ev => { ev.stopPropagation(); draftUsers.delete(b.dataset.rmUser); paintAll(); });
+        footerEl.querySelector('[data-act="clear"]').onclick = ev => { ev.stopPropagation(); draftDepts.clear(); draftUsers.clear(); paintAll(); };
+        footerEl.querySelector('[data-act="cancel"]').onclick = ev => { ev.stopPropagation(); closeAllPopups(); };
+        footerEl.querySelector('[data-act="ok"]').onclick = ev => {
+          ev.stopPropagation();
+          const committed = [
+            ...[...draftDepts].map(id => ({ type: "dept", id, label: orgDeptMap.get(id)?.name || id })),
+            ...[...draftUsers].map(id => ({ type: "user", id, label: orgMemberMap.get(id)?.name || id }))
+          ];
+          closeAllPopups();
+          cfg.onChange(committed, false);
+        };
+      }
+    }
+
+    inp.oninput = () => { kw = inp.value.trim(); paintAll(); };
+    paintAll();
+    positionPortal(mountId, { fixedWidth: 604 });
+    inp.focus();
+  };
+}
+
+function renderOmniDatePicker(mountId, cfg) {
+  const disabled = cfg.disabled || uiConfig.readonly;
+  const { trigger, content, clearBtn } = buildFieldShell(mountId, {
+    label: cfg.label, required: cfg.required, errorMsg: cfg.errorMsg,
+    disabled, hasDropdown: true, endIcon: SVG_CALENDAR, rotatable: false, clearable: !disabled
+  });
+  if (cfg.value) {
+    content.innerHTML = `<span class="oui-value-text" style="font-variant-numeric:tabular-nums;">${escapeHtml(cfg.value)}</span>`;
+    clearBtn?.classList.add("is-visible");
+  } else {
+    content.innerHTML = `<span class="oui-value-text is-placeholder">YYYY-MM-DD</span>`;
+  }
+  if (clearBtn) clearBtn.onclick = e => { e.stopPropagation(); closeAllPopups(); cfg.onChange(""); };
+  trigger.onclick = e => {
+    if (disabled) return;
+    e.stopPropagation();
+    if (activePortalAnchor?.mountId === mountId) { closeAllPopups(); return; }
+    closeAllPopups();
+    trigger.classList.add("is-open");
+    activeCloseFn = () => trigger.classList.remove("is-open");
+
+    const base = cfg.value ? new Date(cfg.value + "T00:00:00") : new Date(2026, 11, 18);
+    let viewY = base.getFullYear(), viewM = base.getMonth();
+    function paintCal() {
+      portalEl.innerHTML = "";
+      const wrap = document.createElement("div"); wrap.className = "oui-cal";
+      wrap.innerHTML = `
+        <div class="oui-cal-head">
+          <button type="button" class="oui-cal-nav" data-nav="-1">${SVG_PREV}</button>
+          <span>${viewY} 年 ${viewM + 1} 月</span>
+          <button type="button" class="oui-cal-nav" data-nav="1">${SVG_NEXT}</button>
+        </div>
+        <div class="oui-cal-grid">
+          <div class="oui-cal-wk">一</div><div class="oui-cal-wk">二</div><div class="oui-cal-wk">三</div>
+          <div class="oui-cal-wk">四</div><div class="oui-cal-wk">五</div><div class="oui-cal-wk">六</div><div class="oui-cal-wk">日</div>
+        </div>
+        <div class="oui-cal-foot">
+          <button type="button" class="oui-link-btn" data-today="1">今天 (2026-12-18)</button>
+          <button type="button" class="oui-link-btn is-muted" data-clr="1">清空</button>
+        </div>
+      `;
+      const grid = wrap.querySelector(".oui-cal-grid");
+      const offset = (new Date(viewY, viewM, 1).getDay() + 6) % 7;
+      const daysInMonth = new Date(viewY, viewM + 1, 0).getDate();
+      for (let i = 0; i < offset; i++) grid.append(document.createElement("span"));
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ds = `${viewY}-${String(viewM + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "oui-cal-day" + (ds === cfg.value ? " is-selected" : "") + (ds === "2026-12-18" ? " is-today" : "");
+        btn.textContent = String(d);
+        btn.onclick = () => { closeAllPopups(); cfg.onChange(ds); };
+        grid.append(btn);
+      }
+      wrap.querySelector('[data-nav="-1"]').onclick = () => { viewM--; if (viewM < 0) { viewM = 11; viewY--; } paintCal(); };
+      wrap.querySelector('[data-nav="1"]').onclick = () => { viewM++; if (viewM > 11) { viewM = 0; viewY++; } paintCal(); };
+      wrap.querySelector('[data-today="1"]').onclick = () => { closeAllPopups(); cfg.onChange("2026-12-18"); };
+      wrap.querySelector('[data-clr="1"]').onclick = () => { closeAllPopups(); cfg.onChange(""); };
+      portalEl.append(wrap);
+    }
+    paintCal();
+    positionPortal(mountId, { fixedWidth: 268 });
+  };
+}
+
+// ============================================================================
+// ★ 01 主体与工商信息：客户名称 + 检索工商候选列表 + 工商摘要条 + 19 字段工商信息 Popover
+// ============================================================================
+function openRegistryCandidatePortal(mountId, keyword, showAllWhenExact = false) {
+  closeAllPopups();
+  const trigger = document.querySelector(`#${mountId} .oui-trigger`);
+  if (!trigger) return;
+  trigger.classList.add("is-open");
+  activeCloseFn = () => trigger.classList.remove("is-open");
+
+  const kw = (keyword || "").trim();
+  const isExactMatched = showAllWhenExact && pageState.registrationInfo && pageState.registrationInfo.name === kw;
+  const list = (!kw || isExactMatched)
+    ? REGISTRY_DB
+    : REGISTRY_DB.filter(item =>
+        item.name.includes(kw) ||
+        item.credit_code.toLowerCase().includes(kw.toLowerCase()) ||
+        item.oper_name.includes(kw) ||
+        item.address.includes(kw)
+      );
+
+  portalEl.innerHTML = "";
+  const cap = document.createElement("div");
+  cap.className = "oui-reg-cap";
+  cap.innerHTML = `
+    <span>${isExactMatched ? "工商主体候选 · 点击可切换关联企业并自动更新信用代码与所在地区" : "点击回填名称与统一社会信用代码（同步识别注册地省市区）"}</span>
+    <span>匹配 ${list.length} 条（最多显示 20 条）</span>
+  `;
+  const listEl = document.createElement("div");
+  listEl.className = "oui-reg-list";
+
+  if (!list.length) {
+    listEl.innerHTML = `<div class="oui-empty">未检索到「${escapeHtml(kw)}」对应企业主体。若暂无统一社会信用代码（如境外主体），建议先在线索管理中跟进。</div>`;
+  } else {
+    const hlKw = isExactMatched ? "" : kw;
+    list.forEach(item => {
+      const isSelected = pageState.registrationInfo?.credit_code === item.credit_code;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "oui-reg-opt" + (isSelected ? " is-selected" : "") + (item.disabled ? " is-disabled" : "");
+      btn.disabled = Boolean(item.disabled);
+      btn.innerHTML = `
+        <div class="oui-reg-opt-main">
+          <div class="oui-reg-opt-title">${highlightText(item.name, hlKw)}</div>
+          <div class="oui-reg-opt-sub">
+            <span class="oui-reg-opt-code">${highlightText(item.credit_code, hlKw)}</span>
+            <span>法定代表人：${highlightText(item.oper_name, hlKw)}</span>
+            <span>成立：${escapeHtml(item.start_date)}</span>
+            <span>注册资本：${escapeHtml(item.regist_capi)}</span>
+          </div>
+        </div>
+        <div class="oui-reg-opt-right">
+          <span class="oui-reg-st ${item.disabled ? "is-closed" : ""}">${escapeHtml(item.status)}</span>
+          ${isSelected ? `<span style="color:var(--oui-brand);display:inline-flex;">${SVG_CHECK}</span>` : ""}
+        </div>
+      `;
+      btn.onclick = () => {
+        if (item.disabled) return;
+        pageState.name = item.name;
+        pageState.credit_code = item.credit_code;
+        pageState.registrationInfo = item;
+        pageState.region = [...item.region];
+        delete pageErrors.name;
+        closeAllPopups();
+        markPageDirty();
+        renderAllPageFields();
+        flashSyncedFields(["mount-p-region"]);
+        showToast(`已选择工商主体：${item.name}（已自动回填信用代码与省市区）`, "ok");
+      };
+      listEl.append(btn);
+    });
+  }
+  portalEl.append(cap, listEl);
+  positionPortal(mountId, { exactMatch: true });
+}
+
+function openRegistryDetailPopover(reg) {
+  if (!reg) {
+    showToast("当前暂无已关联的工商信息，请先检索并选择工商主体", "warn");
+    return;
+  }
+  if (activePortalAnchor?.anchorSelector === "#mount-p-name .oui-reg-bar") { closeAllPopups(); return; }
+  closeAllPopups();
+  portalEl.innerHTML = `
+    <div class="oui-reg-pop-head">
+      <div class="oui-reg-pop-title">
+        <span>工商信息</span>
+        <span class="oui-reg-st">${escapeHtml(reg.status)}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button type="button" class="oui-link-btn" id="btn-reg-refresh">刷新工商信息</button>
+        <button type="button" class="oui-link-btn is-muted" id="btn-reg-pop-close">关闭工商信息</button>
+      </div>
+    </div>
+    <div class="oui-reg-pop-body">
+      <dl class="oui-reg-dl">
+        ${REG_FIELD_LABELS.map(([k, lbl, wide]) => `
+          <div class="oui-reg-dl-row ${wide ? "is-wide" : ""}">
+            <dt>${escapeHtml(lbl)}</dt>
+            <dd style="${k === "credit_code" || k === "org_no" || k === "reg_no" ? "font-family:ui-monospace,monospace;" : ""}">${escapeHtml(reg[k] || "—")}</dd>
+          </div>
+        `).join("")}
+      </dl>
+    </div>
+  `;
+  portalEl.querySelector("#btn-reg-refresh").onclick = () => {
+    showToast(`已刷新「${reg.name}」最新工商快照，信用代码与地区已核验一致`, "ok");
+  };
+  portalEl.querySelector("#btn-reg-pop-close").onclick = () => closeAllPopups();
+  positionPortal("mount-p-name", { exactMatch: true, anchorSelector: "#mount-p-name .oui-reg-bar" });
+}
+
+let regDebounce = null;
+function renderCustomerNameLookup(mountId) {
+  const disabled = uiConfig.readonly;
+  const { field, trigger, content, clearBtn } = buildFieldShell(mountId, {
+    label: "客户名称", required: true, errorMsg: pageErrors.name?.msg,
+    disabled, hasDropdown: false, clearable: !disabled
+  });
+
+  const input = document.createElement("input");
+  input.type = "text";
+  input.className = "oui-native-input";
+  input.value = pageState.name || "";
+  input.placeholder = "输入企业名称，自动检索工商主体（试试输入“深圳”“杭州”“东莞”或直接点检索工商）";
+  input.disabled = disabled;
+  content.append(input);
+
+  const syncClear = () => clearBtn?.classList.toggle("is-visible", Boolean(input.value) && !disabled);
+  syncClear();
+
+  const searchBtn = document.createElement("button");
+  searchBtn.type = "button";
+  searchBtn.className = "oui-suffix-action";
+  searchBtn.id = "btn-search-registry";
+  searchBtn.disabled = disabled;
+  searchBtn.innerHTML = `${SVG_SEARCH}<span>检索工商</span>`;
+  searchBtn.onclick = e => { e.stopPropagation(); openRegistryCandidatePortal(mountId, input.value, true); };
+  trigger.append(searchBtn);
+
+  input.addEventListener("input", () => {
+    const val = input.value;
+    pageState.name = val;
+    delete pageErrors.name;
+    if (pageState.registrationInfo && pageState.registrationInfo.name !== val.trim()) {
+      pageState.registrationInfo = null;
+      pageState.credit_code = "";
+      paintRegBar();
+    }
+    syncClear();
+    markPageDirty();
+    renderPageBanners();
+    clearTimeout(regDebounce);
+    if (val.trim().length >= 2) {
+      regDebounce = setTimeout(() => openRegistryCandidatePortal(mountId, val, false), 220);
+    } else {
+      closeAllPopups();
+    }
+  });
+  input.addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); openRegistryCandidatePortal(mountId, input.value, true); }
+  });
+  if (clearBtn) {
+    clearBtn.onclick = e => {
+      e.stopPropagation();
+      input.value = "";
+      pageState.name = "";
+      pageState.registrationInfo = null;
+      pageState.credit_code = "";
+      closeAllPopups();
+      syncClear();
+      markPageDirty();
+      renderAllPageFields();
+      document.querySelector(`#${mountId} input`)?.focus();
+    };
+  }
+
+  // 下方紧贴的「企业主体登记摘要条」（点击展开 19 字段企业登记详情等宽浮层）
+  const regBar = document.createElement("div");
+  function paintRegBar() {
+    const reg = pageState.registrationInfo;
+    if (reg) {
+      regBar.className = "oui-reg-bar";
+      regBar.innerHTML = `
+        <div class="oui-reg-bar-left">
+          <span class="oui-reg-verified">${SVG_CHECK_SM} 已选择工商主体</span>
+          <span class="oui-reg-status-tag">${escapeHtml(reg.status)}</span>
+          <span class="oui-reg-code-mono" title="统一社会信用代码">${escapeHtml(reg.credit_code)}</span>
+          <span class="oui-reg-facts">法人：${escapeHtml(reg.oper_name)} · 注册资本：${escapeHtml(reg.regist_capi)}</span>
+        </div>
+        <div class="oui-reg-bar-actions">
+          <button type="button" class="oui-reg-link" id="btn-reg-detail">查看工商信息</button>
+          <button type="button" class="oui-reg-link" id="btn-reg-switch" ${disabled ? "disabled" : ""}>重选候选</button>
+          <button type="button" class="oui-reg-link is-muted" id="btn-reg-unlink" ${disabled ? "disabled" : ""}>清除</button>
+        </div>
+      `;
+      regBar.querySelector("#btn-reg-detail").onclick = e => { e.stopPropagation(); openRegistryDetailPopover(reg); };
+      regBar.querySelector("#btn-reg-switch").onclick = e => { e.stopPropagation(); openRegistryCandidatePortal(mountId, pageState.name, true); };
+      regBar.querySelector("#btn-reg-unlink").onclick = e => {
+        e.stopPropagation();
+        pageState.registrationInfo = null;
+        pageState.credit_code = "";
+        closeAllPopups();
+        markPageDirty();
+        renderAllPageFields();
+        showToast("已清除已选工商主体，保存前请重新检索选择", "warn");
+      };
+    } else {
+      regBar.className = "oui-reg-bar is-empty";
+      regBar.innerHTML = `
+        <div class="oui-reg-bar-left">
+          <span>暂无工商信息 · 输入企业名称并点击「检索工商」，自动带出统一社会信用代码与所在地区</span>
+        </div>
+        <div class="oui-reg-bar-actions">
+          <button type="button" class="oui-reg-link" id="btn-reg-now" ${disabled ? "disabled" : ""}>检索工商</button>
+        </div>
+      `;
+      regBar.querySelector("#btn-reg-now").onclick = e => { e.stopPropagation(); openRegistryCandidatePortal(mountId, pageState.name, true); };
+    }
+  }
+  paintRegBar();
+  field.append(regBar);
+}
+
+// ============================================================================
+// ★ 02 联系人（多行联系人明细：姓名/手机号/邮箱/微信/地区/详细地址 + 识别地址 + 清空 + 添加/移除）
+// ============================================================================
+function parseSmartAddress(raw) {
+  const txt = (raw || "").trim();
+  if (!txt) return null;
+  const phoneMatch = txt.match(/1[3-9]\d{9}/);
+  const mobile = phoneMatch ? phoneMatch[0] : "";
+  let region = null;
+  if (txt.includes("深圳") || txt.includes("宝安")) region = ["广东省", "深圳市", txt.includes("南山") ? "南山区" : txt.includes("龙华") ? "龙华区" : "宝安区"];
+  else if (txt.includes("东莞") || txt.includes("松山湖")) region = ["广东省", "东莞市", txt.includes("长安") ? "长安镇" : "松山湖"];
+  else if (txt.includes("苏州") || txt.includes("工业园区")) region = ["江苏省", "苏州市", txt.includes("昆山") ? "昆山市" : "工业园区"];
+  else if (txt.includes("杭州") || txt.includes("滨江")) region = ["浙江省", "杭州市", txt.includes("余杭") ? "余杭区" : "滨江区"];
+  else region = ["广东省", "深圳市", "宝安区"];
+
+  const cleaned = txt.replace(/1[3-9]\d{9}/g, "").replace(/(广东省|江苏省|浙江省|深圳市|东莞市|苏州市|杭州市|宝安区|南山区|龙华区|松山湖|长安镇|工业园区|昆山市|滨江区|余杭区)/g, "").trim();
+  const parts = cleaned.split(/[\s,，]+/).filter(Boolean);
+  const nameCandidate = parts.find(p => /^[\u4e00-\u9fa5]{2,4}$/.test(p));
+  const detail = parts.filter(p => p !== nameCandidate).join(" ") || cleaned;
+  return { region, name: nameCandidate || "", mobile, detail };
+}
+
+function renderContactsSection() {
+  const host = document.getElementById("mount-p-contacts");
+  const disabled = uiConfig.readonly;
+  host.innerHTML = "";
+
+  pageState.contacts.forEach((row, idx) => {
+    const errRow = pageErrors[`contact_${idx}`];
+    const card = document.createElement("div");
+    card.className = "oui-contact-card" + (errRow ? " is-err-card" : "");
+    card.id = `contact-card-${idx}`;
+
+    const hasAddr = Boolean((row.region && row.region.length) || (row.address || "").trim());
+    card.innerHTML = `
+      <div class="oui-contact-head">
+        <div class="oui-contact-head-left">
+          <strong>联系人 ${idx + 1}</strong>
+          <span class="oui-contact-hint">手机号、邮箱、微信至少填写一种</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:4px;">
+          ${hasAddr && !disabled ? `<button type="button" class="oui-reg-link is-muted" data-act="clear-addr">清空收货地址</button>` : ""}
+          ${!disabled && pageState.contacts.length > 1 ? `<button type="button" class="oui-reg-link is-muted" data-act="remove">移除</button>` : ""}
+        </div>
+      </div>
+      <div class="oui-contact-grid">
+        <div id="mount-c-${idx}-name"></div>
+        <div id="mount-c-${idx}-mobile"></div>
+        <div id="mount-c-${idx}-email"></div>
+        <div id="mount-c-${idx}-wechat"></div>
+        <div id="mount-c-${idx}-region" class="is-span-2"></div>
+        <div id="mount-c-${idx}-address" class="is-span-2"></div>
+      </div>
+    `;
+    host.append(card);
+
+    renderOmniInput(`mount-c-${idx}-name`, {
+      label: "姓名", value: row.name, placeholder: "请输入联系人姓名",
+      errorMsg: errRow?.field === "name" ? errRow.msg : undefined,
+      onChange: v => { row.name = v; delete pageErrors[`contact_${idx}`]; markPageDirty(); renderPageBanners(); }
+    });
+    renderOmniInput(`mount-c-${idx}-mobile`, {
+      label: "手机号", value: row.mobile, mono: true, placeholder: "11 位手机号",
+      errorMsg: errRow?.field === "mobile" ? errRow.msg : undefined,
+      onChange: v => { row.mobile = v; delete pageErrors[`contact_${idx}`]; markPageDirty(); renderPageBanners(); }
+    });
+    renderOmniInput(`mount-c-${idx}-email`, {
+      label: "邮箱", value: row.email, placeholder: "name@company.com",
+      errorMsg: errRow?.field === "email" ? errRow.msg : undefined,
+      onChange: v => { row.email = v; delete pageErrors[`contact_${idx}`]; markPageDirty(); renderPageBanners(); }
+    });
+    renderOmniInput(`mount-c-${idx}-wechat`, {
+      label: "微信", value: row.wechat, placeholder: "微信号",
+      onChange: v => { row.wechat = v; delete pageErrors[`contact_${idx}`]; markPageDirty(); renderPageBanners(); }
+    });
+    renderOmniCascader(`mount-c-${idx}-region`, {
+      label: "地区", value: row.region, tree: REGION_TREE, placeholder: "省 / 市 / 区（选填）",
+      onChange: v => { row.region = v; markPageDirty(); renderContactsSection(); }
+    });
+    renderOmniInput(`mount-c-${idx}-address`, {
+      label: "详细地址", value: row.address, placeholder: "选填，可粘贴整段地址+姓名+手机点击右侧「识别地址」",
+      suffixAction: {
+        text: "识别地址",
+        icon: SVG_SPARK,
+        onClick: val => {
+          const sample = (val || "").trim() || "广东省深圳市宝安区新安街道创业二路88号科技园B栋 李雪梅 13922416508";
+          const parsed = parseSmartAddress(sample);
+          if (!parsed) { showToast("地址未能准确识别，请手动填写", "warn"); return; }
+          if (parsed.name && !row.name) row.name = parsed.name;
+          if (parsed.mobile && !row.mobile) row.mobile = parsed.mobile;
+          row.region = parsed.region;
+          row.address = parsed.detail;
+          markPageDirty();
+          renderContactsSection();
+          flashSyncedFields([`mount-c-${idx}-region`, `mount-c-${idx}-address`]);
+          showToast(val.trim() ? "已智能识别省市区与详细收货地址" : "已按示例地址演示智能识别并回填省市区", "ok");
+        }
+      },
+      onChange: v => { row.address = v; markPageDirty(); }
+    });
+
+    const clrBtn = card.querySelector('[data-act="clear-addr"]');
+    if (clrBtn) clrBtn.onclick = () => {
+      row.region = []; row.address = ""; markPageDirty(); renderContactsSection();
+      showToast(`已清空联系人 ${idx + 1} 收货地址`);
+    };
+    const remBtn = card.querySelector('[data-act="remove"]');
+    if (remBtn) remBtn.onclick = () => {
+      pageState.contacts.splice(idx, 1); delete pageErrors[`contact_${idx}`]; markPageDirty(); renderAllPageFields();
+    };
+  });
+
+  const addRow = document.createElement("div");
+  addRow.className = "oui-contact-add-row";
+  addRow.innerHTML = `
+    <button type="button" class="oui-btn is-sm" id="btn-add-contact" ${disabled ? "disabled" : ""}>${SVG_PLUS} 添加联系人</button>
+    <span style="font-size:11px;color:#8499ad;">提示：详细地址为空时直接点「识别地址」可体验示例地址一键拆解回填</span>
+  `;
+  addRow.querySelector("#btn-add-contact").onclick = () => {
+    pageState.contacts.push({ id: Date.now(), name: "", mobile: "", email: "", wechat: "", region: [], address: "" });
+    markPageDirty();
+    renderContactsSection();
+    document.querySelector(`#mount-c-${pageState.contacts.length - 1}-name input`)?.focus();
+  };
+  host.append(addRow);
+}
+
+// ============================================================================
+// 悬浮提示堆叠区（草稿 + 校验报错）
+// ============================================================================
+function renderPageBanners() {
+  const stack = document.getElementById("page-floating-stack");
+  stack.innerHTML = "";
+  const errs = Object.values(pageErrors);
+  if (errs.length) {
+    const card = document.createElement("div");
+    card.className = "oui-banner is-error";
+    card.setAttribute("role", "alert");
+    card.innerHTML = `
+      <div class="oui-banner-main">
+        <span class="oui-banner-icon">${SVG_ALERT}</span>
+        <div class="oui-banner-body">
+          <div class="oui-banner-headline"><span class="oui-banner-title">保存失败：请先修正以下 ${errs.length} 项必填或规则校验问题</span></div>
+          <div class="oui-err-jump-list" id="err-jump-chips"></div>
+        </div>
+      </div>
+      <button type="button" class="oui-banner-close" id="btn-close-page-err" aria-label="关闭报错提示">${SVG_CLOSE_MD}</button>
+    `;
+    const chips = card.querySelector("#err-jump-chips");
+    errs.forEach(item => {
+      const btn = document.createElement("button");
+      btn.type = "button"; btn.className = "oui-err-chip";
+      btn.textContent = `${item.label}：${item.msg}`;
+      btn.onclick = () => jumpToField(item.mountId, item.secId);
+      chips.append(btn);
+    });
+    card.querySelector("#btn-close-page-err").onclick = () => {
+      pageErrors = {};
+      document.getElementById("btn-trigger-validate").classList.remove("active");
+      renderAllPageFields();
+    };
+    stack.append(card);
+  }
+
+  if (uiConfig.showDraftBanner) {
+    const draft = document.createElement("div");
+    draft.className = "oui-banner is-draft";
+    draft.innerHTML = `
+      <div class="oui-banner-main">
+        <span class="oui-banner-icon">${SVG_WARN}</span>
+        <div class="oui-banner-body">
+          <div class="oui-banner-headline">
+            <span class="oui-banner-title">发现未提交的本地草稿</span>
+            <span class="oui-banner-time">保存于 ${escapeHtml(pageDraftTime)}</span>
+          </div>
+          <div class="oui-banner-desc">上次编辑的「年销售额 9,200 万元 / 发展阶段：行业龙头 / 备注说明」尚未提交，可一键恢复或丢弃。</div>
+        </div>
+      </div>
+      <div class="oui-banner-actions">
+        <button type="button" class="oui-draft-restore" id="btn-restore-draft">恢复草稿</button>
+        <button type="button" class="oui-draft-discard" id="btn-discard-draft">丢弃草稿</button>
+      </div>
+    `;
+    draft.querySelector("#btn-restore-draft").onclick = () => {
+      pageState.annual_sales = 9200;
+      pageState.development_stage = "leading";
+      pageState.note = "【已从本地草稿恢复】二期新增 5 个储能 Pack 平台定点，需提前锁定镀银端子与高压快插交期，首批交付 10,000 套。";
+      uiConfig.showDraftBanner = false;
+      document.getElementById("btn-toggle-draft").classList.remove("active");
+      markPageDirty();
+      renderAllPageFields();
+      showToast("已恢复本地草稿内容", "ok");
+    };
+    draft.querySelector("#btn-discard-draft").onclick = () => {
+      uiConfig.showDraftBanner = false;
+      document.getElementById("btn-toggle-draft").classList.remove("active");
+      renderPageBanners();
+      showToast("已丢弃本地草稿", "warn");
+    };
+    stack.append(draft);
+  }
+
+  const errSecIds = new Set(errs.map(e => e.secId));
+  document.querySelectorAll("#rail-toc-list .oui-toc-link").forEach(btn => {
+    btn.classList.toggle("has-err", errSecIds.has(btn.dataset.target));
+  });
+}
+
+function jumpToField(mountId, secId) {
+  const scrollHost = document.getElementById("form-scroll-host");
+  const target = document.getElementById(mountId) || document.getElementById(secId);
+  if (!target) return;
+  const hostRect = scrollHost.getBoundingClientRect();
+  const targetRect = target.getBoundingClientRect();
+  const stackH = document.getElementById("page-floating-stack")?.getBoundingClientRect().height || 0;
+  scrollHost.scrollTo({ top: Math.max(0, scrollHost.scrollTop + (targetRect.top - hostRect.top) - (stackH + 28)), behavior: "smooth" });
+  const field = target.querySelector(".oui-field");
+  if (field) { field.classList.remove("is-pulse"); void field.offsetWidth; field.classList.add("is-pulse"); }
+  const input = target.querySelector("input, textarea");
+  if (input && !input.disabled) setTimeout(() => input.focus(), 260);
+}
+
+// ============================================================================
+// 全页表单统一渲染 & 业务口径校验
+// ============================================================================
+function renderAllPageFields() {
+  // 01 主体与工商信息
+  renderCustomerNameLookup("mount-p-name");
+  const isRegionSynced = Boolean(pageState.registrationInfo && JSON.stringify(pageState.region) === JSON.stringify(pageState.registrationInfo.region));
+  renderOmniCascader("mount-p-region", {
+    label: "地区", value: pageState.region, tree: REGION_TREE,
+    placeholder: "省 / 市 / 区（选择工商主体自动识别回填）",
+    syncedPill: isRegionSynced ? "已从工商地址识别" : null,
+    onChange: v => { pageState.region = v; markPageDirty(); renderAllPageFields(); }
+  });
+
+  // 02 联系人
+  renderContactsSection();
+
+  // 03 经营资料
+  renderOmniSelect("mount-p-econ", {
+    label: "企业性质", value: pageState.economic_type, options: ECON_OPTS, placeholder: "请选择企业性质",
+    onChange: v => { pageState.economic_type = v; markPageDirty(); renderAllPageFields(); }
+  });
+  renderOmniSelect("mount-p-stage", {
+    label: "发展阶段", value: pageState.development_stage, options: DEV_STAGE_OPTS, placeholder: "请选择发展阶段",
+    onChange: v => { pageState.development_stage = v; markPageDirty(); renderAllPageFields(); }
+  });
+  renderOmniInputNumber("mount-p-sales", {
+    label: "年销售额", value: pageState.annual_sales, unit: "万元", step: 500,
+    onChange: v => { pageState.annual_sales = v; markPageDirty(); }
+  });
+
+  // 04 分类与归属
+  renderOmniSelect("mount-p-source", {
+    label: "客户来源", value: pageState.source, options: SOURCE_OPTS, placeholder: "请选择客户来源",
+    onChange: v => { pageState.source = v; markPageDirty(); renderAllPageFields(); }
+  });
+  renderOmniSelect("mount-p-class", {
+    label: "客户分类", value: pageState.customer_classification, options: CLASS_OPTS, placeholder: "未分类",
+    onChange: v => { pageState.customer_classification = v; markPageDirty(); renderAllPageFields(); }
+  });
+  renderOmniOrgPicker("mount-p-owner", {
+    label: "负责人", value: pageState.ownerId, getValue: () => pageState.ownerId,
+    onChange: v => { pageState.ownerId = v; markPageDirty(); renderAllPageFields(); }
+  });
+  renderOmniSelect("mount-p-referrer", {
+    label: "介绍客户", value: pageState.referrer_customer_code, options: REFERRER_CUSTOMERS,
+    searchable: true, placeholder: "搜索并选择转介绍老客户", searchPlaceholder: "输入客户名称或编码检索…",
+    onChange: v => { pageState.referrer_customer_code = v; markPageDirty(); renderAllPageFields(); }
+  });
+
+  // 05 备注
+  renderOmniTextArea("mount-p-note", {
+    label: "备注", hint: "内部跟进与协作备忘说明", value: pageState.note, maxLength: 1024, rows: 4,
+    placeholder: "填写客户沟通要点、项目周期或特殊交付要求",
+    onChange: v => { pageState.note = v; markPageDirty(); }
+  });
+
+  renderPageBanners();
+}
+
+function validatePageForm(forceDemoErrors = false) {
+  if (forceDemoErrors) {
+    pageState.registrationInfo = null;
+    pageState.credit_code = "";
+    pageState.contacts[0].mobile = "13800";
+  }
+  const errs = {};
+  if (!pageState.name.trim()) {
+    errs.name = { label: "客户名称", msg: "客户名称不能为空", mountId: "mount-p-name", secId: "sec-identity" };
+  } else if (!pageState.registrationInfo || pageState.registrationInfo.name !== pageState.name.trim()) {
+    errs.name = { label: "工商主体", msg: "请先检索并选择工商主体", mountId: "mount-p-name", secId: "sec-identity" };
+  }
+  pageState.contacts.forEach((c, i) => {
+    const touched = Boolean(c.name || c.mobile || c.email || c.wechat || c.address || (c.region && c.region.length));
+    if (!touched) return;
+    if (!c.name.trim()) {
+      errs[`contact_${i}`] = { label: `联系人 ${i + 1}`, field: "name", msg: "姓名不能为空", mountId: `mount-c-${i}-name`, secId: "sec-contacts" };
+    } else if (!c.mobile && !c.email && !c.wechat) {
+      errs[`contact_${i}`] = { label: `联系人 ${i + 1}`, field: "mobile", msg: "手机号、邮箱、微信至少填写一种", mountId: `mount-c-${i}-mobile`, secId: "sec-contacts" };
+    } else if (c.mobile && !/^1\d{10}$/.test(c.mobile)) {
+      errs[`contact_${i}`] = { label: `联系人 ${i + 1}`, field: "mobile", msg: "手机号必须是 1 开头的 11 位数字", mountId: `mount-c-${i}-mobile`, secId: "sec-contacts" };
+    } else if (c.email && !c.email.includes("@")) {
+      errs[`contact_${i}`] = { label: `联系人 ${i + 1}`, field: "email", msg: "邮箱格式不正确", mountId: `mount-c-${i}-email`, secId: "sec-contacts" };
+    }
+  });
+
+  pageErrors = errs;
+  renderAllPageFields();
+  const list = Object.values(errs);
+  if (list.length) { jumpToField(list[0].mountId, list[0].secId); return false; }
+  return true;
+}
+
+// ============================================================================
+// 560px 页签内快捷抽屉（OmniDrawerForm · lg 34px）
+// ============================================================================
+function renderDrawerBanners() {
+  const stack = document.getElementById("drawer-floating-stack");
+  stack.innerHTML = "";
+  const errs = Object.values(drawerErrors);
+  if (!errs.length) return;
+  const card = document.createElement("div"); card.className = "oui-banner is-error";
+  card.innerHTML = `<div class="oui-banner-main"><span class="oui-banner-icon">${SVG_ALERT}</span><div class="oui-banner-body"><div class="oui-banner-title">请先补齐 ${errs.length} 项必填内容</div><div class="oui-banner-desc">${errs.map(e => `${e.label}（${e.msg}）`).join("；")}</div></div></div>`;
+  stack.append(card);
+}
+function renderDrawerFields() {
+  renderOmniSelect("mount-d-type", { label: "跟进方式", required: true, value: drawerState.type, options: FOLLOW_TYPES, errorMsg: drawerErrors.type?.msg, onChange: v => { drawerState.type = v; delete drawerErrors.type; markDrawerDirty(); renderDrawerFields(); } });
+  renderOmniDatePicker("mount-d-date", { label: "跟进日期", required: true, value: drawerState.date, errorMsg: drawerErrors.date?.msg, onChange: v => { drawerState.date = v; delete drawerErrors.date; markDrawerDirty(); renderDrawerFields(); } });
+  renderOmniSelect("mount-d-stage", { label: "商机阶段", value: drawerState.stage, options: STAGE_OPTS, onChange: v => { drawerState.stage = v; markDrawerDirty(); renderDrawerFields(); } });
+  renderOmniSwitch("mount-d-remind", { label: "下次提醒", checked: drawerState.remind, checkedLabel: "已开启", uncheckedLabel: "不提醒", onChange: v => { drawerState.remind = v; markDrawerDirty(); renderDrawerFields(); } });
+  renderOmniTextArea("mount-d-content", { label: "跟进纪要", required: true, hint: "记录客户反馈、异议点及下一步计划", value: drawerState.content, maxLength: 300, rows: 4, errorMsg: drawerErrors.content?.msg, onChange: v => { drawerState.content = v; delete drawerErrors.content; markDrawerDirty(); renderDrawerBanners(); } });
+  renderOmniOrgPicker("mount-d-cc", { label: "抄送协作人", multiple: true, values: drawerState.cc, getValues: () => drawerState.cc, onChange: (v, ko) => { drawerState.cc = v; markDrawerDirty(); renderDrawerFields(); if (ko) requestAnimationFrame(syncPortalPosition); } });
+  renderOmniDatePicker("mount-d-nextdate", { label: "下次回访", value: drawerState.nextDate, onChange: v => { drawerState.nextDate = v; markDrawerDirty(); renderDrawerFields(); } });
+  renderOmniSegmented("mount-d-priority", { label: "紧急程度", value: drawerState.priority, options: [{ value: "normal", label: "常规" }, { value: "high", label: "优先" }, { value: "urgent", label: "紧急" }], onChange: v => { drawerState.priority = v; markDrawerDirty(); renderDrawerFields(); } });
+  renderDrawerBanners();
+}
+
+function openDrawer() {
+  closeAllPopups(); drawerOpen = true;
+  document.getElementById("drawer-layer").classList.add("is-open");
+  document.getElementById("drawer-layer").setAttribute("aria-hidden", "false");
+  renderDrawerFields(); updateDirtyIndicators();
+}
+function forceCloseDrawer() {
+  closeAllPopups(); drawerOpen = false; drawerDirty = false; drawerErrors = {};
+  document.getElementById("drawer-layer").classList.remove("is-open");
+  document.getElementById("drawer-layer").setAttribute("aria-hidden", "true");
+  updateDirtyIndicators();
+}
+function attemptCloseDrawer() {
+  if (!drawerDirty) { forceCloseDrawer(); return; }
+  openGuard("当前 560px 快捷跟进抽屉存在未保存的编辑内容，确认放弃并返回主表单？", () => {
+    drawerState = createDefaultDrawerState(); forceCloseDrawer(); showToast("已放弃抽屉未保存修改", "warn");
+  });
+}
+
+function openGuard(desc, onDiscard) {
+  closeAllPopups(); guardPendingAction = onDiscard;
+  document.getElementById("guard-desc").textContent = desc;
+  document.getElementById("guard-layer").classList.add("is-open");
+  document.getElementById("guard-layer").setAttribute("aria-hidden", "false");
+}
+function closeGuard() {
+  guardPendingAction = null;
+  document.getElementById("guard-layer").classList.remove("is-open");
+  document.getElementById("guard-layer").setAttribute("aria-hidden", "true");
+}
+
+// Section 02 抗污染实验室字段
+let labState = { name: "华东精密装备制造有限公司", protect: true };
+function renderLabFields() {
+  renderOmniInput("mount-lab-input", { label: "客户名称", value: labState.name, onChange: v => { labState.name = v; } });
+  renderOmniSwitch("mount-lab-switch", { label: "回收保护", checked: labState.protect, checkedLabel: "已启用", uncheckedLabel: "未开启", onChange: v => { labState.protect = v; renderLabFields(); } });
+}
+
+// 右侧目录平滑滚动与联动高亮
+const scrollHost = document.getElementById("form-scroll-host");
+document.querySelectorAll("#rail-toc-list .oui-toc-link").forEach(btn => {
+  btn.onclick = () => {
+    const sec = document.getElementById(btn.dataset.target);
+    if (!sec) return;
+    const hr = scrollHost.getBoundingClientRect(), sr = sec.getBoundingClientRect();
+    scrollHost.scrollTo({ top: Math.max(0, scrollHost.scrollTop + (sr.top - hr.top) - 18), behavior: "smooth" });
+    document.querySelectorAll("#rail-toc-list .oui-toc-link").forEach(b => b.classList.toggle("is-active", b === btn));
+  };
+});
+scrollHost.addEventListener("scroll", () => {
+  const hr = scrollHost.getBoundingClientRect();
+  const secs = [...document.querySelectorAll(".oui-axis-row")];
+  let current = secs[0]?.id;
+  for (const s of secs) if (s.getBoundingClientRect().top - hr.top <= 96) current = s.id;
+  document.querySelectorAll("#rail-toc-list .oui-toc-link").forEach(b => b.classList.toggle("is-active", b.dataset.target === current));
+});
+
+function syncOuiRootAttrs() {
+  document.querySelectorAll('.oui-root[data-oui="1"]').forEach(el => {
+    el.dataset.ouiSlot = uiConfig.slot;
+    el.dataset.ouiAlign = uiConfig.align;
+    el.style.setProperty("--oui-brand", uiConfig.brand);
+  });
+  document.documentElement.style.setProperty("--demo-accent", uiConfig.brand);
+  portalEl.style.setProperty("--oui-brand", uiConfig.brand);
+}
+
+// 顶栏控制绑定
+document.querySelectorAll("#seg-slot button").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll("#seg-slot button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active"); uiConfig.slot = btn.dataset.val; syncOuiRootAttrs();
+  };
+});
+document.querySelectorAll("#seg-align button").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll("#seg-align button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active"); uiConfig.align = btn.dataset.val; syncOuiRootAttrs();
+  };
+});
+document.querySelectorAll(".demo-swatch").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll(".demo-swatch").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active"); uiConfig.brand = btn.dataset.brand; syncOuiRootAttrs();
+  };
+});
+
+document.getElementById("btn-open-drawer-top").onclick = openDrawer;
+document.getElementById("btn-open-drawer-inline").onclick = openDrawer;
+document.getElementById("btn-drawer-close").innerHTML = SVG_CLOSE_MD;
+document.getElementById("btn-drawer-close").onclick = attemptCloseDrawer;
+document.getElementById("btn-drawer-cancel").onclick = attemptCloseDrawer;
+document.getElementById("drawer-mask").onclick = () => {
+  if (drawerDirty) showToast("抽屉有未保存修改，遮罩关闭已锁定，请点取消或保存", "warn");
+  else forceCloseDrawer();
+};
+document.getElementById("btn-drawer-submit").onclick = () => {
+  const errs = {};
+  if (!drawerState.type) errs.type = { label: "跟进方式", msg: "请选择跟进方式" };
+  if (!drawerState.date) errs.date = { label: "跟进日期", msg: "请选择日期" };
+  if (!drawerState.content.trim()) errs.content = { label: "跟进纪要", msg: "请填写跟进内容" };
+  drawerErrors = errs; renderDrawerFields();
+  if (Object.keys(errs).length) return;
+  showToast("560px 快捷跟进已保存", "ok"); forceCloseDrawer();
+};
+
+document.getElementById("guard-icon").innerHTML = SVG_WARN;
+document.getElementById("btn-guard-stay").onclick = closeGuard;
+document.getElementById("btn-guard-discard").onclick = () => { const fn = guardPendingAction; closeGuard(); if (fn) fn(); };
+
+document.getElementById("btn-toggle-draft").onclick = function () {
+  uiConfig.showDraftBanner = !uiConfig.showDraftBanner;
+  this.classList.toggle("active", uiConfig.showDraftBanner);
+  renderPageBanners();
+};
+document.getElementById("btn-trigger-validate").onclick = function () {
+  const active = !this.classList.contains("active");
+  this.classList.toggle("active", active);
+  if (active) {
+    validatePageForm(true);
+    showToast("已触发真实规则校验：未选工商主体 + 联系人手机号格式错误", "err");
+  } else {
+    pageState = createDefaultPageState(); pageErrors = {}; pageDirty = false;
+    updateDirtyIndicators(); renderAllPageFields();
+  }
+};
+document.getElementById("btn-toggle-readonly").onclick = function () {
+  uiConfig.readonly = !uiConfig.readonly;
+  this.classList.toggle("active", uiConfig.readonly);
+  closeAllPopups(); renderAllPageFields(); if (drawerOpen) renderDrawerFields(); renderLabFields();
+  showToast(uiConfig.readonly ? "已切换为只读详情对比态" : "已恢复可编辑态");
+};
+document.getElementById("btn-toggle-pollute").onclick = function () {
+  uiConfig.polluted = !uiConfig.polluted;
+  this.classList.toggle("active", uiConfig.polluted);
+  document.body.classList.toggle("host-polluted", uiConfig.polluted);
+  showToast(uiConfig.polluted ? "已注入宿主恶意样式：可下拉看第 02 节对照组" : "已清除宿主样式污染", uiConfig.polluted ? "warn" : "ok");
+};
+document.getElementById("btn-reset-form").onclick = () => {
+  pageState = createDefaultPageState(); pageErrors = {}; pageDirty = false;
+  document.getElementById("btn-trigger-validate").classList.remove("active");
+  updateDirtyIndicators(); renderAllPageFields(); showToast("已恢复默认演示值", "ok");
+};
+document.getElementById("btn-page-draft").onclick = () => {
+  pageDraftTime = new Date().toTimeString().slice(0, 5);
+  uiConfig.showDraftBanner = true;
+  document.getElementById("btn-toggle-draft").classList.add("active");
+  pageDirty = false; updateDirtyIndicators(); renderPageBanners();
+  showToast(`已暂存本地草稿（${pageDraftTime}）`, "ok");
+};
+document.getElementById("btn-page-submit").onclick = () => {
+  if (!validatePageForm(false)) {
+    document.getElementById("btn-trigger-validate").classList.add("active");
+    showToast("校验未通过，请按顶部报错提示修正", "err"); return;
+  }
+  document.getElementById("btn-trigger-validate").classList.remove("active");
+  pageDirty = false; uiConfig.showDraftBanner = false;
+  document.getElementById("btn-toggle-draft").classList.remove("active");
+  updateDirtyIndicators(); renderPageBanners();
+  showToast("校验通过！新建客户档案已提交保存", "ok");
+};
+
+function triggerPageLeaveGuard() {
+  if (!pageDirty) { showToast("当前无未保存改动，可直接返回客户列表", "ok"); return; }
+  openGuard("当前「新建客户」页签存在未保存的编辑内容，确认放弃修改并返回客户列表？", () => {
+    pageState = createDefaultPageState(); pageDirty = false; pageErrors = {};
+    updateDirtyIndicators(); renderAllPageFields(); showToast("已放弃未保存修改", "warn");
+  });
+}
+document.getElementById("btn-page-cancel").onclick = triggerPageLeaveGuard;
+document.getElementById("btn-tab-close").onclick = triggerPageLeaveGuard;
+
+// 首次初始化渲染
+syncOuiRootAttrs();
+renderAllPageFields();
+renderLabFields();
+updateDirtyIndicators();
+</script>
+</body>
+</html>

@@ -1,0 +1,687 @@
+/* ============================================================================
+ * omni-ui-kit · 五大独有选择器专属面板与交互元素样式（oui-pickers.css）
+ * 覆盖：触发内容区、官方 IconClear 原位替换、Tag 换行与折叠、树引导竖线、
+ *       正圆微头像、部门+员工双栏联动面板、多列等宽级联与居中选人弹窗。
+ * ============================================================================ */
+
+/* ---------- 触发框内容区与官方 IconClear 原位替换 ---------- */
+.oui-root[data-oui="1"] .oui-value-area {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 0 4px 0 9px !important;
+  min-height: calc(var(--oui-height) - 2px) !important;
+  font-size: 12px !important;
+  color: var(--oui-text) !important;
+}
+
+.oui-root[data-oui="1"] .oui-value-text {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  color: var(--oui-text) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+.oui-root[data-oui="1"] .oui-value-text.is-placeholder {
+  font-weight: 400 !important;
+  color: var(--oui-placeholder) !important;
+}
+
+.oui-root[data-oui="1"] .oui-shell.is-disabled .oui-value-text {
+  color: var(--oui-disabled-text) !important;
+  font-weight: 400 !important;
+}
+
+.oui-root[data-oui="1"] .oui-value-sub {
+  font-size: 11px !important;
+  font-weight: 400 !important;
+  color: var(--oui-muted) !important;
+  margin-left: 4px !important;
+}
+
+/* 右侧箭头与悬停原位清除按钮（对齐 Semi 原生：零宽度抖动、单/多行均垂直居中） */
+.oui-root[data-oui="1"] .oui-trigger-end {
+  flex-shrink: 0 !important;
+  align-self: stretch !important;
+  width: 28px !important;
+  min-height: calc(var(--oui-height) - 2px) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #64748b !important;
+}
+
+.oui-root[data-oui="1"] .oui-clear-btn {
+  width: 16px !important;
+  height: 16px !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: #b8c4d4 !important;
+  display: none !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  cursor: pointer !important;
+  transition: color 0.14s ease !important;
+}
+
+.oui-root[data-oui="1"] .oui-clear-btn:hover {
+  color: var(--oui-muted) !important;
+}
+
+.oui-root[data-oui="1"] .oui-shell:hover:not(.is-disabled) .oui-clear-btn.is-visible {
+  display: inline-flex !important;
+}
+
+.oui-root[data-oui="1"] .oui-shell:hover:not(.is-disabled):has(.oui-clear-btn.is-visible) .oui-chevron {
+  display: none !important;
+}
+
+.oui-root[data-oui="1"] .oui-chevron {
+  width: 14px !important;
+  height: 14px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: transform 0.15s ease, color 0.15s ease !important;
+}
+
+.oui-root[data-oui="1"] .oui-shell.is-open .oui-chevron {
+  transform: rotate(180deg) !important;
+  color: var(--oui-brand) !important;
+}
+
+/* ---------- 多选 Tag 流式容器（换行 / 单行折叠） ---------- */
+.oui-root[data-oui="1"] .oui-tags-flow {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 4px !important;
+  padding: 4px 4px 4px 8px !important;
+  min-height: calc(var(--oui-height) - 2px) !important;
+}
+
+.oui-root[data-oui="1"] .oui-tags-flow.is-nowrap {
+  flex-wrap: nowrap !important;
+  overflow: hidden !important;
+  padding-block: 0 !important;
+}
+
+.oui-root[data-oui="1"] .oui-tag,
+.oui-portal[data-oui-portal="1"] .oui-tag {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  height: 20px !important;
+  max-width: 100% !important;
+  padding: 0 6px !important;
+  border-radius: 3px !important;
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  background: var(--oui-brand-soft) !important;
+  color: var(--oui-brand) !important;
+  border: 1px solid color-mix(in srgb, var(--oui-brand) 18%, transparent) !important;
+}
+
+.oui-root[data-oui="1"] .oui-tag.tone-dept,
+.oui-portal[data-oui-portal="1"] .oui-tag.tone-dept {
+  background: var(--oui-dept-bg) !important;
+  color: var(--oui-dept-text) !important;
+  border-color: var(--oui-dept-border) !important;
+}
+
+.oui-root[data-oui="1"] .oui-tag.tone-user,
+.oui-portal[data-oui-portal="1"] .oui-tag.tone-user {
+  background: var(--oui-user-bg) !important;
+  color: var(--oui-user-text) !important;
+  border-color: var(--oui-user-border) !important;
+}
+
+.oui-root[data-oui="1"] .oui-tag.tone-count,
+.oui-portal[data-oui-portal="1"] .oui-tag.tone-count {
+  background: #f1f5f9 !important;
+  color: #334155 !important;
+  border-color: #e2e8f0 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+.oui-root[data-oui="1"] .oui-tag-x,
+.oui-portal[data-oui-portal="1"] .oui-tag-x {
+  width: 14px !important;
+  height: 14px !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: inherit !important;
+  opacity: 0.65 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  cursor: pointer !important;
+  flex-shrink: 0 !important;
+}
+
+.oui-root[data-oui="1"] .oui-tag-x:hover,
+.oui-portal[data-oui-portal="1"] .oui-tag-x:hover {
+  opacity: 1 !important;
+  color: var(--oui-danger) !important;
+}
+
+/* ---------- 姓氏首字正圆微头像（50% 正圆 + 1px 清晰圆环 + 充足留白） ---------- */
+.oui-root[data-oui="1"] .oui-avatar,
+.oui-portal[data-oui-portal="1"] .oui-avatar {
+  width: 22px !important;
+  height: 22px !important;
+  min-width: 22px !important;
+  min-height: 22px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  border: 1px solid color-mix(in srgb, var(--oui-brand) 24%, transparent) !important;
+  background: color-mix(in srgb, var(--oui-brand) 12%, #ffffff) !important;
+  color: var(--oui-brand) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  display: inline-grid !important;
+  place-items: center !important;
+  flex: 0 0 auto !important;
+  overflow: hidden !important;
+  user-select: none !important;
+}
+
+.oui-root[data-oui="1"][data-oui-size="sm"] .oui-avatar {
+  width: 20px !important;
+  height: 20px !important;
+  min-width: 20px !important;
+  min-height: 20px !important;
+  font-size: 10.5px !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-avatar {
+  width: 26px !important;
+  height: 26px !important;
+  min-width: 26px !important;
+  min-height: 26px !important;
+  font-size: 11.5px !important;
+}
+
+.oui-avatar.tone-green { background: #ecfdf5 !important; color: #15803d !important; border-color: #a7f3d0 !important; }
+.oui-avatar.tone-amber { background: #fffbeb !important; color: #b45309 !important; border-color: #fde68a !important; }
+.oui-avatar.tone-indigo { background: #eef2ff !important; color: #4338ca !important; border-color: #c7d2fe !important; }
+
+.oui-dot {
+  width: 7px !important;
+  height: 7px !important;
+  border-radius: 50% !important;
+  flex-shrink: 0 !important;
+}
+
+.oui-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  height: 17px !important;
+  padding: 0 5px !important;
+  border-radius: 3px !important;
+  font-size: 10.5px !important;
+  font-weight: 500 !important;
+  background: var(--oui-brand-soft) !important;
+  color: var(--oui-brand) !important;
+  flex-shrink: 0 !important;
+}
+
+.oui-badge.is-grey {
+  background: #f1f5f9 !important;
+  color: #64748b !important;
+}
+
+/* ---------- 单行内嵌单选/开关胶囊 ---------- */
+.oui-root[data-oui="1"] .oui-inline-choices {
+  flex: 1 1 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  padding: 0 10px !important;
+  min-height: calc(var(--oui-height) - 2px) !important;
+}
+
+/* ---------- 弹层面板公共骨架（Popover / Modal 内共用） ---------- */
+.oui-portal[data-oui-portal="1"] .oui-panel {
+  display: flex !important;
+  flex-direction: column !important;
+  background: var(--oui-surface) !important;
+  border: 1px solid var(--oui-panel-border) !important;
+  border-radius: var(--oui-panel-radius) !important;
+  box-shadow: var(--oui-shadow-panel) !important;
+  overflow: hidden !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-panel-search {
+  padding: 8px 10px !important;
+  border-bottom: 1px solid var(--oui-line) !important;
+  background: var(--oui-surface-soft) !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-search-box {
+  flex: 1 1 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  height: 26px !important;
+  padding: 0 8px !important;
+  background: var(--oui-surface) !important;
+  border: 1px solid var(--oui-border) !important;
+  border-radius: 3px !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-search-box:focus-within {
+  border-color: var(--oui-brand) !important;
+  box-shadow: 0 0 0 2px var(--oui-brand-ring) !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-search-input {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  border: 0 !important;
+  outline: 0 !important;
+  background: transparent !important;
+  font-size: 12px !important;
+  color: var(--oui-text) !important;
+  height: 100% !important;
+  padding: 0 !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-panel-toolbar {
+  padding: 5px 10px !important;
+  border-bottom: 1px solid var(--oui-line) !important;
+  background: var(--oui-surface) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  font-size: 11.5px !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-link-btn {
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--oui-brand) !important;
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+  padding: 2px 6px !important;
+  border-radius: 3px !important;
+  cursor: pointer !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-link-btn:hover {
+  background: var(--oui-brand-soft) !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-link-btn.is-muted {
+  color: var(--oui-muted) !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-link-btn.is-active {
+  background: var(--oui-brand-soft) !important;
+  color: var(--oui-brand) !important;
+  font-weight: 600 !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-list {
+  padding: 4px 0 !important;
+  max-height: 256px !important;
+  overflow-y: auto !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-option-row {
+  height: 34px !important;
+  padding: 0 12px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  font-size: 12px !important;
+  color: var(--oui-text) !important;
+  cursor: pointer !important;
+  user-select: none !important;
+  transition: background-color 0.1s ease !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-option-row:hover,
+.oui-portal[data-oui-portal="1"] .oui-option-row.is-selected {
+  background: var(--oui-option-hover) !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-option-row.is-selected .oui-opt-title {
+  font-weight: 600 !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-opt-main {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-opt-title {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-opt-sub {
+  font-size: 11px !important;
+  color: var(--oui-subtle) !important;
+  white-space: nowrap !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-checkbox {
+  width: 14px !important;
+  height: 14px !important;
+  border-radius: 2px !important;
+  border: 1.5px solid #b8c4d4 !important;
+  background: #ffffff !important;
+  flex-shrink: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: all 0.12s ease !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-checkbox.is-checked,
+.oui-portal[data-oui-portal="1"] .oui-checkbox.is-indeterminate {
+  background: var(--oui-brand) !important;
+  border-color: var(--oui-brand) !important;
+  color: #ffffff !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-hl {
+  background: #fef08a !important;
+  color: var(--oui-text) !important;
+  border-radius: 2px !important;
+  padding: 0 1px !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-empty {
+  padding: 26px 12px !important;
+  text-align: center !important;
+  color: #94a3b8 !important;
+  font-size: 12px !important;
+}
+
+/* ---------- 树状节点引导竖线 ---------- */
+.oui-portal[data-oui-portal="1"] .oui-tree-row {
+  position: relative !important;
+  height: 32px !important;
+  padding-right: 10px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  cursor: pointer !important;
+  font-size: 12px !important;
+  user-select: none !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-tree-row:hover {
+  background: var(--oui-option-hover) !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-tree-row.is-selected {
+  background: var(--oui-brand-soft) !important;
+  color: var(--oui-brand) !important;
+  font-weight: 600 !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-tree-guide {
+  position: absolute !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  width: 1px !important;
+  background: var(--oui-prefix-border) !important;
+  pointer-events: none !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-tree-caret {
+  width: 16px !important;
+  height: 16px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #64748b !important;
+  border-radius: 3px !important;
+  flex-shrink: 0 !important;
+  transition: transform 0.14s ease !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-tree-caret:hover {
+  background: color-mix(in srgb, var(--oui-brand) 10%, transparent) !important;
+  color: var(--oui-brand) !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-tree-caret.is-open {
+  transform: rotate(90deg) !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-tree-caret.is-leaf {
+  visibility: hidden !important;
+}
+
+/* ---------- 部门 + 员工双栏联动面板 ---------- */
+.oui-portal[data-oui-portal="1"] .oui-org-breadcrumb {
+  padding: 6px 12px !important;
+  border-bottom: 1px solid var(--oui-line) !important;
+  background: var(--oui-surface) !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  font-size: 11.5px !important;
+  color: var(--oui-muted) !important;
+  overflow-x: auto !important;
+  white-space: nowrap !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-org-crumb-btn {
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--oui-muted) !important;
+  font-size: 11.5px !important;
+  padding: 1px 4px !important;
+  border-radius: 3px !important;
+  cursor: pointer !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-org-crumb-btn:hover {
+  background: var(--oui-option-hover) !important;
+  color: var(--oui-brand) !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-org-crumb-btn.is-current {
+  color: var(--oui-text) !important;
+  font-weight: 600 !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-org-split {
+  display: grid !important;
+  grid-template-columns: 232px minmax(0, 1fr) !important;
+  height: 276px !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-org-left {
+  border-right: 1px solid var(--oui-line) !important;
+  overflow-y: auto !important;
+  padding: 6px 0 !important;
+  background: #fcfdff !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-org-right {
+  display: flex !important;
+  flex-direction: column !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-org-right-head {
+  padding: 6px 12px !important;
+  border-bottom: 1px solid var(--oui-line) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  font-size: 11.5px !important;
+  color: var(--oui-muted) !important;
+  background: var(--oui-surface-soft) !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-org-member-list {
+  flex: 1 1 auto !important;
+  overflow-y: auto !important;
+  padding: 4px 0 !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-member-row {
+  height: 40px !important;
+  padding: 0 12px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  cursor: pointer !important;
+  transition: background-color 0.1s ease !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-member-row:hover {
+  background: var(--oui-option-hover) !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-member-row.is-selected {
+  background: var(--oui-brand-soft) !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-member-info {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  display: flex !important;
+  align-items: baseline !important;
+  gap: 6px !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-member-name {
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  color: var(--oui-text) !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-member-role {
+  font-size: 11px !important;
+  color: var(--oui-subtle) !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-org-footer {
+  border-top: 1px solid var(--oui-line) !important;
+  background: var(--oui-surface-soft) !important;
+  padding: 8px 12px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 7px !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-org-selected-strip {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 4px !important;
+  max-height: 54px !important;
+  overflow-y: auto !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-org-actions {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-btn {
+  height: 26px !important;
+  padding: 0 12px !important;
+  border-radius: 2px !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  cursor: pointer !important;
+  border: 1px solid transparent !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-btn-soft {
+  background: #f1f5f9 !important;
+  color: #334155 !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-btn-soft:hover {
+  border-color: #cbd5e1 !important;
+  color: var(--oui-brand) !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-btn-primary {
+  background: var(--oui-brand) !important;
+  color: #ffffff !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-btn-primary:hover {
+  background: var(--oui-brand-hover) !important;
+}
+
+/* ---------- 多列级联面板（默认与外部输入框严格等宽，列 flex 均分） ---------- */
+.oui-portal[data-oui-portal="1"] .oui-cascader-cols {
+  display: flex !important;
+  align-items: stretch !important;
+  height: 238px !important;
+  overflow-x: auto !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-cascader-col {
+  flex: 1 1 0 !important;
+  min-width: 148px !important;
+  border-right: 1px solid var(--oui-line) !important;
+  overflow-y: auto !important;
+  padding: 4px 0 !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-cascader-col:last-child {
+  border-right: 0 !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-cascader-item {
+  height: 32px !important;
+  padding: 0 10px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+  font-size: 12px !important;
+  cursor: pointer !important;
+  user-select: none !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-cascader-item:hover {
+  background: var(--oui-option-hover) !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-cascader-item.is-active {
+  background: var(--oui-brand-soft) !important;
+  color: var(--oui-brand) !important;
+  font-weight: 600 !important;
+}

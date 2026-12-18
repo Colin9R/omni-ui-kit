@@ -1,0 +1,76 @@
+/* ============================================================================
+ * omni-ui-kit · Layer 2 独立设计令牌（oui-tokens.css）
+ * 所有变量均自带具体硬编码兜底，确保迁入任何裸 React + Semi 项目即刻零走样；
+ * 仅主色 --oui-brand 可选桥接宿主 --brand-primary（默认 #0F5EA8）。
+ * ============================================================================ */
+
+.oui-root[data-oui="1"],
+.oui-portal[data-oui-portal="1"],
+.oui-portal.oui-select-portal,
+.oui-portal.semi-popover-wrapper {
+  /* 品牌色（仅此处支持可选桥接宿主主题变量） */
+  --oui-brand: var(--brand-primary, #0F5EA8);
+  --oui-brand-hover: color-mix(in srgb, var(--oui-brand) 86%, #000000);
+  --oui-brand-soft: color-mix(in srgb, var(--oui-brand) 9%, #ffffff);
+  --oui-brand-ring: color-mix(in srgb, var(--oui-brand) 15%, transparent);
+
+  /* 表面与边框 */
+  --oui-surface: #ffffff;
+  --oui-surface-soft: #fafcfe;
+  --oui-prefix-bg: #f6f8fb;
+  --oui-prefix-border: #e6ecf4;
+  --oui-hairline: #e2e8f0;
+  --oui-border: #d1dae5;
+  --oui-border-hover: #9cb4cc;
+  --oui-line: #eef1f6;
+  --oui-panel-border: #dfe5ec;
+  --oui-option-hover: #eef2f7;
+
+  /* 文本与语义色 */
+  --oui-text: #1d2129;
+  --oui-muted: #5c6b7f;
+  --oui-subtle: #8499ad;
+  --oui-placeholder: #9aa7b8;
+  --oui-danger: #dc2626;
+  --oui-danger-bg: #fffafa;
+  --oui-danger-ring: rgba(220, 38, 38, 0.14);
+  --oui-disabled-bg: #f5f7fa;
+  --oui-disabled-border: #e2e8f0;
+  --oui-disabled-text: #8a97a6;
+
+  /* 语义分色（部门蓝 / 员工绿） */
+  --oui-dept-bg: #eff6ff;
+  --oui-dept-text: #1d4ed8;
+  --oui-dept-border: #dbeafe;
+  --oui-user-bg: #f0fdf4;
+  --oui-user-text: #15803d;
+  --oui-user-border: #dcfce7;
+
+  /* 尺寸与几何（默认 md 32px；sm 28px 工具栏 / lg 34px 抽屉） */
+  --oui-height: 32px;
+  --oui-font-size: 12px;
+  --oui-radius: 4px;
+  --oui-panel-radius: 2px;
+  --oui-prefix-width: auto;
+  --oui-shadow-panel: 0 8px 24px rgba(16, 42, 67, 0.12);
+  --oui-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+}
+
+.oui-root[data-oui="1"][data-oui-size="sm"],
+.oui-portal[data-oui-portal="1"][data-oui-size="sm"] {
+  --oui-height: 28px;
+}
+
+.oui-root[data-oui="1"][data-oui-size="md"],
+.oui-portal[data-oui-portal="1"][data-oui-size="md"] {
+  --oui-height: 32px;
+}
+
+.oui-root[data-oui="1"][data-oui-size="lg"],
+.oui-portal[data-oui-portal="1"][data-oui-size="lg"] {
+  --oui-height: 34px;
+}
+
+.oui-root[data-oui="1"][data-oui-align="fixed"] {
+  --oui-prefix-width: 86px;
+}

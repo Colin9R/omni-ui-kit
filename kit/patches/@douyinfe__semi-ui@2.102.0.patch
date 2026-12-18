@@ -1,0 +1,325 @@
+diff --git a/lib/cjs/_utils/dropdownWidth.js b/lib/cjs/_utils/dropdownWidth.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..171ff537ae7ca31e647b1a3c2ad0e41d7a786064
+--- /dev/null
++++ b/lib/cjs/_utils/dropdownWidth.js
+@@ -0,0 +1,11 @@
++"use strict";
++
++exports.getPopupTriggerWidth = getPopupTriggerWidth;
++const { getElementZoom } = require("@douyinfe/semi-foundation/lib/cjs/utils/dom");
++
++function getPopupTriggerWidth(trigger, getPopupContainer) {
++  if (trigger) {
++    const container = getPopupContainer ? getPopupContainer() : trigger.ownerDocument.body;
++    return trigger.getBoundingClientRect().width / getElementZoom(container);
++  }
++}
+diff --git a/lib/cjs/autoComplete/index.js b/lib/cjs/autoComplete/index.js
+index 55796ffd4e176e551a754a4644247de648d58230..26f648dba6733334fea8150f94dc6f5a243a9a70 100644
+--- a/lib/cjs/autoComplete/index.js
++++ b/lib/cjs/autoComplete/index.js
+@@ -4,6 +4,8 @@ Object.defineProperty(exports, "__esModule", {
+   value: true
+ });
+ exports.default = void 0;
++const ConfigContext = require("../configProvider/context").default;
++const { getPopupTriggerWidth } = require("../_utils/dropdownWidth");
+ var _noop2 = _interopRequireDefault(require("lodash/noop"));
+ var _isEqual2 = _interopRequireDefault(require("lodash/isEqual"));
+ var _react = _interopRequireDefault(require("react"));
+@@ -108,10 +110,7 @@ class AutoComplete extends _baseComponent.default {
+       }
+     };
+     return Object.assign(Object.assign(Object.assign({}, super.adapter), keyboardAdapter), {
+-      getTriggerWidth: () => {
+-        const el = this.triggerRef.current;
+-        return el && el.getBoundingClientRect().width;
+-      },
++      getTriggerWidth: () => getPopupTriggerWidth(this.triggerRef.current, this.props.getPopupContainer || this.context.getPopupContainer),
+       setOptionWrapperWidth: width => {
+         this.setState({
+           dropdownMinWidth: width
+@@ -365,6 +364,7 @@ class AutoComplete extends _baseComponent.default {
+     }, input);
+   }
+ }
++AutoComplete.contextType = ConfigContext;
+ AutoComplete.propTypes = {
+   'aria-label': _propTypes.default.string,
+   'aria-labelledby': _propTypes.default.string,
+diff --git a/lib/cjs/cascader/index.js b/lib/cjs/cascader/index.js
+index 02d4af7697679b30c3e59889b444052c3789abad..4c0f166aa18c2175766d3600e78ac68920fa49a9 100644
+--- a/lib/cjs/cascader/index.js
++++ b/lib/cjs/cascader/index.js
+@@ -4,6 +4,7 @@ Object.defineProperty(exports, "__esModule", {
+   value: true
+ });
+ exports.default = void 0;
++const { getPopupTriggerWidth } = require("../_utils/dropdownWidth");
+ var _isObject2 = _interopRequireDefault(require("lodash/isObject"));
+ var _noop2 = _interopRequireDefault(require("lodash/noop"));
+ var _isNumber2 = _interopRequireDefault(require("lodash/isNumber"));
+@@ -607,10 +608,7 @@ class Cascader extends _baseComponent.default {
+           emptyContentMinWidth: minWidth
+         });
+       },
+-      getTriggerWidth: () => {
+-        const el = this.triggerRef.current;
+-        return el && el.getBoundingClientRect().width;
+-      },
++      getTriggerWidth: () => getPopupTriggerWidth(this.triggerRef.current, this.props.getPopupContainer || this.context.getPopupContainer),
+       updateStates: states => {
+         this.setState(Object.assign({}, states));
+       },
+diff --git a/lib/cjs/select/index.js b/lib/cjs/select/index.js
+index 8ae5f889514b506e06dbe6235b0b4589e4190b9e..d1af32893371c3920df43d21e4fe465cc0a819dc 100644
+--- a/lib/cjs/select/index.js
++++ b/lib/cjs/select/index.js
+@@ -4,6 +4,7 @@ Object.defineProperty(exports, "__esModule", {
+   value: true
+ });
+ exports.default = void 0;
++const { getPopupTriggerWidth } = require("../_utils/dropdownWidth");
+ var _isFunction2 = _interopRequireDefault(require("lodash/isFunction"));
+ var _isNumber2 = _interopRequireDefault(require("lodash/isNumber"));
+ var _get2 = _interopRequireDefault(require("lodash/get"));
+@@ -51,6 +52,9 @@ var __rest = void 0 && (void 0).__rest || function (s, e) {
+ };
+ const prefixcls = _constants.cssClasses.PREFIX;
+ const key = 0;
++function hasDropdownWidthOverride(style) {
++  return style?.width != null || style?.minWidth != null || style?.maxWidth != null;
++}
+ // Notes: Use the label of the option as the identifier, that is, the option in Select, the value is allowed to be the same, but the label must be unique
+ class Select extends _baseComponent.default {
+   constructor(props) {
+@@ -283,10 +287,7 @@ class Select extends _baseComponent.default {
+           isOpen: false
+         });
+       },
+-      getTriggerWidth: () => {
+-        const el = this.triggerRef.current;
+-        return el && el.getBoundingClientRect().width;
+-      },
++      getTriggerWidth: () => getPopupTriggerWidth(this.triggerRef.current, this.props.getPopupContainer || this.context.getPopupContainer),
+       setOptionWrapperWidth: width => {
+         this.setState({
+           dropdownMinWidth: width
+@@ -718,7 +719,7 @@ class Select extends _baseComponent.default {
+       listContent = this.renderVirtualizeList(visibleOptions);
+     }
+     const style = Object.assign({
+-      minWidth: dropdownMinWidth
++      minWidth: this.props.dropdownMatchSelectWidth && hasDropdownWidthOverride(dropdownStyle) ? dropdownMinWidth : undefined
+     }, dropdownStyle);
+     const optionListCls = (0, _classnames.default)({
+       [`${prefixcls}-option-list`]: true,
+@@ -1252,17 +1253,26 @@ class Select extends _baseComponent.default {
+       spacing,
+       stopPropagation,
+       dropdownMargin,
+-      rePosKey
++      rePosKey,
++      dropdownMatchSelectWidth,
++      dropdownStyle
+     } = this.props;
+     const {
+       isOpen,
+-      optionKey
++      optionKey,
++      dropdownMinWidth
+     } = this.state;
+     const selection = this.renderSelection();
+     // Combine internal optionKey with user-provided rePosKey
+     // When either changes, the dropdown will reposition
+     const popoverRePosKey = rePosKey !== undefined ? `${optionKey}-${rePosKey}` : optionKey;
++    // Size the outer border box, including the popover's themed border.
++    const popupStyle = dropdownMatchSelectWidth && dropdownMinWidth != null && !hasDropdownWidthOverride(dropdownStyle) ? {
++      width: dropdownMinWidth,
++      boxSizing: 'border-box'
++    } : undefined;
+     return /*#__PURE__*/_react.default.createElement(_index4.default, {
++      style: popupStyle,
+       getPopupContainer: getPopupContainer,
+       motion: motion,
+       margin: dropdownMargin,
+diff --git a/lib/cjs/treeSelect/index.js b/lib/cjs/treeSelect/index.js
+index 2eeeca9d4c850ff91ce91612f4db8ba41e6955f0..966641169f1d942f93426c1027860497dc0a99ae 100644
+--- a/lib/cjs/treeSelect/index.js
++++ b/lib/cjs/treeSelect/index.js
+@@ -4,6 +4,7 @@ Object.defineProperty(exports, "__esModule", {
+   value: true
+ });
+ exports.default = void 0;
++const { getPopupTriggerWidth } = require("../_utils/dropdownWidth");
+ var _pick2 = _interopRequireDefault(require("lodash/pick"));
+ var _isNull2 = _interopRequireDefault(require("lodash/isNull"));
+ var _isUndefined2 = _interopRequireDefault(require("lodash/isUndefined"));
+@@ -1174,10 +1175,7 @@ class TreeSelect extends _baseComponent.default {
+           this.props.onVisibleChange(false);
+         });
+       },
+-      getTriggerWidth: () => {
+-        const el = this.triggerRef.current;
+-        return el && el.getBoundingClientRect().width;
+-      },
++      getTriggerWidth: () => getPopupTriggerWidth(this.triggerRef.current, this.props.getPopupContainer || this.context.getPopupContainer),
+       setOptionWrapperWidth: width => {
+         this.setState({
+           dropdownMinWidth: width
+diff --git a/lib/es/_utils/dropdownWidth.js b/lib/es/_utils/dropdownWidth.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..2c89a51e36e12759bda2b91c0ff84fa3c734b046
+--- /dev/null
++++ b/lib/es/_utils/dropdownWidth.js
+@@ -0,0 +1,8 @@
++import { getElementZoom } from '@douyinfe/semi-foundation/lib/es/utils/dom';
++
++export function getPopupTriggerWidth(trigger, getPopupContainer) {
++  if (trigger) {
++    const container = getPopupContainer ? getPopupContainer() : trigger.ownerDocument.body;
++    return trigger.getBoundingClientRect().width / getElementZoom(container);
++  }
++}
+diff --git a/lib/es/autoComplete/index.js b/lib/es/autoComplete/index.js
+index 0e12c460d908218a35137d516da5f6061725f6a5..566168e1c84ae2e8ff861a6c82fb3122623817af 100644
+--- a/lib/es/autoComplete/index.js
++++ b/lib/es/autoComplete/index.js
+@@ -1,3 +1,5 @@
++import ConfigContext from "../configProvider/context";
++import { getPopupTriggerWidth } from '../_utils/dropdownWidth';
+ import _noop from "lodash/noop";
+ import _isEqual from "lodash/isEqual";
+ import React from 'react';
+@@ -101,10 +103,7 @@ class AutoComplete extends BaseComponent {
+       }
+     };
+     return Object.assign(Object.assign(Object.assign({}, super.adapter), keyboardAdapter), {
+-      getTriggerWidth: () => {
+-        const el = this.triggerRef.current;
+-        return el && el.getBoundingClientRect().width;
+-      },
++      getTriggerWidth: () => getPopupTriggerWidth(this.triggerRef.current, this.props.getPopupContainer || this.context.getPopupContainer),
+       setOptionWrapperWidth: width => {
+         this.setState({
+           dropdownMinWidth: width
+@@ -358,6 +357,7 @@ class AutoComplete extends BaseComponent {
+     }, input);
+   }
+ }
++AutoComplete.contextType = ConfigContext;
+ AutoComplete.propTypes = {
+   'aria-label': PropTypes.string,
+   'aria-labelledby': PropTypes.string,
+diff --git a/lib/es/cascader/index.js b/lib/es/cascader/index.js
+index 91d1567452223036e955877aef5bcc76d335320e..71da570a4fef283fc5cbd96e6d6194ca21d25e4a 100644
+--- a/lib/es/cascader/index.js
++++ b/lib/es/cascader/index.js
+@@ -1,3 +1,4 @@
++import { getPopupTriggerWidth } from '../_utils/dropdownWidth';
+ import _isObject from "lodash/isObject";
+ import _noop from "lodash/noop";
+ import _isNumber from "lodash/isNumber";
+@@ -598,10 +599,7 @@ class Cascader extends BaseComponent {
+           emptyContentMinWidth: minWidth
+         });
+       },
+-      getTriggerWidth: () => {
+-        const el = this.triggerRef.current;
+-        return el && el.getBoundingClientRect().width;
+-      },
++      getTriggerWidth: () => getPopupTriggerWidth(this.triggerRef.current, this.props.getPopupContainer || this.context.getPopupContainer),
+       updateStates: states => {
+         this.setState(Object.assign({}, states));
+       },
+diff --git a/lib/es/select/index.js b/lib/es/select/index.js
+index 86e827a547b3596c4264b06c4074ebfda54d91df..e98c9ee3e6b36acc08f351e1928e07b7d006a2df 100644
+--- a/lib/es/select/index.js
++++ b/lib/es/select/index.js
+@@ -1,3 +1,4 @@
++import { getPopupTriggerWidth } from '../_utils/dropdownWidth';
+ import _isFunction from "lodash/isFunction";
+ import _isNumber from "lodash/isNumber";
+ import _get from "lodash/get";
+@@ -42,6 +43,9 @@ import { getUuidShort } from '@douyinfe/semi-foundation/lib/es/utils/uuid';
+ import '@douyinfe/semi-foundation/lib/es/select/select.css';
+ const prefixcls = cssClasses.PREFIX;
+ const key = 0;
++function hasDropdownWidthOverride(style) {
++  return style?.width != null || style?.minWidth != null || style?.maxWidth != null;
++}
+ // Notes: Use the label of the option as the identifier, that is, the option in Select, the value is allowed to be the same, but the label must be unique
+ class Select extends BaseComponent {
+   constructor(props) {
+@@ -274,10 +278,7 @@ class Select extends BaseComponent {
+           isOpen: false
+         });
+       },
+-      getTriggerWidth: () => {
+-        const el = this.triggerRef.current;
+-        return el && el.getBoundingClientRect().width;
+-      },
++      getTriggerWidth: () => getPopupTriggerWidth(this.triggerRef.current, this.props.getPopupContainer || this.context.getPopupContainer),
+       setOptionWrapperWidth: width => {
+         this.setState({
+           dropdownMinWidth: width
+@@ -709,7 +710,7 @@ class Select extends BaseComponent {
+       listContent = this.renderVirtualizeList(visibleOptions);
+     }
+     const style = Object.assign({
+-      minWidth: dropdownMinWidth
++      minWidth: this.props.dropdownMatchSelectWidth && hasDropdownWidthOverride(dropdownStyle) ? dropdownMinWidth : undefined
+     }, dropdownStyle);
+     const optionListCls = cls({
+       [`${prefixcls}-option-list`]: true,
+@@ -1243,17 +1244,26 @@ class Select extends BaseComponent {
+       spacing,
+       stopPropagation,
+       dropdownMargin,
+-      rePosKey
++      rePosKey,
++      dropdownMatchSelectWidth,
++      dropdownStyle
+     } = this.props;
+     const {
+       isOpen,
+-      optionKey
++      optionKey,
++      dropdownMinWidth
+     } = this.state;
+     const selection = this.renderSelection();
+     // Combine internal optionKey with user-provided rePosKey
+     // When either changes, the dropdown will reposition
+     const popoverRePosKey = rePosKey !== undefined ? `${optionKey}-${rePosKey}` : optionKey;
++    // Size the outer border box, including the popover's themed border.
++    const popupStyle = dropdownMatchSelectWidth && dropdownMinWidth != null && !hasDropdownWidthOverride(dropdownStyle) ? {
++      width: dropdownMinWidth,
++      boxSizing: 'border-box'
++    } : undefined;
+     return /*#__PURE__*/React.createElement(Popover, {
++      style: popupStyle,
+       getPopupContainer: getPopupContainer,
+       motion: motion,
+       margin: dropdownMargin,
+diff --git a/lib/es/treeSelect/index.js b/lib/es/treeSelect/index.js
+index f050f6799b8cf2f2bb8c0f9624b2f9e03843c2ab..f3f55a1abac74055fef5fe9d0ab5f5283bc822e6 100644
+--- a/lib/es/treeSelect/index.js
++++ b/lib/es/treeSelect/index.js
+@@ -1,3 +1,4 @@
++import { getPopupTriggerWidth } from '../_utils/dropdownWidth';
+ import _pick from "lodash/pick";
+ import _isNull from "lodash/isNull";
+ import _isUndefined from "lodash/isUndefined";
+@@ -1165,10 +1166,7 @@ class TreeSelect extends BaseComponent {
+           this.props.onVisibleChange(false);
+         });
+       },
+-      getTriggerWidth: () => {
+-        const el = this.triggerRef.current;
+-        return el && el.getBoundingClientRect().width;
+-      },
++      getTriggerWidth: () => getPopupTriggerWidth(this.triggerRef.current, this.props.getPopupContainer || this.context.getPopupContainer),
+       setOptionWrapperWidth: width => {
+         this.setState({
+           dropdownMinWidth: width

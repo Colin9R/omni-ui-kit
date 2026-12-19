@@ -1,0 +1,58 @@
+{
+  "name": "@colin9r/omni-ui-kit",
+  "version": "1.0.0",
+  "description": "Enterprise high-density anti-pollution UI component kit for React + Semi Design (forms, pickers, tables, uploads, 1:1 responsive SVG charts).",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Colin9R/omni-ui-kit.git"
+  },
+  "homepage": "https://github.com/Colin9R/omni-ui-kit#readme",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "main": "./kit/components/index.ts",
+  "module": "./kit/components/index.ts",
+  "types": "./kit/components/index.ts",
+  "exports": {
+    ".": {
+      "types": "./kit/components/index.ts",
+      "import": "./kit/components/index.ts",
+      "default": "./kit/components/index.ts"
+    },
+    "./components": {
+      "types": "./kit/components/index.ts",
+      "import": "./kit/components/index.ts",
+      "default": "./kit/components/index.ts"
+    },
+    "./types": {
+      "types": "./kit/components/types.ts",
+      "import": "./kit/components/types.ts",
+      "default": "./kit/components/types.ts"
+    },
+    "./styles/all.css": "./kit/styles/all.css",
+    "./styles/oui-tokens.css": "./kit/styles/oui-tokens.css",
+    "./styles/oui-shield.css": "./kit/styles/oui-shield.css",
+    "./styles/oui-pickers.css": "./kit/styles/oui-pickers.css",
+    "./styles/oui-table.css": "./kit/styles/oui-table.css",
+    "./styles/oui-form.css": "./kit/styles/oui-form.css",
+    "./styles/*": "./kit/styles/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "kit/components",
+    "kit/styles",
+    "kit/tests",
+    "kit/patches",
+    "scripts",
+    "README.md",
+    "LICENSE"
+  ],
+  "peerDependencies": {
+    "@douyinfe/semi-icons": ">=2.0.0",
+    "@douyinfe/semi-ui": ">=2.0.0",
+    "react": ">=18.0.0",
+    "react-dom": ">=18.0.0"
+  }
+}

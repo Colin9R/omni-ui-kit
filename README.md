@@ -87,7 +87,25 @@ omni-ui-kit/
 
 ## 快速接入新项目
 
-### 方式一：一键脚本拷贝源码进业务仓库（推荐，源码完全可控）
+### 方式零：作为标准 pnpm / Git 依赖包接入（推荐，支持跨项目实时拉取与本机热更）
+
+在任意 Vite + React + Semi Design 前端仓库的 `package.json` 中直接依赖 GitHub 源仓（无需单独构建产物，由消费方 Vite 按需编译）：
+
+```bash
+pnpm add @colin9r/omni-ui-kit@github:Colin9R/omni-ui-kit#main
+```
+
+```ts
+// 应用入口引入完整样式（或按需逐份引入 @colin9r/omni-ui-kit/styles/oui-*.css）
+import "@colin9r/omni-ui-kit/styles/all.css";
+
+// 任意业务文件直接按包名导入组件与类型
+import { OmniFormPage, OmniDrawerForm, OmniOrgMemberPicker, OmniFileUpload } from "@colin9r/omni-ui-kit";
+```
+
+后续上游有新提交时，只需在消费方仓库执行 `pnpm up @colin9r/omni-ui-kit` 即可一键拉取最新提交并更新锁文件；本机双仓联调时可通过 Vite `resolve.alias` 指向本地 `~/.local/share/omni-ui-kit` 实现零拷贝实时热更。
+
+### 方式一：一键脚本拷贝源码进业务仓库（源码完全可控）
 
 `scripts/install-into-project.mjs` 零第三方依赖，仅使用 Node.js 内置 ESM 模块（`node:fs` / `node:path` / `node:url`）：
 

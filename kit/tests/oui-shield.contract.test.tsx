@@ -7,6 +7,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import {
   OmniCascader,
   OmniInput,
+  OmniInputNumber,
   OmniMultiSelect,
   OmniOrgMemberPicker,
   OmniResponsiveSvg,
@@ -611,5 +612,61 @@ describe("omni-ui-kit 四层防污染装甲与交互契约测试", () => {
     expect(handleChange).toHaveBeenCalledTimes(1);
     expect(handleChange.mock.calls[0][0]).toBe(false);
     expect(statusLabels[0]?.textContent).toBe("停用");
+  });
+
+  it("实战防回退契约：OmniSelect 未选隐藏蓝勾、OmniInputNumber 单位左置 22px 步进微格、OmniTextArea 单顶栏计数", () => {
+    const { container } = render(
+      <div>
+        <OmniSelect
+          label="企业性质"
+          aria-label="企业性质"
+          value={null}
+          options={SELECT_OPTIONS}
+        />
+        <OmniInputNumber
+          label="年销售额"
+          aria-label="年销售额"
+          defaultValue={1250}
+          suffixUnit="万元"
+        />
+        <OmniTextArea
+          label="备注"
+          aria-label="备注"
+          defaultValue="测试备注"
+          maxCount={1024}
+        />
+      </div>,
+    );
+
+    // 1. OmniSelect 未选态：所有选项的 .semi-select-option-icon 必须隐形，严禁全亮蓝勾
+    fireEvent.click(screen.getByRole("combobox", { name: "企业性质" }));
+    const selectOpts = Array.from(
+      document.querySelectorAll<HTMLElement>(".oui-select-portal .semi-select-option"),
+    );
+    expect(selectOpts.length).toBeGreaterThan(0);
+    for (const opt of selectOpts) {
+      const icon = opt.querySelector<HTMLElement>(".semi-select-option-icon");
+      if (icon) {
+        expect(getComputedStyle(icon).visibility).toBe("hidden");
+      }
+    }
+
+    // 2. OmniInputNumber：单位「万元」渲染在 .semi-input-wrapper 内，位于步进按钮 .semi-input-number-suffix-btns 左侧
+    const numRoot = container.querySelector(".semi-input-number")!;
+    expect(numRoot).not.toBeNull();
+    const unitEl = numRoot.querySelector(".oui-number-unit");
+    const stepperEl = numRoot.querySelector(".semi-input-number-suffix-btns");
+    expect(unitEl?.textContent).toBe("万元");
+    expect(stepperEl).not.toBeNull();
+    expect(getComputedStyle(stepperEl!).width).toBe("22px");
+    expect(
+      Boolean(
+        unitEl!.compareDocumentPosition(stepperEl!) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ),
+    ).toBe(true);
+
+    // 3. OmniTextArea：仅存在顶部唯一 .oui-textarea-count，严禁底部重复渲染 Semi .semi-input-textarea-counter
+    expect(container.querySelectorAll(".oui-textarea-count")).toHaveLength(1);
+    expect(container.querySelectorAll(".semi-input-textarea-counter")).toHaveLength(0);
   });
 });

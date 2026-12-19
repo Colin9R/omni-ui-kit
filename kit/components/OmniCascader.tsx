@@ -17,6 +17,7 @@ import {
   type MouseEvent,
   type ReactNode,
 } from "react";
+import { useOmniFormConfig } from "./OmniFormBanners";
 import type { OmniCascaderNode, OmniFieldBaseProps } from "./types";
 
 export type OmniCascaderTagLayout = "wrap" | "collapse";
@@ -52,6 +53,8 @@ export interface OmniCascaderProps extends OmniFieldBaseProps {
   tagLayout?: OmniCascaderTagLayout;
   /** tagLayout="collapse" 时最多外露标签数 */
   maxTagCount?: number;
+  /** 触发框右侧附加静态微标（如「已自动识别」） */
+  suffixBadge?: ReactNode;
 }
 
 interface FlatCascaderPath {
@@ -143,9 +146,9 @@ function resolveLabelPath(options: OmniCascaderNode[], valuePath: string[]): str
 export function OmniCascader({
   label,
   required = false,
-  size = "md",
-  slotVariant = "clean",
-  labelAlign = "auto",
+  size: propSize,
+  slotVariant: propSlotVariant,
+  labelAlign: propLabelAlign,
   error,
   help,
   disabled = false,
@@ -169,7 +172,12 @@ export function OmniCascader({
   changeOnSelect = false,
   tagLayout = "wrap",
   maxTagCount,
+  suffixBadge,
 }: OmniCascaderProps) {
+  const formConfig = useOmniFormConfig();
+  const size = propSize ?? formConfig.size ?? "md";
+  const slotVariant = propSlotVariant ?? formConfig.slotVariant ?? "clean";
+  const labelAlign = propLabelAlign ?? formConfig.labelAlign ?? "auto";
   const isSingleControlled = value !== undefined;
   const isMultiControlled = values !== undefined;
 
@@ -186,6 +194,7 @@ export function OmniCascader({
 
   const triggerRef = useRef<HTMLDivElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const colsRef = useRef<HTMLDivElement | null>(null);
 
   const isInteractive = !disabled && !readOnly;
   const resolvedPlaceholder = placeholder ?? (multiple ? "请选择（可多选）" : "请选择");
@@ -210,7 +219,7 @@ export function OmniCascader({
   const measureTriggerWidth = useCallback(() => {
     const el = triggerRef.current;
     if (!el) return;
-    const width = el.clientWidth || el.offsetWidth || Math.round(el.getBoundingClientRect().width);
+    const width = el.offsetWidth || el.clientWidth || Math.round(el.getBoundingClientRect().width);
     setTriggerWidth(width);
   }, []);
 
@@ -267,6 +276,26 @@ export function OmniCascader({
     setKeyword("");
   }, []);
 
+  const scrollActiveColumnsIntoView = useCallback(() => {
+    const container = colsRef.current;
+    if (!container) return;
+    const colEls = container.querySelectorAll<HTMLElement>(".oui-cascader-col");
+    colEls.forEach((colEl) => {
+      const activeEl = colEl.querySelector<HTMLElement>(".oui-cascader-item.is-active");
+      if (!activeEl) return;
+      const maxScroll = Math.max(0, colEl.scrollHeight - colEl.clientHeight);
+      if (maxScroll <= 0) return;
+      const targetTop = Math.max(
+        0,
+        Math.min(
+          maxScroll,
+          activeEl.offsetTop - Math.max(0, (colEl.clientHeight - activeEl.offsetHeight) / 2),
+        ),
+      );
+      colEl.scrollTop = targetTop;
+    });
+  }, []);
+
   useEffect(() => {
     if (!open) return;
     const id = window.setTimeout(() => {
@@ -274,6 +303,41 @@ export function OmniCascader({
     }, 0);
     return () => window.clearTimeout(id);
   }, [open]);
+
+  // 面板打开且 options 异步加载完成时，若 activeTrail 仍为空则同步当前已选路径或首节点
+  useEffect(() => {
+    if (!open || options.length === 0) return;
+    setActiveTrail((prev) => {
+      if (prev.length > 0) return prev;
+      const seed = multiple
+        ? currentMulti[0]
+        : currentSingle && currentSingle.length > 0
+          ? currentSingle
+          : undefined;
+      return seed && seed.length > 0 ? seed : [options[0].value];
+    });
+  }, [currentMulti, currentSingle, multiple, open, options]);
+
+  // 打开面板、清空搜索词切回多列视图、或 options 就绪时，将每列已选/激活项自动滚动至列内可视居中位
+  const isColumnViewVisible = open && keyword.trim().length === 0;
+  useEffect(() => {
+    if (!isColumnViewVisible || options.length === 0) return;
+    let raf2 = 0;
+    const raf1 = window.requestAnimationFrame(() => {
+      scrollActiveColumnsIntoView();
+      raf2 = window.requestAnimationFrame(() => {
+        scrollActiveColumnsIntoView();
+      });
+    });
+    const timer = window.setTimeout(() => {
+      scrollActiveColumnsIntoView();
+    }, 40);
+    return () => {
+      window.cancelAnimationFrame(raf1);
+      window.cancelAnimationFrame(raf2);
+      window.clearTimeout(timer);
+    };
+  }, [isColumnViewVisible, options.length, scrollActiveColumnsIntoView]);
 
   const handleTriggerClick = useCallback(() => {
     if (!isInteractive) return;
@@ -300,13 +364,14 @@ export function OmniCascader({
     (e: MouseEvent<HTMLButtonElement>) => {
       e.stopPropagation();
       if (!isInteractive) return;
+      setActiveTrail(options.length > 0 ? [options[0].value] : []);
       if (multiple) {
         commitMulti([]);
       } else {
         commitSingle(undefined);
       }
     },
-    [commitMulti, commitSingle, isInteractive, multiple],
+    [commitMulti, commitSingle, isInteractive, multiple, options],
   );
 
   const handleToggleMultiPath = useCallback(
@@ -469,6 +534,8 @@ export function OmniCascader({
         </div>
       )}
 
+      {suffixBadge}
+
       <span className="oui-trigger-end">
         {clearable && isInteractive && (
           <button
@@ -558,6 +625,7 @@ export function OmniCascader({
                           key={hit.key}
                           className={`oui-option-row${isSel ? " is-selected" : ""}`}
                           onClick={() => {
+                            setActiveTrail(hit.valuePath);
                             if (!multiple) {
                               commitSingle(hit.valuePath);
                               closePicker();
@@ -593,9 +661,12 @@ export function OmniCascader({
               ) : columns.length === 0 ? (
                 <div className="oui-empty">暂无选项数据</div>
               ) : (
-                <div className="oui-cascader-cols">
+                <div ref={colsRef} className="oui-cascader-cols">
                   {columns.map((col) => (
-                    <div key={`col-${col.level}`} className="oui-cascader-col">
+                    <div
+                      key={`col-${col.level}-${col.prefix.join("/")}`}
+                      className="oui-cascader-col"
+                    >
                       {col.nodes.map((node) => {
                         const nodePath = [...col.prefix, node.value];
                         const nodeKey = serializePath(nodePath);

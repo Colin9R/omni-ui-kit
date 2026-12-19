@@ -1,4 +1,6 @@
 import {
+  useLayoutEffect,
+  useRef,
   useState,
   type ChangeEvent,
   type FocusEvent,
@@ -28,6 +30,7 @@ import type { AutosizeRow, TextAreaProps } from "@douyinfe/semi-ui/lib/es/input/
 import type { SwitchProps } from "@douyinfe/semi-ui/lib/es/switch";
 import { IconClear } from "@douyinfe/semi-icons";
 import { OmniFieldShell } from "./OmniFieldShell";
+import { useOmniFormConfig } from "./OmniFormBanners";
 import type { OmniFieldBaseProps } from "./types";
 
 /* ============================================================================
@@ -63,12 +66,13 @@ export interface OmniInputProps extends OmniFieldBaseProps {
 }
 
 export function OmniInput(props: OmniInputProps) {
+  const formConfig = useOmniFormConfig();
   const {
     label,
     required,
-    size = "md",
-    slotVariant = "clean",
-    labelAlign = "auto",
+    size = formConfig.size ?? "md",
+    slotVariant = formConfig.slotVariant ?? "clean",
+    labelAlign = formConfig.labelAlign ?? "auto",
     error,
     help,
     disabled = false,
@@ -184,12 +188,13 @@ export interface OmniInputNumberProps extends OmniFieldBaseProps {
 }
 
 export function OmniInputNumber(props: OmniInputNumberProps) {
+  const formConfig = useOmniFormConfig();
   const {
     label,
     required,
-    size = "md",
-    slotVariant = "clean",
-    labelAlign = "auto",
+    size = formConfig.size ?? "md",
+    slotVariant = formConfig.slotVariant ?? "clean",
+    labelAlign = formConfig.labelAlign ?? "auto",
     error,
     help,
     disabled = false,
@@ -227,6 +232,9 @@ export function OmniInputNumber(props: OmniInputNumberProps) {
     : defaultValue !== undefined
       ? { defaultValue }
       : {};
+  const hasSuffixUnit =
+    suffixUnit !== undefined && suffixUnit !== null && suffixUnit !== "";
+  const placeUnitBeforeStepper = hasSuffixUnit && !innerButtons && !hideButtons && !readOnly;
 
   return (
     <OmniFieldShell
@@ -241,7 +249,7 @@ export function OmniInputNumber(props: OmniInputNumberProps) {
       readOnly={readOnly}
       className={className}
       style={style}
-      suffixUnit={suffixUnit}
+      suffixUnit={placeUnitBeforeStepper ? undefined : suffixUnit}
       suffix={suffix}
     >
       <div className="oui-shell-control">
@@ -261,6 +269,11 @@ export function OmniInputNumber(props: OmniInputNumberProps) {
           autofocus={autoFocus}
           showClear={clearable && !disabled && !readOnly}
           clearIcon={<IconClear size="small" />}
+          suffix={
+            placeUnitBeforeStepper ? (
+              <span className="oui-suffix-unit oui-number-unit">{suffixUnit}</span>
+            ) : undefined
+          }
           formatter={formatter}
           parser={parser}
           aria-label={ariaLabel ?? (typeof label === "string" ? label : undefined)}
@@ -302,12 +315,13 @@ export interface OmniDatePickerProps extends OmniFieldBaseProps {
 }
 
 export function OmniDatePicker(props: OmniDatePickerProps) {
+  const formConfig = useOmniFormConfig();
   const {
     label,
     required,
-    size = "md",
-    slotVariant = "clean",
-    labelAlign = "auto",
+    size = formConfig.size ?? "md",
+    slotVariant = formConfig.slotVariant ?? "clean",
+    labelAlign = formConfig.labelAlign ?? "auto",
     error,
     help,
     disabled = false,
@@ -334,8 +348,18 @@ export function OmniDatePicker(props: OmniDatePickerProps) {
   } = props;
 
   const [open, setOpen] = useState(false);
+  const controlRef = useRef<HTMLDivElement | null>(null);
   const isControlled = "value" in props;
   const isDisabled = disabled || readOnly;
+  const resolvedAriaLabel = ariaLabel ?? (typeof label === "string" ? label : undefined);
+
+  useLayoutEffect(() => {
+    if (!resolvedAriaLabel) return;
+    const inputEl = controlRef.current?.querySelector<HTMLInputElement>("input");
+    if (inputEl) {
+      inputEl.setAttribute("aria-label", resolvedAriaLabel);
+    }
+  }, [resolvedAriaLabel, type]);
 
   const valueProps: Partial<DatePickerProps> = isControlled
     ? { value: value ?? undefined }
@@ -362,7 +386,7 @@ export function OmniDatePicker(props: OmniDatePickerProps) {
       className={className}
       style={style}
     >
-      <div className="oui-shell-control">
+      <div ref={controlRef} className="oui-shell-control">
         <DatePicker
           {...valueProps}
           type={type}
@@ -379,7 +403,7 @@ export function OmniDatePicker(props: OmniDatePickerProps) {
           position={position}
           dropdownClassName={mergedDropdownClass}
           getPopupContainer={getPopupContainer}
-          aria-label={ariaLabel ?? (typeof label === "string" ? label : undefined)}
+          aria-label={resolvedAriaLabel}
           aria-invalid={error ? true : undefined}
           onOpenChange={(nextOpen) => {
             setOpen(Boolean(nextOpen));
@@ -430,12 +454,13 @@ export interface OmniDateRangePickerProps extends OmniFieldBaseProps {
 }
 
 export function OmniDateRangePicker(props: OmniDateRangePickerProps) {
+  const formConfig = useOmniFormConfig();
   const {
     label,
     required,
-    size = "md",
-    slotVariant = "clean",
-    labelAlign = "auto",
+    size = formConfig.size ?? "md",
+    slotVariant = formConfig.slotVariant ?? "clean",
+    labelAlign = formConfig.labelAlign ?? "auto",
     error,
     help,
     disabled = false,
@@ -463,8 +488,18 @@ export function OmniDateRangePicker(props: OmniDateRangePickerProps) {
   } = props;
 
   const [open, setOpen] = useState(false);
+  const controlRef = useRef<HTMLDivElement | null>(null);
   const isControlled = "value" in props;
   const isDisabled = disabled || readOnly;
+  const resolvedAriaLabel = ariaLabel ?? (typeof label === "string" ? label : undefined);
+
+  useLayoutEffect(() => {
+    if (!resolvedAriaLabel) return;
+    const inputEl = controlRef.current?.querySelector<HTMLInputElement>("input");
+    if (inputEl) {
+      inputEl.setAttribute("aria-label", resolvedAriaLabel);
+    }
+  }, [resolvedAriaLabel, type]);
 
   const valueProps: Partial<DatePickerProps> = isControlled
     ? { value: value ?? undefined }
@@ -491,7 +526,7 @@ export function OmniDateRangePicker(props: OmniDateRangePickerProps) {
       className={className}
       style={style}
     >
-      <div className="oui-shell-control">
+      <div ref={controlRef} className="oui-shell-control">
         <DatePicker
           {...valueProps}
           type={type}
@@ -555,12 +590,13 @@ export interface OmniTextAreaProps extends OmniFieldBaseProps {
 }
 
 export function OmniTextArea(props: OmniTextAreaProps) {
+  const formConfig = useOmniFormConfig();
   const {
     label,
     required = false,
-    size = "md",
-    slotVariant = "clean",
-    labelAlign = "auto",
+    size = formConfig.size ?? "md",
+    slotVariant = formConfig.slotVariant ?? "clean",
+    labelAlign = formConfig.labelAlign ?? "auto",
     error,
     help,
     disabled = false,
@@ -666,7 +702,7 @@ export function OmniTextArea(props: OmniTextAreaProps) {
           name={name}
           rows={rows}
           autosize={autosize}
-          maxCount={maxCount}
+          maxLength={maxCount}
           showCounter={false}
           placeholder={placeholder}
           disabled={disabled}
@@ -718,12 +754,13 @@ export interface OmniSegmentedChoiceProps<V extends string | number = string>
 export function OmniSegmentedChoice<V extends string | number = string>(
   props: OmniSegmentedChoiceProps<V>,
 ) {
+  const formConfig = useOmniFormConfig();
   const {
     label,
     required,
-    size = "md",
-    slotVariant = "clean",
-    labelAlign = "auto",
+    size = formConfig.size ?? "md",
+    slotVariant = formConfig.slotVariant ?? "clean",
+    labelAlign = formConfig.labelAlign ?? "auto",
     error,
     help,
     disabled = false,
@@ -822,12 +859,13 @@ export interface OmniSwitchFieldProps extends OmniFieldBaseProps {
 }
 
 export function OmniSwitchField(props: OmniSwitchFieldProps) {
+  const formConfig = useOmniFormConfig();
   const {
     label,
     required,
-    size = "md",
-    slotVariant = "clean",
-    labelAlign = "auto",
+    size = formConfig.size ?? "md",
+    slotVariant = formConfig.slotVariant ?? "clean",
+    labelAlign = formConfig.labelAlign ?? "auto",
     error,
     help,
     disabled = false,

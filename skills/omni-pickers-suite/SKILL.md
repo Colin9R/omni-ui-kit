@@ -67,7 +67,7 @@ export interface OmniFieldBaseProps {
   - `sub`：右侧轻量副说明（`11px` 浅灰，如工号/编码/简称）；
   - `badge`：右侧胶囊徽标（如「默认」销货组织标识）；
   - `group`：分组标题。
-- 下拉面板硬约束：`34px` 行高、`12px` 字号、悬停与选中浅灰蓝 `#eef2f7`、勾选图标 `IconTick` 统一置右、文字左侧零多余留白。
+- 下拉面板硬约束：`34px` 行高、`12px` 字号、悬停浅灰蓝 `#eef2f7`、选中态浅蓝底 `--oui-brand-soft` + 品牌蓝文字；勾选图标 `IconTick` 统一置右且文字左侧零多余留白；**未选中项 `.semi-select-option-icon` 必须锁定 `color: transparent; visibility: hidden;`（严禁无条件覆盖 Semi 原生透明隐藏规则导致未选态全显蓝勾），仅 `.semi-select-option-selected` / `[aria-selected="true"]` 亮出品牌蓝勾**。
 
 ### 3.2 `OmniMultiSelect`（多选标签下拉）
 - **面板结构**：顶部集成搜索框（带官方 `IconSearch`）+ 快捷工具栏（全选 / 清空 / 仅看已选）+ 带复选框的选项列表（`IconTick` 勾选态）+ 关键词命中黄色轻高亮 `.oui-hl`。
@@ -99,10 +99,17 @@ export interface OmniFieldBaseProps {
    - 使用四套柔和商务色板 `OmniAvatarTone = "brand" | "green" | "amber" | "indigo"`，严禁高饱和刺眼纯色或方角硬块。
 
 ### 3.5 `OmniCascader`（多列等宽级联选择器）
-- **严格等宽 + 列均分铁律**：浮层总宽默认与外部触发框**严格等宽**，内部可见级联列统一采用 `flex: 1 1 0`（`min-width: 148px`，超深层级自动横向滚动），彻底杜绝传统级联菜单“左侧窄列悬空、右侧留白或越界溢出”的视觉割裂。
+- **严格等宽 + 列均分铁律**：浮层总宽按触发框 `offsetWidth`（含 `2px` 边框）与外部触发框 **0px 严格等宽**，内部可见级联列统一采用 `flex: 1 1 0`（`min-width: 148px`，超深层级自动横向滚动），彻底杜绝传统级联菜单“左侧窄列悬空、右侧留白或越界溢出”的视觉割裂。
+- **已选联动与自动滚动定位铁律**：
+  - 打开面板、清空搜索词切回多列视图或异步树加载就绪时，必须同步当前选中路径至 `activeTrail`，并仅通过各列自身 `col.scrollTop`（`.oui-cascader-col` 设 `position: relative`）将每列的 `.is-active` 项居中滚动到列内可视区（严禁调用会扯动外层页面的 `scrollIntoView`）；
+  - 每列 React `key` 绑定父路径（`col-${level}-${prefix}`），切换上级节点时下级列自动复位回顶部 `scrollTop = 0`，当前操作列保持稳定不跳动。
 - **交互能力**：支持完整路径展示（如 `广东省 / 深圳市 / 宝安区`）、支持任意级或仅末级选择、支持关键字按全路径搜索定位，每列右侧有子级时展示官方 `IconChevronRight`。
 
-### 3.6 `OmniSwitchField`（Semi 原生开关 · 杜绝双字换行变形）
+### 3.6 `OmniInputNumber` 与 `OmniTextArea` 视觉细节铁律
+- **`OmniInputNumber` 单位与步进槽排布**：当启用常驻步进按钮且传入 `suffixUnit`（如「万元」「PCS」）时，后缀单位必须置入数值右侧、步进槽左侧（`[ 标签 | 1250.00  万元 | ▴/▾ ]`），禁止把步进按钮夹在数值与单位之间；步进槽贴紧外框最右内缘，锁定 `22px` 宽、浅灰微底 `#f8fafd` + 左侧与上下 `1px` 细分割线 `#e6ecf4` + `10px` 精致箭头，悬停半格微亮浅蓝底与品牌蓝，数字启用 `tabular-nums`。
+- **`OmniTextArea` 单顶栏字数统计**：向底层 Semi `<TextArea>` 传递 `maxLength={maxCount}`（而非 `maxCount`）并锁定 `showCounter={false}`，确保仅在顶栏右上角展示唯一 `.oui-textarea-count`（`len / max`），杜绝右下角出现重复的 Semi 计数器。
+
+### 3.7 `OmniSwitchField`（Semi 原生开关 · 杜绝双字换行变形）
 - **原生复用与尺寸映射**：底层 100% 复用 `@douyinfe/semi-ui` 原生 `<Switch>` 与官方绿色成功态样式（`oui-shield.css` 精确锁定 `default 40×24px`、`small 26×16px`、`large 54×32px` 胶囊与正圆滑块几何，免疫宿主 `input`/`font-size` 样式污染）。`size="sm"` 工具栏默认匹配 Semi `small`（`26×16`），`size="md" | "lg"` 表单/抽屉默认匹配 Semi `default`（`40×24`）。
 - **严禁双字中文塞入胶囊红线**：Semi 原生 Switch 内置文字槽宽度仅 `20px`（`default`）/ `26px`（`large`），向 `checkedText` / `uncheckedText` 传入「启用」「停用」等 ≥2 字中文必然导致竖排折行与边缘裁切。标准写法是将语义状态文案传给 `checkedLabel` / `uncheckedLabel` 显示在开关右侧（`.oui-switch-status`，支持点击联动切换）；同时组件内置自动防变形守卫——即便误传双字中文至 `checkedText/uncheckedText`，也会自动安全外置到右侧状态位，物理杜绝变形。
 
@@ -162,7 +169,7 @@ import {
 // 多行备注：框内浅灰顶栏 + 字数统计（严禁左置标签）
 <OmniTextArea
   label="特殊交付说明"
-  maxLength={500}
+  maxCount={500}
   value={remark}
   onChange={setRemark}
 />
@@ -175,6 +182,6 @@ import {
 - [ ] **默认外观正确**：未显式覆盖时呈现 `clean`（纯白底 + `1px × 14px` 居中细竖线）+ `auto`（按字贴合）+ `md`（`32px`）；
 - [ ] **图标 100% 官方化**：DOM 中不存在手写 `×`、`✓`、`▾` 字符按钮，悬停有值触发框时 `IconClear` 原位替换 `IconChevronDown` 无抖动；
 - [ ] **头像正圆清晰**：成员微头像实测 `border-radius: 50%`、宽 === 高（触发框 `22px`/`20px`，列表 `26px`）、具备清晰 `1px` 同色圆环；
-- [ ] **浮层对齐与等宽**：`OmniSelect` / `OmniMultiSelect` / `OmniCascader` 浮层紧贴触发框底部左对齐，`OmniCascader` 多列 `flex: 1 1 0` 均匀撑满与触发框等宽；
+- [ ] **浮层对齐、等宽与勾选准确**：`OmniSelect` 未选态零假勾、仅选中项亮蓝勾；`OmniCascader` 与触发框 `0px` 等宽（`offsetWidth`）、已选值展开时各级列自动居中滚入可视区；`OmniInputNumber` 单位在步进槽左侧且 `22px` 微格贴最右内缘；`OmniTextArea` 仅顶部单计数器；
 - [ ] **Switch 原生无变形**：`OmniSwitchField` 使用 Semi 原生 `<Switch>`（`40×24` / `26×16`），多字中文状态文案统一位于右侧 `.oui-switch-status`，无胶囊内竖排折行裁切；
 - [ ] **选人双模式与页签锁定**：`OmniOrgMemberPicker` 在 `popover` 模式下宽度 `>= Math.max(triggerW, 600)`，`modal` 模式下在多页签工作区完整落于当前页签容器内部。

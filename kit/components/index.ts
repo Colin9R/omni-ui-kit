@@ -101,3 +101,17 @@ export {
   OmniDrawerSection,
   OmniLookupInput,
 } from "./OmniDrawerForm";
+
+export {
+  OmniFileUpload,
+  OmniImageUpload,
+  OmniImageWallUpload,
+  OmniProgressiveImage,
+  formatOmniUploadSize,
+  type OmniFileUploadProps,
+  type OmniImageUploadProps,
+  type OmniImageWallItem,
+  type OmniImageWallUploadProps,
+  type OmniUploadFileItem,
+  type OmniUploadIconKind,
+} from "./OmniUpload";

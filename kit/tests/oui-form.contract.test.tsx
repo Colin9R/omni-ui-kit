@@ -7,9 +7,12 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import {
   OmniDrawerForm,
   OmniDrawerSection,
+  OmniFileUpload,
   OmniFormErrorBanner,
   OmniFormPage,
   OmniFormSection,
+  OmniImageUpload,
+  OmniImageWallUpload,
   OmniInput,
   OmniLookupInput,
   OmniRepeatableCardGroup,
@@ -711,5 +714,129 @@ describe("omni-form-suite 四层防污染装甲与交互契约测试", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "清除" }));
     expect(onClearVerification).toHaveBeenCalledTimes(1);
+  });
+
+  it("OmniUpload 上传家族在恶劣宿主污染下视觉隐藏原生 file input、锁定 14px/700ms 清晰入场、支持真实平滑进度且无假百分比", () => {
+    const onSelectFiles = vi.fn();
+    const onRemove = vi.fn();
+    const onSelectImage = vi.fn();
+    const onMove = vi.fn();
+    const onWallRemove = vi.fn();
+
+    const { container, rerender } = render(
+      <div>
+        <OmniFileUpload
+          label="付款凭证"
+          required
+          hint="支持 PNG、JPG、PDF，最大 100MB"
+          inputAriaLabel="上传付款凭证"
+          uploading
+          progress={null}
+          items={[]}
+          onSelectFiles={onSelectFiles}
+          onRemove={onRemove}
+        />
+        <OmniImageUpload
+          value="https://cdn.example.com/logo.png"
+          label="品牌图标"
+          previewAlt="品牌图标预览"
+          fileInputLabel="选择品牌图标"
+          onSelectFile={onSelectImage}
+        />
+        <OmniImageWallUpload
+          items={[
+            { key: "img-1", url: "https://cdn.example.com/p1.png", alt: "主图 1" },
+            { key: "img-2", url: "https://cdn.example.com/p2.png", alt: "附图 2" },
+          ]}
+          maxCount={5}
+          inputAriaLabel="上传产品图片"
+          onSelectFiles={onSelectFiles}
+          onMove={onMove}
+          onRemove={onWallRemove}
+        />
+      </div>,
+    );
+
+    // 1. 严禁裸露原生 file input：稳压宿主 input { width: 100%; height: 48px } 污染
+    const nativeInput = screen.getByLabelText("上传付款凭证") as HTMLInputElement;
+    expect(getComputedStyle(nativeInput).width).toBe("1px");
+    expect(getComputedStyle(nativeInput).height).toBe("1px");
+
+    // 2. 无真实进度时不编造假百分比，仅渲染不确定态进度轨
+    const indeterminateFill = container.querySelector(".oui-upload-progress-fill.is-indeterminate");
+    expect(indeterminateFill).not.toBeNull();
+    expect(screen.getByRole("status").textContent).toBe("上传中…");
+
+    // 3. 传入真实进度后展示精确百分比且不跳格（有 width transition）
+    rerender(
+      <div>
+        <OmniFileUpload
+          label="付款凭证"
+          required
+          hint="支持 PNG、JPG、PDF，最大 100MB"
+          inputAriaLabel="上传付款凭证"
+          uploading
+          progress={64}
+          items={[
+            {
+              key: "f1",
+              name: "转账回单.pdf",
+              url: "https://cdn.example.com/receipt.pdf",
+              size: 204800,
+              ext: "pdf",
+            },
+          ]}
+          onSelectFiles={onSelectFiles}
+          onRemove={onRemove}
+          removeAriaLabel="清除付款凭证"
+        />
+        <OmniImageUpload
+          value="https://cdn.example.com/logo.png"
+          label="品牌图标"
+          previewAlt="品牌图标预览"
+          fileInputLabel="选择品牌图标"
+          onSelectFile={onSelectImage}
+        />
+        <OmniImageWallUpload
+          items={[
+            { key: "img-1", url: "https://cdn.example.com/p1.png", alt: "主图 1" },
+            { key: "img-2", url: "https://cdn.example.com/p2.png", alt: "附图 2" },
+          ]}
+          maxCount={5}
+          inputAriaLabel="上传产品图片"
+          onSelectFiles={onSelectFiles}
+          onMove={onMove}
+          onRemove={onWallRemove}
+        />
+      </div>,
+    );
+
+    const progressFill = container.querySelector(".oui-upload-progress-fill") as HTMLElement;
+    expect(progressFill.classList.contains("is-indeterminate")).toBe(false);
+    expect(progressFill.style.width).toBe("64%");
+    expect(screen.getByRole("status").textContent).toBe("上传中… 64%");
+
+    // 4. 图片入场锁定 14px 初始模糊 + 700ms 过渡
+    const previewImg = screen.getByRole("img", { name: "品牌图标预览" });
+    expect(previewImg.classList.contains("is-blur-enter")).toBe(true);
+    expect(getComputedStyle(previewImg).filter).toContain("blur(14px)");
+    expect(getComputedStyle(previewImg).transition).toContain("700ms");
+
+    // 5. 多图主图墙主图徽标与纯文字操作按钮受护盾保护（非宿主 22px 圆角）
+    expect(screen.getByText("主图")).not.toBeNull();
+    const moveNextBtn = screen.getByRole("button", { name: "图片 1 后移" });
+    expect(getComputedStyle(moveNextBtn).borderRadius).toBe("2px");
+    fireEvent.click(moveNextBtn);
+    expect(onMove).toHaveBeenCalledWith(0, 1);
+
+    fireEvent.click(screen.getByRole("button", { name: "删除图片 2" }));
+    expect(onWallRemove).toHaveBeenCalledWith(1);
+
+    // 6. 选文件与清除回调正常
+    const sampleFile = new File(["pdf"], "voucher.pdf", { type: "application/pdf" });
+    fireEvent.change(screen.getByLabelText("上传付款凭证"), {
+      target: { files: [sampleFile] },
+    });
+    expect(onSelectFiles).toHaveBeenCalledWith([sampleFile]);
   });
 });

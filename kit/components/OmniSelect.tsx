@@ -1,6 +1,7 @@
-import { useMemo, type ComponentProps, type CSSProperties, type ReactNode } from "react";
+import { useId, useMemo, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import { Select } from "@douyinfe/semi-ui";
 import { IconChevronDown, IconClear } from "@douyinfe/semi-icons";
+import { useOmniFormConfig } from "./OmniFormBanners";
 import type { OmniFieldBaseProps, OmniSelectOption } from "./types";
 
 type SemiSelectProps = ComponentProps<typeof Select>;
@@ -87,12 +88,13 @@ function groupOptionsInOrder<V extends string | number>(
 export function OmniSelect<V extends string | number = string>(
   props: OmniSelectProps<V>,
 ) {
+  const formConfig = useOmniFormConfig();
   const {
     label,
     required = false,
-    size = "md",
-    slotVariant = "clean",
-    labelAlign = "auto",
+    size = formConfig.size ?? "md",
+    slotVariant = formConfig.slotVariant ?? "clean",
+    labelAlign = formConfig.labelAlign ?? "auto",
     error,
     help,
     disabled = false,
@@ -123,6 +125,7 @@ export function OmniSelect<V extends string | number = string>(
   } = props;
 
   const isControlled = "value" in props;
+  const labelId = useId();
   const isDisabled = disabled || readOnly;
   const enableFilter = searchable || remote || Boolean(onSearch);
 
@@ -218,6 +221,7 @@ export function OmniSelect<V extends string | number = string>(
       <Select<V>
         {...controlledProps}
         id={id}
+        motion={false}
         className="oui-semi-select"
         dropdownClassName={mergedDropdownClassName}
         dropdownStyle={dropdownStyle}
@@ -236,6 +240,7 @@ export function OmniSelect<V extends string | number = string>(
         validateStatus={error ? "error" : "default"}
         getPopupContainer={getPopupContainer}
         aria-label={ariaLabel ?? (typeof label === "string" ? label : undefined)}
+        aria-labelledby={labelId}
         aria-invalid={error ? true : undefined}
         onDropdownVisibleChange={onDropdownVisibleChange}
         onClear={onClear}
@@ -253,7 +258,7 @@ export function OmniSelect<V extends string | number = string>(
                 *
               </span>
             )}
-            <span>{label}</span>
+            <span id={labelId}>{label}</span>
           </span>
         }
         renderSelectedItem={(optionNode: Record<string, unknown>) => {

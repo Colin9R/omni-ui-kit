@@ -1,6 +1,6 @@
 ---
 name: omni-form-suite
-description: 在企业级中后台落地双承载抗污染标准表单体系（OmniFormPage、OmniDrawerForm、OmniFormFloatingStack、OmniFormDraftBanner、OmniFormErrorBanner、OmniUnsavedGuardModal、OmniLookupInput、OmniRepeatableCardGroup），统一全页去套框左轴通栏（md 32px）与 560px 页签内快捷抽屉（lg 34px）、白底居中细竖线默认态、主体检索回填与等宽详情浮层、多行明细分组卡与地址智能识别、负责人 100% 复用 OmniOrgMemberPicker、右侧目录+规范贴士整体粘性固定、吸顶草稿与报错芯片跳转定位及脏状态关闭守卫。
+description: 在企业级中后台落地双承载抗污染标准表单与统一上传体系（OmniFormPage、OmniDrawerForm、OmniFormFloatingStack、OmniFormDraftBanner、OmniFormErrorBanner、OmniUnsavedGuardModal、OmniLookupInput、OmniRepeatableCardGroup、OmniFileUpload、OmniImageUpload、OmniImageWallUpload），统一全页去套框左轴通栏（md 32px）与 560px 页签内快捷抽屉（lg 34px）、白底居中细竖线默认态、主体检索回填与等宽详情浮层、多行明细分组卡与地址智能识别、统一四形态抗污染上传控件、负责人 100% 复用 OmniOrgMemberPicker、右侧目录+规范贴士整体粘性固定、吸顶草稿与报错芯片跳转定位及脏状态关闭守卫。
 ---
 
 # Omni UI Kit 双承载企业表单套件规范 (`omni-form-suite`)
@@ -14,7 +14,8 @@ description: 在企业级中后台落地双承载抗污染标准表单体系（O
 - 全页表单与多行分组卡：[OmniFormPage.tsx](../../kit/components/OmniFormPage.tsx)
 - 页签内 `560px` 抽屉与主体检索回填：[OmniDrawerForm.tsx](../../kit/components/OmniDrawerForm.tsx)
 - 吸顶横幅与未保存守卫：[OmniFormBanners.tsx](../../kit/components/OmniFormBanners.tsx)
-- 表单专属防污染样式：[oui-form.css](../../kit/styles/oui-form.css)
+- 统一抗污染上传家族：[OmniUpload.tsx](../../kit/components/OmniUpload.tsx)
+- 表单与上传专属防污染样式：[oui-form.css](../../kit/styles/oui-form.css)
 - 表单抗污染与交互契约单测：[oui-form.contract.test.tsx](../../kit/tests/oui-form.contract.test.tsx)
 - 关联前置技能：[omni-ui-kit-core](../omni-ui-kit-core/SKILL.md) · [omni-pickers-suite](../omni-pickers-suite/SKILL.md)
 
@@ -55,8 +56,9 @@ description: 在企业级中后台落地双承载抗污染标准表单体系（O
 11. **吸底操作栏与脏状态关闭守卫（`OmniUnsavedGuardModal`）**：
     - 全页与 `560px` 抽屉底部均锁定吸底操作栏（`.oui-form-footer` / `.oui-drawer-foot`），左侧绿/琥珀色状态圆点实时反馈同步或未保存脏状态，右侧统一放置 `2px` 商务微圆角操作按钮（取消 / 暂存草稿 / 主保存按钮）。
     - 当 `dirty === true` 时：点击取消、关闭工作区页签、点击抽屉关闭按钮或按 `Esc` 均触发页签内居中的 **`OmniUnsavedGuardModal`**（「继续编辑」/ 红色「放弃修改」）；抽屉在 `dirty === true` 时**自动锁定遮罩防误点关闭**（无改动时点击遮罩可直接关闭）。
-12. **100% 官方 Semi 图标与四层 CSS 防污染装甲**：
-    - 清除（`IconClear`）、搜索（`IconSearch`）、关闭（`IconClose`）、校验告警（`IconAlertCircle` / `IconAlertTriangle`）、新增（`IconPlus`）、勾选（`IconTick`）等全部图标 **100% 使用 `@douyinfe/semi-icons`**，杜绝手写符号或散落内联 SVG。
+12. **100% 官方 Semi 图标、统一四形态上传控件与四层 CSS 防污染装甲**：
+    - 清除（`IconClear`）、搜索（`IconSearch`）、关闭（`IconClose`）、校验告警（`IconAlertCircle` / `IconAlertTriangle`）、新增（`IconPlus`）、勾选（`IconTick`）、上传（`IconUpload` / `IconFile` / `IconImage` / `IconVideo` / `IconDeleteStroked` / `IconRefresh`）等全部图标 **100% 使用 `@douyinfe/semi-icons`**，杜绝手写符号或散落内联 SVG。
+    - **严禁在任何表单、抽屉或详情页裸露浏览器原生 `<input type="file">`（`[选择文件] 未选择任何文件`）**：统一使用 `OmniUpload.tsx` 提供的四形态抗污染上传组件（`OmniFileUpload variant="dropzone"` 融合顶栏附件上传卡、`OmniFileUpload variant="row"` 紧凑文档清单行、`OmniImageUpload` 单图瓦片、`OmniImageWallUpload` 多图主图画廊），视觉隐藏原生文件输入但保留 `aria-label` 无障碍契约；上传进度仅绑定真实字节进度并平滑过渡（无真实进度回调时只展示不确定态微光轨，**严禁定时器编造假百分比**）；所有上传预览图在 `onLoad` 完成后执行 `filter: blur(14px)` → 清晰（`700ms`）渐进入场。
     - `oui-form.css` 全部规则严格锁死在 **`.oui-root[data-oui="1"]`** 与 **`.oui-portal[data-oui-portal="1"]`** 双锁作用域，既免疫宿主恶意全局 CSS（如 `input`/`textarea`/`button` 全局重置），也绝不反向污染宿主未改造页面。
 
 ---
@@ -98,6 +100,16 @@ import "@/omni-ui-kit/styles/oui-form.css";
 | **`kit/components/OmniFormPage.tsx`** | `OmniFormPage`、`OmniFormSection`、`OmniRepeatableCardGroup` | 1) **`OmniFormPage`**：全页去套框左轴外壳，提供 `title`、`codeBadge`、`headerExtra`、`sections`（驱动右侧 `.oui-rail-wrap` 联动目录）、`errorSectionIds`、`tipsTitle`、`tips`、`railExtra`、`draftBanner`、`errorBanner`、`floatingExtra`、`dirty`、`dirtyText`、`cleanText`、`onCancel`、`onSaveDraft`、`onSubmit`、`submitting`、`submitLabel`、`guardOnCancel`、`slotVariant`（默认 `"clean"`）、`labelAlign`（默认 `"auto"`）、`size`（默认 `"md"`）。<br>2) **`OmniFormSection`**：左轴编号分区（`id`、`index`、`title`、`description`、`badge`、`columns?: 1 \| 2 \| 3`）。<br>3) **`OmniRepeatableCardGroup`**：多行明细分组卡容器，支持 `items`、`getItemKey`、`renderCardHeader`、`renderItem`、`isItemError`、`getItemId`、`onAdd`、`addLabel`、`hint`、`cardColumns`、`readOnly`、`disabled`。 |
 | **`kit/components/OmniDrawerForm.tsx`** | `OmniDrawerForm`、`OmniDrawerSection`、`OmniLookupInput` | 1) **`OmniDrawerForm`**：页签内 `560px` 右滑快捷表单抽屉（默认锁定 `width={560}`、`size="lg"` / `34px`），提供 `open`、`title`、`subtitleBadge`、`dirty`、`dirtyText`、`cleanText`、`floatingBanner`、`onClose`、`onSubmit`、`submitting`、`submitLabel`、`cancelLabel`、`guardOnClose`、`onMaskBlocked`、`slotVariant`、`labelAlign`；须置于当前激活页签舞台容器（`position: relative; overflow: hidden;`）内部。<br>2) **`OmniDrawerSection`**：抽屉内编号分区（`index`、`title`、`extra`、`columns?: 1 \| 2`）。<br>3) **`OmniLookupInput`**：主体检索回填复合输入，支持 `label`、`required`、`value`、`onChange`、`actionLabel`（如「检索工商」）、`loading`、`onSearch`、`candidates`（等宽贴底候选浮层，支持 `disabled` 禁选已注销主体）、`selectedCandidateId`、`onSelectCandidate`、`verifiedSummary`（含 `badgeText`/`statusText`/`codeText`/`factsText`/`detailFields`/`onRefreshDetail`/`onClearVerification`）、`unverifiedHint`、`error`、`getPopupContainer`。 |
 | **`kit/components/OmniFormBanners.tsx`** | `OmniFormFloatingStack`、`OmniFormDraftBanner`、`OmniFormErrorBanner`、`OmniUnsavedGuardModal`、`OmniFormConfigContext`、`useOmniFormConfig` | 1) **`OmniFormFloatingStack`**：左主列顶部吸顶容器（空态零占位）。<br>2) **`OmniFormDraftBanner`**：本地草稿横幅（`savedAt`、`title`、`description`、`baseChangedWarning`、`onRestore`、`onDiscard`）。<br>3) **`OmniFormErrorBanner`**：保存失败汇总横幅（`title`、`errors: OmniFormErrorItem[]`、`message`、`onJumpToField(item)`、`onClose`）。<br>4) **`OmniUnsavedGuardModal`**：页签内居中脏状态关闭守卫（`open`、`title`、`description`、`stayLabel`、`discardLabel`、`onStay`、`onDiscard`）。 |
+| **`kit/components/OmniUpload.tsx`** | `OmniFileUpload`、`OmniImageUpload`、`OmniImageWallUpload`、`OmniProgressiveImage`、`formatOmniUploadSize` | 1) **`OmniFileUpload`**：支持 `variant="dropzone"`（默认，融合浅灰顶栏 + 点击/拖拽虚线上传区 + 已传文件紧凑条含替换/清除）与 `variant="row"`（紧凑单行文档清单，支持 `previewMedia` 与链接胶囊），内置真实平滑进度条（`progress` 为空时不确定态微光轨，严禁假进度）与内联错误告警。<br>2) **`OmniImageUpload`**：单图/Logo 瓦片（默认 `96×96`、`4px` 商务圆角），支持点击与拖拽换图，内置 `OmniProgressiveImage`（`14px → 0 / 700ms` 模糊转清晰入场）。<br>3) **`OmniImageWallUpload`**：多图画廊/主图墙，首张自动标品牌色「主图」徽标，底部纯文字操作条（前移/后移/删除）+ 末尾虚线添加格 + 计数。 |
+
+### 3.3 上传控件四形态选型矩阵
+
+| 上传形态 | 组件与配置 | 典型业务场景 | 关键视觉与交互红线 |
+| :--- | :--- | :--- | :--- |
+| **融合顶栏附件上传卡** | `OmniFileUpload`（默认 `variant="dropzone"`） | 560px 抽屉与全页表单中的付款凭证、认证申请表、营业执照、账期附件、发票附件、Excel 导入文件 | 对齐 `OmniTextArea` `#f8fafd` 浅灰顶栏 + 下方虚线拖拽区；单文件上传后收口为紧凑文件条（图标 + 链接 + `tabular-nums` 体积 + 「替换 / 清除」），彻底消灭原生 `[选择文件]` |
+| **紧凑单行文档清单** | `OmniFileUpload`（`variant="row"`） | 商品视频、产品图档、产品详情文件、2D 预览文件；审批详情内「替换附件」 | 去套框单行布局（左类型微徽标 + 标题与格式限制 + 右文件链接胶囊 + `28px`/`2px` 微圆角「上传/替换」按钮与「移除」），视频可挂 `previewMedia` |
+| **单图 / Logo 瓦片** | `OmniImageUpload` | 品牌 Logo、分类图标、Banner、文章封面、SKU 单图 | `96×96`（可配 `size`）`4px` 虚线方格，`IconPlus` + `12px` 文案；图片 `onLoad` 触发 `14px → 0 (700ms)` 模糊转清晰入场 |
+| **多图画廊 / 主图墙** | `OmniImageWallUpload` | 商品主图多图上传（最多 N 张、支持排序与主图标记） | 等宽方格 + 首张左上角品牌色「主图」徽标 + 底部无底色纯文字「前移 \| 后移 \| 删除」+ 末尾同尺寸虚线添加格与计数 |
 
 ---
 
@@ -259,8 +271,8 @@ export function CustomerCreatePage({ getTabContainer }: { getTabContainer: () =>
 
       <OmniFormSection id="sec-business" index="03" title="经营资料" description="企业性质、发展阶段与年销售额规模" columns={3}>
         <OmniSelect label="企业性质" value={econType} options={econOptions} onChange={setEconType} getPopupContainer={getTabContainer} />
-        <OmniSelect label="发展阶段" value={devStage} options={stageOptions} onChange={setDevStage} getPopupContainer={getTabContainer} />
-        <OmniInputNumber label="年销售额" value={annualSales} suffix="万元" step={500} onChange={setAnnualSales} />
+        <OmniSelect label="发展阶段" value={devStage} options={stageOptions} onChange={setStage} getPopupContainer={getTabContainer} />
+        <OmniInputNumber label="年销售额" value={annualSales} suffixUnit="万元" step={500} onChange={setAnnualSales} />
       </OmniFormSection>
 
       <OmniFormSection id="sec-ownership" index="04" title="分类与归属" description="客户来源、客户分类、负责人及转介绍归属">
@@ -278,20 +290,17 @@ export function CustomerCreatePage({ getTabContainer }: { getTabContainer: () =>
           }}
           getPopupContainer={getTabContainer}
         />
-        <OmniSelect label="介绍客户" filterable value={referrerCode} options={referrerOptions} onChange={setReferrerCode} getPopupContainer={getTabContainer} />
+        <OmniSelect label="介绍客户" searchable value={referrerCode} options={referrerOptions} onChange={setReferrerCode} getPopupContainer={getTabContainer} />
       </OmniFormSection>
 
       <OmniFormSection id="sec-note" index="05" title="备注" description="内部跟进与协作备忘说明" columns={1}>
         <OmniTextArea
           label="备注"
           help="内部跟进与协作备忘说明"
-          maxLength={1024}
+          maxCount={1024}
           rows={4}
           value={note}
-          onChange={(v) => {
-            setNote(v);
-            setDirty(true);
-          }}
+          onChange={setNote}
         />
       </OmniFormSection>
     </OmniFormPage>
@@ -343,7 +352,7 @@ export function QuickFollowUpDrawer({
         <OmniSelect size="lg" label="商机阶段" value={stage} options={stageOpts} onChange={setStage} getPopupContainer={getTabContainer} />
         <OmniSwitchField size="lg" label="下次提醒" checked={remind} checkedLabel="已开启" uncheckedLabel="不提醒" onChange={setRemind} />
         <div className="is-span-2">
-          <OmniTextArea size="lg" label="跟进纪要" required maxLength={300} rows={4} value={content} onChange={setContent} />
+          <OmniTextArea size="lg" label="跟进纪要" required maxCount={300} rows={4} value={content} onChange={setContent} />
         </div>
       </OmniDrawerSection>
 
@@ -384,9 +393,11 @@ export function QuickFollowUpDrawer({
 - **严禁全页表单“卡片套娃”**：禁止在 `OmniFormPage` 中把每个分区套进带圆角阴影的 `<Card>` 盒子中，必须保持纯白通栏 + `140px` 左轴标题 + `1px` 分区底线。
 - **严禁把右侧目录与规范贴士拆成两个独立 sticky**：必须同包在 `.oui-rail-wrap` 内整体粘性定位，否则滚动时目录会滑压或遮挡贴士卡片。
 - **严禁让吸顶草稿/报错条跨越右轨**：`OmniFormFloatingStack` 必须留在左主列 `.oui-form-main` 内部，严禁盖住右侧目录。
-- **严禁 `OmniDrawerForm` 穿透顶部页签栏**：多页签工作区中 `OmniDrawerForm` 必须直接渲染在当前激活页签舞台 DOM（`position: relative; overflow: hidden;`）内部（内部选择器通过 `getPopupContainer` 挂载），严禁挂载到 `document.body` 全屏盖死多页签导航。
+- **严禁 `OmniDrawerForm` 穿透顶部页签栏或被页面表格 Dropdown 反向覆盖**：多页签工作区中 `OmniDrawerForm` 必须挂载在当前激活页签舞台 DOM（`position: relative; overflow: hidden;`）内，并遵循**页签内四阶层级规范**：页面内容与列表下拉（`≤1050`）< 页签内 `560px` 抽屉（`1200`）< 抽屉内专用浮层宿主 / `.oui-portal`（`1250`）< 页签内未保存守卫弹窗（`1350`），严禁挂载到 `document.body` 盖死顶栏，也严禁让页面表格「更多」菜单浮在抽屉之上。
+- **严禁在多页签工作区使用全局 `document.getElementById` 做锚点与报错聚焦**：多页签保活 DOM 中可能同时存在多个隐藏页签的同 ID 表单，目录滚算与报错芯片跳转必须优先在当前表单根容器内局部查找，聚焦目标须优先命中真实 `input` / `textarea`（避免被 Semi `Popover` 外层 `tabindex="0"` 拦截），并按 `html { zoom }` 逆算滚动距离。
+- **严禁异步默认回填误触发脏状态**：新建表单中通过 `OmniOrgMemberPicker` 等异步接口自动回填默认值（如默认负责人）时，须与用户主动修改解耦并同步初始基线，确保未编辑时底部保持绿点干净态。
 - **严禁负责人 / 协作人字段退回扁平下拉**：无论全页还是抽屉，选人/选部门必须 100% 复用 `OmniOrgMemberPicker`。
-- **严禁破坏 10 类控件边界**：严禁给 `OmniTextArea` 加左侧窄前置槽、严禁往 Semi `<Switch>` 胶囊内塞入 ≥ 2 字中文、严禁使用原生 `<select>` 系统弹窗。
+- **严禁破坏控件边界或裸露原生 `<input type="file">`** ：严禁给 `OmniTextArea` 加左侧窄前置槽、严禁往 Semi `<Switch>` 胶囊内塞入 ≥ 2 字中文、严禁使用原生 `<select>` 系统弹窗，严禁在任何页面裸露浏览器原生 `<input type="file">` 控件或用定时器编造上传假百分比进度。
 - **严禁脏态静默丢稿**：`dirty === true` 时严禁允许点击抽屉遮罩、取消按钮或页签关闭图标直接清空用户输入，必须拦截并弹出 `OmniUnsavedGuardModal`。
 
 ---
@@ -402,4 +413,5 @@ export function QuickFollowUpDrawer({
 - [ ] **选人与控件规范无违规**：负责人与协作人 `100%` 复用 `OmniOrgMemberPicker` 双栏组织树选人；`OmniTextArea` 为浅灰顶栏 + 字数统计；`OmniSwitchField` 开关无折行变形与多余箭头；全站零原生 `<select>`；
 - [ ] **右轨粘性与左列吸顶零遮挡**：长表单滚动时 `.oui-rail-wrap` 目录与贴士整体固定不互盖、目录同步高亮且含错区亮红点；`OmniFormFloatingStack` 宽度仅限左主列，点击红色报错芯片扣除吸顶条高度平滑滚动定位并脉冲聚焦目标字段；
 - [ ] **脏状态关闭守卫可靠**：未保存修改状态下点取消、关页签或关抽屉均弹出页签内 `OmniUnsavedGuardModal`，抽屉脏态点击遮罩自动锁定防误关；
+- [ ] **上传控件统一合规**：全站零裸露原生 `<input type="file">`，单/多附件统一走 `OmniFileUpload`（`dropzone`/`row`），单图与主图墙统一走 `OmniImageUpload` / `OmniImageWallUpload`；进度条仅反映真实上传进度（无假进度定时器），预览图 `onLoad` 执行 `14px → 0 / 700ms` 清晰入场；
 - [ ] **抗宿主污染零形变**：即使宿主注入全局 `input`/`textarea`/`button` 覆盖样式，`.oui-root[data-oui="1"]` 表单与 `.oui-portal[data-oui-portal="1"]` 浮层 0px 形变，且绝不反向污染宿主原有控件。

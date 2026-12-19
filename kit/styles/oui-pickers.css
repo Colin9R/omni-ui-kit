@@ -653,6 +653,7 @@
 }
 
 .oui-portal[data-oui-portal="1"] .oui-cascader-col {
+  position: relative !important;
   flex: 1 1 0 !important;
   min-width: 148px !important;
   border-right: 1px solid var(--oui-line) !important;

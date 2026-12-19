@@ -317,23 +317,86 @@
   color: var(--oui-placeholder) !important;
 }
 
-/* InputNumber 步进按钮一体化融入外框内部右侧 */
-.oui-root[data-oui="1"] .oui-shell-control .semi-input-number > .semi-input-number-suffix-btns,
-.oui-root[data-oui="1"] .oui-shell-control .semi-input-number .semi-input-number-suffix-btns-inner {
+/* InputNumber 步进按钮一体化融入外框最右侧（22px 精密微格 + 细横分割线 + 悬停微蓝高亮） */
+.oui-root[data-oui="1"] .oui-shell-control .semi-input-number > .semi-input-wrapper > .semi-input {
+  padding-inline-start: 8px !important;
+  padding-inline-end: 2px !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+.oui-root[data-oui="1"] .oui-shell-control .semi-input-number > .semi-input-wrapper > .semi-input-suffix {
+  display: inline-flex !important;
+  align-items: center !important;
   margin: 0 !important;
-  height: 100% !important;
-  border: 0 !important;
-  border-left: 1px solid var(--oui-border) !important;
-  border-radius: 0 !important;
-  background: transparent !important;
+  padding: 0 !important;
   flex-shrink: 0 !important;
 }
 
+.oui-root[data-oui="1"] .oui-shell-control .oui-number-unit {
+  padding: 0 6px 0 2px !important;
+}
+
+.oui-root[data-oui="1"] .oui-shell-control .semi-input-number > .semi-input-number-suffix-btns,
+.oui-root[data-oui="1"] .oui-shell-control .semi-input-number .semi-input-number-suffix-btns-inner {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 22px !important;
+  min-width: 22px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  height: 100% !important;
+  border: 0 !important;
+  border-left: 1px solid var(--oui-prefix-border, #e6ecf4) !important;
+  border-radius: 0 !important;
+  background: #f8fafd !important;
+  flex-shrink: 0 !important;
+  overflow: hidden !important;
+}
+
 .oui-root[data-oui="1"] .oui-shell-control .semi-input-number-suffix-btns > .semi-input-number-button {
+  flex: 1 1 0 !important;
+  width: 100% !important;
   height: 50% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
+  color: #7b8ba1 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  cursor: pointer !important;
+  transition: background-color 0.12s ease, color 0.12s ease !important;
+}
+
+.oui-root[data-oui="1"] .oui-shell-control .semi-input-number-suffix-btns > .semi-input-number-button-up {
+  border-bottom: 1px solid var(--oui-prefix-border, #e6ecf4) !important;
+}
+
+.oui-root[data-oui="1"] .oui-shell-control .semi-input-number-suffix-btns > .semi-input-number-button .semi-icon {
+  font-size: 10px !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.oui-root[data-oui="1"] .oui-shell-control .semi-input-number-suffix-btns > .semi-input-number-button:hover:not(.semi-input-number-button-up-not-allowed):not(.semi-input-number-button-down-not-allowed) {
+  background: var(--oui-brand-soft, #eaf2fa) !important;
+  color: var(--oui-brand, #0F5EA8) !important;
+}
+
+.oui-root[data-oui="1"] .oui-shell-control .semi-input-number-suffix-btns > .semi-input-number-button:active:not(.semi-input-number-button-up-not-allowed):not(.semi-input-number-button-down-not-allowed) {
+  background: #dceaf7 !important;
+  color: var(--oui-brand-hover, #0b4d8a) !important;
+}
+
+.oui-root[data-oui="1"] .oui-shell-control .semi-input-number-suffix-btns > .semi-input-number-button-up-not-allowed,
+.oui-root[data-oui="1"] .oui-shell-control .semi-input-number-suffix-btns > .semi-input-number-button-down-not-allowed {
+  color: #cbd5e1 !important;
+  cursor: not-allowed !important;
 }
 
 /* 后缀单位与内嵌动作按钮 */
@@ -523,21 +586,37 @@
 
 .oui-portal[data-oui-portal="1"] .semi-select-option:hover,
 .oui-portal[data-oui-portal="1"] .semi-select-option-focused,
-.oui-portal[data-oui-portal="1"] .semi-select-option-selected,
 .oui-portal.oui-select-portal .semi-select-option:hover,
-.oui-portal.oui-select-portal .semi-select-option-focused,
-.oui-portal.oui-select-portal .semi-select-option-selected {
+.oui-portal.oui-select-portal .semi-select-option-focused {
   background: var(--oui-option-hover) !important;
 }
 
-/* 勾选图标统一置右、选项文字左侧零多余留白 */
+.oui-portal[data-oui-portal="1"] .semi-select-option-selected,
+.oui-portal.oui-select-portal .semi-select-option-selected,
+.oui-portal[data-oui-portal="1"] .semi-select-option[aria-selected="true"],
+.oui-portal.oui-select-portal .semi-select-option[aria-selected="true"] {
+  background: var(--oui-brand-soft) !important;
+  color: var(--oui-brand) !important;
+  font-weight: 600 !important;
+}
+
+/* 勾选图标统一置右、选项文字左侧零多余留白；未选中项严禁显色，仅选中态亮出品牌蓝勾 */
 .oui-portal[data-oui-portal="1"] .semi-select-option > .semi-select-option-icon,
 .oui-portal.oui-select-portal .semi-select-option > .semi-select-option-icon {
   order: 1 !important;
   flex-shrink: 0 !important;
   margin-left: auto !important;
   margin-right: 0 !important;
+  color: transparent !important;
+  visibility: hidden !important;
+}
+
+.oui-portal[data-oui-portal="1"] .semi-select-option-selected > .semi-select-option-icon,
+.oui-portal.oui-select-portal .semi-select-option-selected > .semi-select-option-icon,
+.oui-portal[data-oui-portal="1"] .semi-select-option[aria-selected="true"] > .semi-select-option-icon,
+.oui-portal.oui-select-portal .semi-select-option[aria-selected="true"] > .semi-select-option-icon {
   color: var(--oui-brand) !important;
+  visibility: visible !important;
 }
 
 .oui-portal[data-oui-portal="1"] .semi-select-option > .semi-select-option-text,

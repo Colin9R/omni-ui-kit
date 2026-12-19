@@ -80,7 +80,8 @@ description: 将 omni-ui-kit 接入任意 React + Semi Design 中后台项目，
 | **7** | **多选下拉 `MultiSelect`** | 约定特化 | `OmniMultiSelect`：表单采用 `.is-multiline` 顶对齐自适应换行（标签与细竖线锚定首行居中）；工具栏采用 `.is-nowrap` 单行 `+N` 折叠 |
 | **8** | **层级树选 / 组织选人 / 级联** | 约定特化 | `OmniTreeSelect` / `OmniOrgMemberPicker` / `OmniCascader`：统一前缀外壳 + 对应专属贴底浮层（详见 `omni-pickers-suite`） |
 | **9** | **布尔 `Switch` / 短 `Radio`（≤ 3 项）** | 约定特化 | `OmniSwitchField`（复用 Semi 原生 `<Switch>`，`sm` 档 `26×16`、`md/lg` 档 `40×24`，**严禁向胶囊内 `checkedText/uncheckedText` 塞入 ≥2 字中文如「启用/停用」导致竖排折行裁切**，状态文案统一外置在右侧 `.oui-switch-status`，组件内置防变形自动外置守卫与 `.semi-switch` 几何护盾） / `OmniSegmentedChoice`（≤ 3 项短单选；选项 `≥ 4` 项改用 `OmniSelect`） |
-| **10** | **内嵌明细子表、多文件上传、权限树、长说明协议区** | **明确豁免** | 保持原有独立分区标题 + 表格/上传/树结构，**严禁硬套单行框内前置外框** |
+| **10** | **文件与图片上传控件** | 约定特化 | **严禁裸露原生 `<input type="file">`，亦不硬套单行前置标签框**；统一采用 `OmniFileUpload`（`dropzone` 融合顶栏拖拽附件卡 / `row` 紧凑文档行）、`OmniImageUpload`（单图瓦片）与 `OmniImageWallUpload`（多图主图墙），视觉隐藏原生 file input（保留 `aria-label` 无障碍契约），真实进度平滑过渡、图片 `14px → 0 / 700ms` 模糊转清晰入场（详见 `omni-form-suite`） |
+| **11** | **内嵌明细子表、权限树、长说明协议区** | **明确豁免** | 保持原有独立分区标题 + 表格/树结构，**严禁硬套单行框内前置外框** |
 
 > **标签字数铁律**：框内前置标签严格精简在 **2–5 个汉字**（例如「统一社会信用代码」精简为「信用代码」，「计划交付日期」精简为「交付日期」）。遇到超过 6 字且业务不可精简的标签，必须让字段独占整行（`grid-column: 1 / -1`）或回落外置顶标签，**严禁把右侧输入区挤压至 `< 120px`**。
 
@@ -151,4 +152,4 @@ import "./omni-ui-kit/styles/oui-pickers.css";
 - [ ] **搜索下拉无左竖线**：打开带 `filter` 搜索的 `OmniSelect`，确认内部搜索输入框无多余左竖线或双层边框；
 - [ ] **Semi Switch 零折行变形**：排查所有 `OmniSwitchField` 与原生 `<Switch>`，确认复用 Semi 原生尺寸（`40×24` / `26×16`）且无双字中文塞入胶囊引发 `启/用` 竖排截断，状态文案统一外置在开关右侧；
 - [ ] **多档缩放无漂移**：若宿主存在 `html { zoom }`，切换不同缩放档位验证贴底浮层与触发框严格等宽且左边缘误差 `<= 1px`；
-- [ ] **无原生 `<select>` 与手写图标**：全页面排查不存在浏览器原生 `<select>` 气泡，亦无手写字符 `×` 替代 `@douyinfe/semi-icons`。
+- [ ] **无原生 `<select>`、裸露 `<input type="file">` 与手写图标**：全页面排查不存在浏览器原生 `<select>` 气泡、不存在未封装的原生 `[选择文件] 未选择任何文件` 控件，亦无手写字符 `×` 替代 `@douyinfe/semi-icons`。

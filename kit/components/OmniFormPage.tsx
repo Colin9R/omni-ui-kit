@@ -37,18 +37,37 @@ function findScrollHost(node: HTMLElement | null): HTMLElement | null {
   return null;
 }
 
+function findLocalById(
+  root: HTMLElement | null,
+  id: string,
+): HTMLElement | null {
+  if (root) {
+    const escaped = id.replace(/["\\]/g, "\\$&");
+    const local = root.querySelector<HTMLElement>(`[id="${escaped}"]`);
+    if (local) return local;
+  }
+  return document.getElementById(id);
+}
+
+function getEffectiveZoom(el: HTMLElement | null): number {
+  if (!el || typeof window === "undefined") return 1;
+  const raw = parseFloat(getComputedStyle(document.documentElement).zoom || "1");
+  return Number.isFinite(raw) && raw > 0 ? raw : 1;
+}
+
 function smoothScrollToElement(
   pageEl: HTMLElement | null,
   targetEl: HTMLElement,
   topOffset: number,
 ): void {
   const scrollHost = findScrollHost(pageEl);
+  const zoom = getEffectiveZoom(pageEl);
   if (scrollHost) {
     const hostRect = scrollHost.getBoundingClientRect();
     const targetRect = targetEl.getBoundingClientRect();
     const nextTop = Math.max(
       0,
-      scrollHost.scrollTop + (targetRect.top - hostRect.top) - topOffset,
+      scrollHost.scrollTop + (targetRect.top - hostRect.top) / zoom - topOffset,
     );
     if (typeof scrollHost.scrollTo === "function") {
       scrollHost.scrollTo({ top: nextTop, behavior: "smooth" });
@@ -56,7 +75,10 @@ function smoothScrollToElement(
     }
   } else if (typeof window !== "undefined") {
     const targetRect = targetEl.getBoundingClientRect();
-    const nextTop = Math.max(0, window.scrollY + targetRect.top - topOffset);
+    const nextTop = Math.max(
+      0,
+      window.scrollY + targetRect.top / zoom - topOffset,
+    );
     if (typeof window.scrollTo === "function") {
       window.scrollTo({ top: nextTop, behavior: "smooth" });
       return;
@@ -95,6 +117,7 @@ export function OmniFormPage({
   dirtyText,
   cleanText,
   submitting = false,
+  submitDisabled = false,
   submitLabel = "保存",
   cancelLabel = "取消",
   saveDraftLabel = "暂存草稿",
@@ -167,7 +190,7 @@ export function OmniFormPage({
         : 0;
       let nextId = sections[0]?.id ?? "";
       for (const sec of sections) {
-        const el = document.getElementById(sec.id);
+        const el = findLocalById(pageEl, sec.id);
         if (!el) continue;
         if (el.getBoundingClientRect().top - topBoundary <= 96) {
           nextId = sec.id;
@@ -203,7 +226,7 @@ export function OmniFormPage({
         setInnerActiveSectionId(sectionId);
       }
       onActiveSectionChange?.(sectionId);
-      const secEl = document.getElementById(sectionId);
+      const secEl = findLocalById(pageRef.current, sectionId);
       if (secEl) {
         smoothScrollToElement(pageRef.current, secEl, 20);
       }
@@ -221,14 +244,14 @@ export function OmniFormPage({
       }
 
       const target =
-        (item.fieldId ? document.getElementById(item.fieldId) : null) ??
-        (item.sectionId ? document.getElementById(item.sectionId) : null);
+        (item.fieldId ? findLocalById(pageRef.current, item.fieldId) : null) ??
+        (item.sectionId ? findLocalById(pageRef.current, item.sectionId) : null);
 
       if (target) {
         const stackEl = pageRef.current?.querySelector<HTMLElement>(
           ".oui-floating-stack",
         );
-        const stackH = stackEl ? stackEl.getBoundingClientRect().height : 0;
+        const stackH = stackEl ? stackEl.offsetHeight || stackEl.getBoundingClientRect().height : 0;
         smoothScrollToElement(pageRef.current, target, stackH + 28);
 
         const fieldEl =
@@ -248,9 +271,13 @@ export function OmniFormPage({
           }, 1200);
         }
 
-        const focusable = target.querySelector<HTMLElement>(
-          'input:not(:disabled), textarea:not(:disabled), [tabindex="0"]',
-        );
+        const focusable =
+          target.querySelector<HTMLElement>(
+            'input:not(:disabled):not([type="hidden"]), textarea:not(:disabled)',
+          ) ??
+          target.querySelector<HTMLElement>(
+            '[role="combobox"]:not([aria-disabled="true"]), [tabindex="0"]',
+          );
         if (focusable && typeof focusable.focus === "function") {
           focusable.focus();
         }
@@ -423,7 +450,7 @@ export function OmniFormPage({
                 <button
                   type="button"
                   className="oui-btn"
-                  disabled={submitting}
+                  disabled={submitting || submitDisabled}
                   onClick={onSaveDraft}
                 >
                   {saveDraftLabel}
@@ -433,7 +460,7 @@ export function OmniFormPage({
                 <button
                   type="button"
                   className="oui-btn is-primary"
-                  disabled={submitting}
+                  disabled={submitting || submitDisabled}
                   onClick={onSubmit}
                 >
                   {submitting && (

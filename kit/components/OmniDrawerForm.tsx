@@ -61,12 +61,14 @@ export function OmniDrawerForm({
   dirtyText,
   cleanText,
   submitting = false,
+  submitDisabled = false,
   submitLabel = "保存",
   cancelLabel = "取消",
   onClose,
   onSubmit,
   floatingBanner,
   guardOnClose = true,
+  maskClosable = true,
   onMaskBlocked,
   guardDescription,
   footerExtra,
@@ -76,6 +78,7 @@ export function OmniDrawerForm({
   style,
 }: OmniDrawerFormProps) {
   const [guardOpen, setGuardOpen] = useState(false);
+  const panelRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (!open) {
@@ -84,14 +87,22 @@ export function OmniDrawerForm({
   }, [open]);
 
   const handleAttemptClose = useCallback(() => {
+    if (submitting) return;
     if (dirty && guardOnClose) {
       setGuardOpen(true);
       return;
     }
     onClose();
-  }, [dirty, guardOnClose, onClose]);
+  }, [dirty, guardOnClose, onClose, submitting]);
 
   const handleMaskClick = useCallback(() => {
+    if (submitting) return;
+    if (!maskClosable) {
+      if (dirty && onMaskBlocked) {
+        onMaskBlocked();
+      }
+      return;
+    }
     if (dirty) {
       if (onMaskBlocked) {
         onMaskBlocked();
@@ -101,7 +112,7 @@ export function OmniDrawerForm({
       return;
     }
     onClose();
-  }, [dirty, guardOnClose, onClose, onMaskBlocked]);
+  }, [dirty, guardOnClose, maskClosable, onClose, onMaskBlocked, submitting]);
 
   const handleGuardDiscard = useCallback(() => {
     setGuardOpen(false);
@@ -112,17 +123,41 @@ export function OmniDrawerForm({
     if (!open || guardOpen) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        handleAttemptClose();
+      if (event.key !== "Escape" || event.defaultPrevented || submitting) return;
+      const target = event.target as HTMLElement | null;
+      const panel = panelRef.current;
+      // 若焦点位于上层叠加弹窗（如确认 Modal / 守卫 AlertDialog），交由上层弹窗处理
+      if (
+        target &&
+        panel &&
+        !panel.contains(target) &&
+        target.closest?.('[role="dialog"], [role="alertdialog"], .semi-modal, .oui-guard-layer')
+      ) {
+        return;
       }
+      // 若页面中存在打开的守卫弹窗，交由守卫弹窗处理
+      if (document.querySelector(".oui-guard-layer.is-open")) {
+        return;
+      }
+      // 若焦点位于弹层内，或抽屉内存在展开态下拉/日历/选人浮层，优先让子浮层关闭
+      if (
+        target?.closest?.(
+          '.oui-portal, [role="listbox"], [role="menu"], [aria-expanded="true"], .semi-select-dropdown, .semi-datepicker-dropdown, .semi-popover-wrapper',
+        ) ||
+        panel?.querySelector('[aria-expanded="true"]')
+      ) {
+        return;
+      }
+      event.preventDefault();
+      handleAttemptClose();
     };
 
-    document.addEventListener("keydown", handleKeyDown);
+    // 使用捕获阶段监听，防止 Semi Popover 在关闭态触发器上对 Escape 调用 stopPropagation() 吞掉抽屉关闭快捷键
+    document.addEventListener("keydown", handleKeyDown, true);
     return () => {
-      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("keydown", handleKeyDown, true);
     };
-  }, [guardOpen, handleAttemptClose, open]);
+  }, [guardOpen, handleAttemptClose, open, submitting]);
 
   const formConfig = useMemo(
     () => ({ size, slotVariant, labelAlign }),
@@ -155,6 +190,7 @@ export function OmniDrawerForm({
           onClick={handleMaskClick}
         />
         <div
+          ref={panelRef}
           className={["oui-root", "oui-drawer-panel", className ?? ""]
             .filter(Boolean)
             .join(" ")}
@@ -178,6 +214,7 @@ export function OmniDrawerForm({
               type="button"
               className="oui-drawer-close"
               aria-label="关闭抽屉"
+              disabled={submitting}
               onClick={handleAttemptClose}
             >
               <span aria-hidden="true" style={{ display: "inline-flex" }}>
@@ -186,7 +223,7 @@ export function OmniDrawerForm({
             </button>
           </div>
 
-          <div className="oui-drawer-body">
+          <div className="oui-drawer-body" inert={submitting || undefined}>
             {floatingBanner && (
               <OmniFormFloatingStack>{floatingBanner}</OmniFormFloatingStack>
             )}
@@ -203,7 +240,7 @@ export function OmniDrawerForm({
                 <span>
                   {dirty
                     ? (dirtyText ?? "有未保存改动 · 点击遮罩已锁定防误关")
-                    : (cleanText ?? "未改动 · 点击遮罩可直接关闭")}
+                    : (cleanText ?? (maskClosable ? "未改动 · 点击遮罩可直接关闭" : "未改动 · 请通过取消或右上角关闭"))}
                 </span>
               </div>
               <div className="oui-footer-actions">
@@ -220,7 +257,7 @@ export function OmniDrawerForm({
                   <button
                     type="button"
                     className="oui-btn is-primary"
-                    disabled={submitting}
+                    disabled={submitting || submitDisabled}
                     onClick={onSubmit}
                   >
                     {submitting && (
@@ -313,6 +350,7 @@ export function OmniLookupInput(props: OmniLookupInputProps) {
     onChange,
     placeholder = "请输入主体名称或编码并检索",
     actionLabel = "检索",
+    actionDisabled = false,
     loading = false,
     candidates = [],
     selectedCandidateId,
@@ -324,7 +362,9 @@ export function OmniLookupInput(props: OmniLookupInputProps) {
     clearable = true,
     onClear,
     verifiedSummary,
+    candidatesAriaLabel = "主体候选列表",
     unverifiedHint,
+    unverifiedExtra,
     emptyActionLabel,
     id,
     name,
@@ -364,7 +404,8 @@ export function OmniLookupInput(props: OmniLookupInputProps) {
   const measureCandidateWidth = useCallback(() => {
     const el = shellRef.current;
     if (!el) return;
-    const width = el.clientWidth || Math.round(el.getBoundingClientRect().width);
+    const width =
+      el.offsetWidth || el.clientWidth || Math.round(el.getBoundingClientRect().width);
     if (width > 0) {
       setCandidateWidth(width);
     }
@@ -373,7 +414,8 @@ export function OmniLookupInput(props: OmniLookupInputProps) {
   const measureDetailWidth = useCallback(() => {
     const el = regBarRef.current ?? shellRef.current;
     if (!el) return;
-    const width = el.clientWidth || Math.round(el.getBoundingClientRect().width);
+    const width =
+      el.offsetWidth || el.clientWidth || Math.round(el.getBoundingClientRect().width);
     if (width > 0) {
       setDetailWidth(width);
     }
@@ -425,12 +467,13 @@ export function OmniLookupInput(props: OmniLookupInputProps) {
   );
 
   const handleTriggerSearch = useCallback(() => {
-    if (isDisabled || loading) return;
+    if (isDisabled || actionDisabled || loading) return;
     setDetailOpen(false);
     measureCandidateWidth();
     setCandidatesOpen(true);
     onSearch?.(currentValue.trim());
   }, [
+    actionDisabled,
     currentValue,
     isDisabled,
     loading,
@@ -471,7 +514,7 @@ export function OmniLookupInput(props: OmniLookupInputProps) {
               (loading ? "正在检索..." : `匹配 ${candidates.length} 条`)}
           </span>
         </div>
-        <div className="oui-reg-list" role="listbox" aria-label="主体候选列表">
+        <div className="oui-reg-list" role="listbox" aria-label={candidatesAriaLabel}>
           {loading ? (
             <div className="oui-reg-empty">
               <IconLoading spin size="small" />
@@ -539,7 +582,12 @@ export function OmniLookupInput(props: OmniLookupInputProps) {
   );
 
   const detailFields = verifiedSummary?.detailFields ?? [];
-  const hasDetailPopover = Boolean(verifiedSummary && detailFields.length > 0);
+  const hasDetailPopover = Boolean(
+    verifiedSummary &&
+      (detailFields.length > 0 ||
+        verifiedSummary.detailFooter ||
+        verifiedSummary.onRefreshDetail),
+  );
 
   const detailPanel = hasDetailPopover && verifiedSummary ? (
     <div
@@ -575,24 +623,27 @@ export function OmniLookupInput(props: OmniLookupInputProps) {
               className="oui-reg-link-btn is-muted"
               onClick={() => setDetailOpen(false)}
             >
-              关闭
+              {verifiedSummary.closeDetailLabel ?? "关闭"}
             </button>
           </div>
         </div>
         <div className="oui-reg-pop-body">
-          <dl className="oui-reg-dl">
-            {detailFields.map((field, idx) => (
-              <div
-                key={`${field.label}-${idx}`}
-                className={`oui-reg-dl-row${field.wide ? " is-wide" : ""}`}
-              >
-                <dt>{field.label}</dt>
-                <dd className={field.mono ? "is-mono" : undefined}>
-                  {field.value ?? "—"}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          {detailFields.length > 0 && (
+            <dl className="oui-reg-dl">
+              {detailFields.map((field, idx) => (
+                <div
+                  key={`${field.label}-${idx}`}
+                  className={`oui-reg-dl-row${field.wide ? " is-wide" : ""}`}
+                >
+                  <dt>{field.label}</dt>
+                  <dd className={field.mono ? "is-mono" : undefined}>
+                    {field.value ?? "—"}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          {verifiedSummary.detailFooter}
         </div>
       </div>
     </div>
@@ -642,7 +693,7 @@ export function OmniLookupInput(props: OmniLookupInputProps) {
           <button
             type="button"
             className="oui-reg-link"
-            disabled={isDisabled || loading}
+            disabled={isDisabled || actionDisabled || loading}
             onClick={(e) => {
               e.stopPropagation();
               handleTriggerSearch();
@@ -675,10 +726,11 @@ export function OmniLookupInput(props: OmniLookupInputProps) {
           </span>
         </div>
         <div className="oui-reg-bar-actions">
+          {unverifiedExtra}
           <button
             type="button"
             className="oui-reg-link"
-            disabled={isDisabled || loading}
+            disabled={isDisabled || actionDisabled || loading}
             onClick={(e) => {
               e.stopPropagation();
               handleTriggerSearch();
@@ -734,7 +786,6 @@ export function OmniLookupInput(props: OmniLookupInputProps) {
             readOnly={readOnly}
             open={isCandidatesOpen}
             shellRef={shellRef}
-            aria-label={resolvedAriaLabel}
           >
             <div className="oui-shell-control">
               <Input
@@ -763,7 +814,7 @@ export function OmniLookupInput(props: OmniLookupInputProps) {
             <button
               type="button"
               className="oui-suffix-action"
-              disabled={isDisabled || loading}
+              disabled={isDisabled || actionDisabled || loading}
               onClick={(e) => {
                 e.stopPropagation();
                 handleTriggerSearch();

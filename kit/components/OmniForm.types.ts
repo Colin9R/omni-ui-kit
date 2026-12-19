@@ -147,6 +147,8 @@ export interface OmniFormPageProps {
   cleanText?: ReactNode;
   /** 提交中状态 */
   submitting?: boolean;
+  /** 禁用提交与暂存按钮（不影响取消，例如存在业务冲突阻断时） */
+  submitDisabled?: boolean;
   /** 主提交按钮文案，默认「保存」 */
   submitLabel?: string;
   /** 取消按钮文案，默认「取消」 */
@@ -260,6 +262,8 @@ export interface OmniDrawerFormProps {
   cleanText?: ReactNode;
   /** 提交中状态 */
   submitting?: boolean;
+  /** 禁用提交与暂存按钮（不影响取消，例如存在业务冲突阻断时） */
+  submitDisabled?: boolean;
   /** 主提交按钮文案，默认「保存」 */
   submitLabel?: string;
   /** 取消按钮文案，默认「取消」 */
@@ -272,6 +276,8 @@ export interface OmniDrawerFormProps {
   floatingBanner?: ReactNode;
   /** 脏态尝试关闭时是否弹出内置未保存守卫，默认 true */
   guardOnClose?: boolean;
+  /** 点击遮罩是否允许在非脏态直接关闭，默认 true；设为 false 时任何状态点遮罩均不关闭 */
+  maskClosable?: boolean;
   /** 脏态点击遮罩时的回调（若传入则优先回调且阻止关闭；未传时若 guardOnClose 为 true 则弹出守卫） */
   onMaskBlocked?: () => void;
   /** 守卫弹窗自定义正文 */
@@ -348,10 +354,14 @@ export interface OmniLookupVerifiedSummary {
   detailTitle?: string;
   /** 详情 Popover 内刷新回调 */
   onRefreshDetail?: () => void;
+  /** 详情 Popover 内自定义扩展区（如刷新预览与确认更新） */
+  detailFooter?: ReactNode;
   /** 详情 Popover 刷新按钮文案，默认「刷新信息」 */
   refreshDetailLabel?: string;
   /** 摘要条查看详情按钮文案，默认「查看详情」 */
   viewDetailLabel?: string;
+  /** 详情 Popover 关闭按钮文案，默认「关闭」 */
+  closeDetailLabel?: string;
   /** 摘要条重选候选按钮文案，默认「重选候选」 */
   reselectLabel?: string;
   /** 清除核验关联回调 */
@@ -372,6 +382,8 @@ export interface OmniLookupInputProps extends OmniFieldBaseProps {
   placeholder?: string;
   /** 右侧融合动作按钮文案，默认「检索」 */
   actionLabel?: string;
+  /** 仅禁用右侧检索按钮（如上游未接入时保留输入框可编辑但禁止触发检索） */
+  actionDisabled?: boolean;
   /** 检索加载态 */
   loading?: boolean;
   /** 候选条目列表 */
@@ -394,8 +406,12 @@ export interface OmniLookupInputProps extends OmniFieldBaseProps {
   onClear?: () => void;
   /** 已核验摘要条配置（null 渲染未核验虚线提示条；undefined 不渲染摘要条） */
   verifiedSummary?: OmniLookupVerifiedSummary | null;
+  /** 候选浮层列表 aria-label，默认「主体候选列表」 */
+  candidatesAriaLabel?: string;
   /** 未核验虚线提示文案 */
   unverifiedHint?: ReactNode;
+  /** 未核验态右侧附加操作（如编辑态刷新工商信息） */
+  unverifiedExtra?: ReactNode;
   /** 未核验状态右侧按钮文案（默认沿用 actionLabel） */
   emptyActionLabel?: string;
   /** 输入框原生 id */

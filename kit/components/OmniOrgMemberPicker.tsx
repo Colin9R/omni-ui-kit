@@ -17,6 +17,7 @@ import {
   type MouseEvent,
   type ReactNode,
 } from "react";
+import { useOmniFormConfig } from "./OmniFormBanners";
 import type {
   OmniAvatarTone,
   OmniFieldBaseProps,
@@ -60,6 +61,8 @@ export interface OmniOrgMemberPickerProps extends OmniFieldBaseProps {
   defaultExpandedDepartmentIds?: string[];
   /** dept-and-user 模式下自定义某部门是否允许勾选（默认全部允许） */
   isDepartmentSelectable?: (department: OmniOrgDepartment, depth: number) => boolean;
+  /** 单选态当已选成员不在当前组织树时的兜底展示名称 */
+  fallbackSelectedLabel?: string;
 }
 
 interface IndexedMember extends OmniOrgMember {
@@ -211,9 +214,9 @@ function getDeptBreadcrumbs(
 export function OmniOrgMemberPicker({
   label,
   required = false,
-  size = "md",
-  slotVariant = "clean",
-  labelAlign = "auto",
+  size: propSize,
+  slotVariant: propSlotVariant,
+  labelAlign: propLabelAlign,
   error,
   help,
   disabled = false,
@@ -237,7 +240,12 @@ export function OmniOrgMemberPicker({
   defaultActiveDepartmentId,
   defaultExpandedDepartmentIds,
   isDepartmentSelectable,
+  fallbackSelectedLabel,
 }: OmniOrgMemberPickerProps) {
+  const formConfig = useOmniFormConfig();
+  const size = propSize ?? formConfig.size ?? "md";
+  const slotVariant = propSlotVariant ?? formConfig.slotVariant ?? "clean";
+  const labelAlign = propLabelAlign ?? formConfig.labelAlign ?? "auto";
   const isControlled = value !== undefined;
   const [innerValue, setInnerValue] = useState<OmniOrgSelectionValue>(() =>
     normalizeValue(defaultValue),
@@ -343,6 +351,33 @@ export function OmniOrgMemberPicker({
     orgIndex.parentMap,
     resolveInitialDeptId,
     selectionMode,
+  ]);
+
+  useEffect(() => {
+    if (!open || departments.length === 0) return;
+    if (activeDeptId && orgIndex.deptMap.has(activeDeptId)) return;
+    const initialDept = resolveInitialDeptId();
+    if (!initialDept) return;
+    setActiveDeptId(initialDept);
+    setExpandedDeptIds((prev) => {
+      const next = new Set(prev);
+      for (const id of defaultExpandedDepartmentIds ?? orgIndex.allBranchDeptIds) {
+        next.add(id);
+      }
+      for (const crumb of getDeptBreadcrumbs(initialDept, orgIndex.deptMap, orgIndex.parentMap)) {
+        next.add(crumb.id);
+      }
+      return next;
+    });
+  }, [
+    activeDeptId,
+    defaultExpandedDepartmentIds,
+    departments.length,
+    open,
+    orgIndex.allBranchDeptIds,
+    orgIndex.deptMap,
+    orgIndex.parentMap,
+    resolveInitialDeptId,
   ]);
 
   const closePicker = useCallback(() => {
@@ -583,10 +618,14 @@ export function OmniOrgMemberPicker({
     }
     for (const memberId of currentValue.memberIds) {
       const m = orgIndex.memberMap.get(memberId);
-      if (m) chips.push({ kind: "user", id: memberId, label: m.name });
+      if (m) {
+        chips.push({ kind: "user", id: memberId, label: m.name });
+      } else if (fallbackSelectedLabel) {
+        chips.push({ kind: "user", id: memberId, label: fallbackSelectedLabel });
+      }
     }
     return chips;
-  }, [currentValue.departmentIds, currentValue.memberIds, orgIndex.deptMap, orgIndex.memberMap, selectionMode]);
+  }, [currentValue.departmentIds, currentValue.memberIds, fallbackSelectedLabel, orgIndex.deptMap, orgIndex.memberMap, selectionMode]);
 
   const singleSelectedMember = useMemo(() => {
     if (isMulti) return undefined;
@@ -594,7 +633,9 @@ export function OmniOrgMemberPicker({
     return uid ? orgIndex.memberMap.get(uid) : undefined;
   }, [currentValue.memberIds, isMulti, orgIndex.memberMap]);
 
-  const hasValue = isMulti ? selectedChips.length > 0 : Boolean(singleSelectedMember);
+  const hasValue = isMulti
+    ? selectedChips.length > 0
+    : Boolean(singleSelectedMember || (currentValue.memberIds.length > 0 && fallbackSelectedLabel));
 
   const visibleChips =
     tagLayout === "collapse" && maxTagCount !== undefined && selectedChips.length > maxTagCount
@@ -649,6 +690,8 @@ export function OmniOrgMemberPicker({
                 <span className="oui-value-sub">· {singleSelectedMember.deptName}</span>
               </span>
             </>
+          ) : currentValue.memberIds.length > 0 && fallbackSelectedLabel ? (
+            <span className="oui-value-text">{fallbackSelectedLabel}</span>
           ) : (
             <span className="oui-value-text is-placeholder">{resolvedPlaceholder}</span>
           )}
@@ -788,7 +831,11 @@ export function OmniOrgMemberPicker({
             )}
           </div>
 
-          <div className="oui-org-member-list">
+          <div
+            className="oui-org-member-list"
+            role="listbox"
+            aria-label={typeof label === "string" ? `${label}成员列表` : "成员列表"}
+          >
             {visibleMembers.length === 0 ? (
               <div className="oui-empty">未找到匹配成员</div>
             ) : (
@@ -799,6 +846,8 @@ export function OmniOrgMemberPicker({
                 return (
                   <div
                     key={member.id}
+                    role="option"
+                    aria-selected={isSelected}
                     className={`oui-member-row${isSelected ? " is-selected" : ""}`}
                     onClick={() => handleSelectMember(member)}
                   >

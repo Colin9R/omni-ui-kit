@@ -139,6 +139,8 @@ export interface OmniImageUploadProps {
   /** 可选清除回调 */
   onClear?: () => void;
   clearAriaLabel?: string;
+  /** 可选附加到图片瓦片按钮的业务兼容类名 */
+  tileClassName?: string;
   className?: string;
   style?: CSSProperties;
 }
@@ -733,6 +735,7 @@ export function OmniImageUpload({
   onSelectFile,
   onClear,
   clearAriaLabel,
+  tileClassName,
   className,
   style,
 }: OmniImageUploadProps) {
@@ -762,6 +765,7 @@ export function OmniImageUpload({
           type="button"
           className={[
             "oui-upload-image-tile",
+            tileClassName ?? "",
             value ? "has-value" : "",
             dragActive ? "is-drag-over" : "",
             error ? "is-error" : "",

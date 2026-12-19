@@ -1292,6 +1292,7 @@
   width: var(--oui-drawer-width, 560px) !important;
   max-width: 100% !important;
   height: 100% !important;
+  border-radius: 0 !important;
   background: var(--oui-surface, #ffffff) !important;
   box-shadow: -8px 0 28px rgba(16, 42, 67, 0.16) !important;
   display: flex !important;

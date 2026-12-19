@@ -125,6 +125,7 @@ export function OmniFormPage({
   onCancel,
   onSaveDraft,
   footerExtra,
+  hideHeader = false,
   hideFooter = false,
   slotVariant = "clean",
   labelAlign = "auto",
@@ -334,17 +335,19 @@ export function OmniFormPage({
         data-oui-slot={slotVariant}
         data-oui-align={labelAlign}
       >
-        <header className="oui-form-header">
-          <div className="oui-form-header-left">
-            <h1 className="oui-form-title">{title}</h1>
-            {codeBadge !== undefined && codeBadge !== null && (
-              <span className="oui-code-pill">{codeBadge}</span>
+        {!hideHeader && (
+          <header className="oui-form-header">
+            <div className="oui-form-header-left">
+              <h1 className="oui-form-title">{title}</h1>
+              {codeBadge !== undefined && codeBadge !== null && (
+                <span className="oui-code-pill">{codeBadge}</span>
+              )}
+            </div>
+            {headerExtra && (
+              <div className="oui-form-header-right">{headerExtra}</div>
             )}
-          </div>
-          {headerExtra && (
-            <div className="oui-form-header-right">{headerExtra}</div>
-          )}
-        </header>
+          </header>
+        )}
 
         <div
           className={`oui-form-layout${hasRail ? "" : " is-single-col"}`}

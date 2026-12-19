@@ -163,6 +163,8 @@ export interface OmniFormPageProps {
   onSaveDraft?: () => void;
   /** 底栏右侧附加内容 */
   footerExtra?: ReactNode;
+  /** 隐藏顶部标题栏（由外部工作区头部承接时启用），默认 false */
+  hideHeader?: boolean;
   /** 隐藏底部吸底保存栏，默认 false */
   hideFooter?: boolean;
   /** 前置标签槽风格，默认 "clean" */

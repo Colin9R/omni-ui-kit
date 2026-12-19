@@ -246,7 +246,9 @@ export interface OmniDrawerFormProps {
   title: ReactNode;
   /** 标题右侧徽标（如规格提示） */
   subtitleBadge?: ReactNode;
-  /** 抽屉宽度，默认 560 (px) */
+  /** 标题下方一句话业务说明/提示（替代正文内散乱裸文本） */
+  description?: ReactNode;
+  /** 抽屉宽度，默认 560 (px)；含明细子表的宽表单抽屉可使用 720-960 (px) 并配 size="md" */
   width?: number | string;
   /** 控件高度档位，默认 "lg" (34px) */
   size?: OmniSize;
@@ -266,8 +268,16 @@ export interface OmniDrawerFormProps {
   submitDisabled?: boolean;
   /** 主提交按钮文案，默认「保存」 */
   submitLabel?: string;
+  /** 主提交按钮无障碍名称（默认与 submitLabel 一致） */
+  submitAriaLabel?: string;
   /** 取消按钮文案，默认「取消」 */
   cancelLabel?: string;
+  /** 取消按钮无障碍名称 */
+  cancelAriaLabel?: string;
+  /** 禁用取消按钮（如文件上传或提交锁定态） */
+  cancelDisabled?: boolean;
+  /** 抽屉容器无障碍名称（默认取字符串 title） */
+  dialogAriaLabel?: string;
   /** 关闭抽屉回调 */
   onClose: () => void;
   /** 提交表单回调 */
@@ -297,6 +307,8 @@ export interface OmniDrawerSectionProps {
   index?: string;
   /** 分区标题 */
   title: ReactNode;
+  /** 分区简要说明（可选） */
+  description?: ReactNode;
   /** 分区标题右侧扩展区 */
   extra?: ReactNode;
   /** 栅格列数：1 | 2（默认） */

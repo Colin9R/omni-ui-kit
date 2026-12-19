@@ -53,6 +53,7 @@ export function OmniDrawerForm({
   open,
   title,
   subtitleBadge,
+  description,
   width = 560,
   size = "lg",
   slotVariant = "clean",
@@ -63,7 +64,11 @@ export function OmniDrawerForm({
   submitting = false,
   submitDisabled = false,
   submitLabel = "保存",
+  submitAriaLabel,
   cancelLabel = "取消",
+  cancelAriaLabel,
+  cancelDisabled = false,
+  dialogAriaLabel,
   onClose,
   onSubmit,
   floatingBanner,
@@ -87,16 +92,16 @@ export function OmniDrawerForm({
   }, [open]);
 
   const handleAttemptClose = useCallback(() => {
-    if (submitting) return;
+    if (submitting || cancelDisabled) return;
     if (dirty && guardOnClose) {
       setGuardOpen(true);
       return;
     }
     onClose();
-  }, [dirty, guardOnClose, onClose, submitting]);
+  }, [cancelDisabled, dirty, guardOnClose, onClose, submitting]);
 
   const handleMaskClick = useCallback(() => {
-    if (submitting) return;
+    if (submitting || cancelDisabled) return;
     if (!maskClosable) {
       if (dirty && onMaskBlocked) {
         onMaskBlocked();
@@ -112,7 +117,7 @@ export function OmniDrawerForm({
       return;
     }
     onClose();
-  }, [dirty, guardOnClose, maskClosable, onClose, onMaskBlocked, submitting]);
+  }, [cancelDisabled, dirty, guardOnClose, maskClosable, onClose, onMaskBlocked, submitting]);
 
   const handleGuardDiscard = useCallback(() => {
     setGuardOpen(false);
@@ -200,21 +205,26 @@ export function OmniDrawerForm({
           data-oui-align={labelAlign}
           role="dialog"
           aria-modal="true"
-          aria-label={typeof title === "string" ? title : "抽屉表单"}
+          aria-label={dialogAriaLabel ?? (typeof title === "string" ? title : "抽屉表单")}
           style={panelStyle}
         >
           <div className="oui-drawer-head">
-            <div className="oui-drawer-head-left">
-              <h2 className="oui-drawer-title">{title}</h2>
-              {subtitleBadge !== undefined && subtitleBadge !== null && (
-                <span className="oui-code-pill">{subtitleBadge}</span>
+            <div className="oui-drawer-head-main">
+              <div className="oui-drawer-head-left">
+                <h2 className="oui-drawer-title">{title}</h2>
+                {subtitleBadge !== undefined && subtitleBadge !== null && (
+                  <span className="oui-code-pill">{subtitleBadge}</span>
+                )}
+              </div>
+              {description !== undefined && description !== null && (
+                <div className="oui-drawer-desc">{description}</div>
               )}
             </div>
             <button
               type="button"
               className="oui-drawer-close"
               aria-label="关闭抽屉"
-              disabled={submitting}
+              disabled={submitting || cancelDisabled}
               onClick={handleAttemptClose}
             >
               <span aria-hidden="true" style={{ display: "inline-flex" }}>
@@ -248,7 +258,8 @@ export function OmniDrawerForm({
                 <button
                   type="button"
                   className="oui-btn"
-                  disabled={submitting}
+                  aria-label={cancelAriaLabel}
+                  disabled={submitting || cancelDisabled}
                   onClick={handleAttemptClose}
                 >
                   {cancelLabel}
@@ -257,6 +268,7 @@ export function OmniDrawerForm({
                   <button
                     type="button"
                     className="oui-btn is-primary"
+                    aria-label={submitAriaLabel}
                     disabled={submitting || submitDisabled}
                     onClick={onSubmit}
                   >
@@ -295,6 +307,7 @@ export function OmniDrawerForm({
 export function OmniDrawerSection({
   index,
   title,
+  description,
   extra,
   columns = 2,
   children,
@@ -313,6 +326,9 @@ export function OmniDrawerSection({
         <strong>{title}</strong>
         {extra && <span className="oui-drawer-sec-extra">{extra}</span>}
       </div>
+      {description !== undefined && description !== null && (
+        <div className="oui-drawer-sec-desc">{description}</div>
+      )}
       <div
         className={`oui-drawer-grid${columns === 1 ? " is-cols-1" : ""}`}
       >

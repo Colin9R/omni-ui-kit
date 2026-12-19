@@ -525,12 +525,13 @@ describe("omni-form-suite 四层防污染装甲与交互契约测试", () => {
           open
           title="快速写跟进"
           subtitleBadge="560px 页签内抽屉"
+          description="补充拜访纪要与下次回访计划，提交后同步客户动态"
           dirty={false}
           onClose={onClose}
           onSubmit={onSubmit}
           floatingBanner={<OmniFormErrorBanner message="请补齐必填项" />}
         >
-          <OmniDrawerSection index="01" title="跟进记录">
+          <OmniDrawerSection index="01" title="跟进记录" description="填写本次沟通要点">
             <OmniInput label="跟进主题" size="lg" defaultValue="样品温升评审" />
           </OmniDrawerSection>
         </OmniDrawerForm>

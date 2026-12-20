@@ -669,4 +669,27 @@ describe("omni-ui-kit 四层防污染装甲与交互契约测试", () => {
     expect(container.querySelectorAll(".oui-textarea-count")).toHaveLength(1);
     expect(container.querySelectorAll(".semi-input-textarea-counter")).toHaveLength(0);
   });
+
+  it("React 19 DOM 属性合规契约：OmniInputNumber 渲染不得输出 Invalid DOM property 'autofocus' 报错", () => {
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const { container } = render(
+        <div>
+          <OmniInputNumber label="预计金额" aria-label="预计金额" defaultValue={100} />
+          <OmniInputNumber label="排序号" aria-label="排序号" autoFocus defaultValue={1} />
+        </div>,
+      );
+      const inputs = container.querySelectorAll("input");
+      expect(inputs.length).toBeGreaterThanOrEqual(2);
+      for (const input of Array.from(inputs)) {
+        expect(input.hasAttribute("autofocus")).toBe(false);
+      }
+      const offendingCalls = errorSpy.mock.calls.filter((args) =>
+        args.some((arg) => /Invalid DOM property|autofocus/i.test(String(arg))),
+      );
+      expect(offendingCalls).toEqual([]);
+    } finally {
+      errorSpy.mockRestore();
+    }
+  });
 });

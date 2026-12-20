@@ -266,7 +266,7 @@ export function OmniInputNumber(props: OmniInputNumberProps) {
           innerButtons={innerButtons}
           disabled={disabled}
           readonly={readOnly}
-          autofocus={autoFocus}
+          autoFocus={autoFocus}
           showClear={clearable && !disabled && !readOnly}
           clearIcon={<IconClear size="small" />}
           suffix={

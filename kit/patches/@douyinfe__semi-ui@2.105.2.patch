@@ -1,18 +1,19 @@
 diff --git a/lib/cjs/_utils/dropdownWidth.js b/lib/cjs/_utils/dropdownWidth.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..171ff537ae7ca31e647b1a3c2ad0e41d7a786064
+index 0000000000000000000000000000000000000000..31dc45be7f953574e86dcd6da45627d8f24e1059
 --- /dev/null
 +++ b/lib/cjs/_utils/dropdownWidth.js
-@@ -0,0 +1,11 @@
+@@ -0,0 +1,12 @@
 +"use strict";
 +
 +exports.getPopupTriggerWidth = getPopupTriggerWidth;
-+const { getElementZoom } = require("@douyinfe/semi-foundation/lib/cjs/utils/dom");
 +
 +function getPopupTriggerWidth(trigger, getPopupContainer) {
 +  if (trigger) {
 +    const container = getPopupContainer ? getPopupContainer() : trigger.ownerDocument.body;
-+    return trigger.getBoundingClientRect().width / getElementZoom(container);
++    // Older engines expose the root zoom only through computed style.
++    const zoom = container.currentCSSZoom || parseFloat(getComputedStyle(container.ownerDocument.documentElement).zoom) || 1;
++    return trigger.getBoundingClientRect().width / zoom;
 +  }
 +}
 diff --git a/lib/cjs/autoComplete/index.js b/lib/cjs/autoComplete/index.js
@@ -49,7 +50,7 @@ index 55796ffd4e176e551a754a4644247de648d58230..26f648dba6733334fea8150f94dc6f5a
    'aria-label': _propTypes.default.string,
    'aria-labelledby': _propTypes.default.string,
 diff --git a/lib/cjs/cascader/index.js b/lib/cjs/cascader/index.js
-index 02d4af7697679b30c3e59889b444052c3789abad..4c0f166aa18c2175766d3600e78ac68920fa49a9 100644
+index 8cc446ce8ac6dafe4ec5aa030332f90bda0cba02..485a65fb7dde89aa5d171eaadb58e9beb9d47447 100644
 --- a/lib/cjs/cascader/index.js
 +++ b/lib/cjs/cascader/index.js
 @@ -4,6 +4,7 @@ Object.defineProperty(exports, "__esModule", {
@@ -60,7 +61,7 @@ index 02d4af7697679b30c3e59889b444052c3789abad..4c0f166aa18c2175766d3600e78ac689
  var _isObject2 = _interopRequireDefault(require("lodash/isObject"));
  var _noop2 = _interopRequireDefault(require("lodash/noop"));
  var _isNumber2 = _interopRequireDefault(require("lodash/isNumber"));
-@@ -607,10 +608,7 @@ class Cascader extends _baseComponent.default {
+@@ -608,10 +609,7 @@ class Cascader extends _baseComponent.default {
            emptyContentMinWidth: minWidth
          });
        },
@@ -73,7 +74,7 @@ index 02d4af7697679b30c3e59889b444052c3789abad..4c0f166aa18c2175766d3600e78ac689
          this.setState(Object.assign({}, states));
        },
 diff --git a/lib/cjs/select/index.js b/lib/cjs/select/index.js
-index 8ae5f889514b506e06dbe6235b0b4589e4190b9e..d1af32893371c3920df43d21e4fe465cc0a819dc 100644
+index 11ed29196479b1f61c45ae8530cfff416d9f461c..f44eea98ac8b855fd46c6bef413804ecdf16a084 100644
 --- a/lib/cjs/select/index.js
 +++ b/lib/cjs/select/index.js
 @@ -4,6 +4,7 @@ Object.defineProperty(exports, "__esModule", {
@@ -94,7 +95,7 @@ index 8ae5f889514b506e06dbe6235b0b4589e4190b9e..d1af32893371c3920df43d21e4fe465c
  // Notes: Use the label of the option as the identifier, that is, the option in Select, the value is allowed to be the same, but the label must be unique
  class Select extends _baseComponent.default {
    constructor(props) {
-@@ -283,10 +287,7 @@ class Select extends _baseComponent.default {
+@@ -282,10 +286,7 @@ class Select extends _baseComponent.default {
            isOpen: false
          });
        },
@@ -106,7 +107,7 @@ index 8ae5f889514b506e06dbe6235b0b4589e4190b9e..d1af32893371c3920df43d21e4fe465c
        setOptionWrapperWidth: width => {
          this.setState({
            dropdownMinWidth: width
-@@ -718,7 +719,7 @@ class Select extends _baseComponent.default {
+@@ -719,7 +720,7 @@ class Select extends _baseComponent.default {
        listContent = this.renderVirtualizeList(visibleOptions);
      }
      const style = Object.assign({
@@ -115,7 +116,7 @@ index 8ae5f889514b506e06dbe6235b0b4589e4190b9e..d1af32893371c3920df43d21e4fe465c
      }, dropdownStyle);
      const optionListCls = (0, _classnames.default)({
        [`${prefixcls}-option-list`]: true,
-@@ -1252,17 +1253,26 @@ class Select extends _baseComponent.default {
+@@ -1256,17 +1257,26 @@ class Select extends _baseComponent.default {
        spacing,
        stopPropagation,
        dropdownMargin,
@@ -145,7 +146,7 @@ index 8ae5f889514b506e06dbe6235b0b4589e4190b9e..d1af32893371c3920df43d21e4fe465c
        motion: motion,
        margin: dropdownMargin,
 diff --git a/lib/cjs/treeSelect/index.js b/lib/cjs/treeSelect/index.js
-index 2eeeca9d4c850ff91ce91612f4db8ba41e6955f0..966641169f1d942f93426c1027860497dc0a99ae 100644
+index 6c3f3f9a3c4f803bff7779ce4707e367881859f3..bc7e624483558600c4723b7cdc401ddb5705e8c6 100644
 --- a/lib/cjs/treeSelect/index.js
 +++ b/lib/cjs/treeSelect/index.js
 @@ -4,6 +4,7 @@ Object.defineProperty(exports, "__esModule", {
@@ -156,7 +157,7 @@ index 2eeeca9d4c850ff91ce91612f4db8ba41e6955f0..966641169f1d942f93426c1027860497
  var _pick2 = _interopRequireDefault(require("lodash/pick"));
  var _isNull2 = _interopRequireDefault(require("lodash/isNull"));
  var _isUndefined2 = _interopRequireDefault(require("lodash/isUndefined"));
-@@ -1174,10 +1175,7 @@ class TreeSelect extends _baseComponent.default {
+@@ -1175,10 +1176,7 @@ class TreeSelect extends _baseComponent.default {
            this.props.onVisibleChange(false);
          });
        },
@@ -170,16 +171,16 @@ index 2eeeca9d4c850ff91ce91612f4db8ba41e6955f0..966641169f1d942f93426c1027860497
            dropdownMinWidth: width
 diff --git a/lib/es/_utils/dropdownWidth.js b/lib/es/_utils/dropdownWidth.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..2c89a51e36e12759bda2b91c0ff84fa3c734b046
+index 0000000000000000000000000000000000000000..009e8dc2480db6a797363e66afcc726f89647bbc
 --- /dev/null
 +++ b/lib/es/_utils/dropdownWidth.js
 @@ -0,0 +1,8 @@
-+import { getElementZoom } from '@douyinfe/semi-foundation/lib/es/utils/dom';
-+
 +export function getPopupTriggerWidth(trigger, getPopupContainer) {
 +  if (trigger) {
 +    const container = getPopupContainer ? getPopupContainer() : trigger.ownerDocument.body;
-+    return trigger.getBoundingClientRect().width / getElementZoom(container);
++    // Older engines expose the root zoom only through computed style.
++    const zoom = container.currentCSSZoom || parseFloat(getComputedStyle(container.ownerDocument.documentElement).zoom) || 1;
++    return trigger.getBoundingClientRect().width / zoom;
 +  }
 +}
 diff --git a/lib/es/autoComplete/index.js b/lib/es/autoComplete/index.js
@@ -213,7 +214,7 @@ index 0e12c460d908218a35137d516da5f6061725f6a5..566168e1c84ae2e8ff861a6c82fb3122
    'aria-label': PropTypes.string,
    'aria-labelledby': PropTypes.string,
 diff --git a/lib/es/cascader/index.js b/lib/es/cascader/index.js
-index 91d1567452223036e955877aef5bcc76d335320e..71da570a4fef283fc5cbd96e6d6194ca21d25e4a 100644
+index b6cee77f6f5791ead14b0c2da96cd2b1aa84f97b..0941569b4611573ecc9e42867f6032c32dce0550 100644
 --- a/lib/es/cascader/index.js
 +++ b/lib/es/cascader/index.js
 @@ -1,3 +1,4 @@
@@ -221,7 +222,7 @@ index 91d1567452223036e955877aef5bcc76d335320e..71da570a4fef283fc5cbd96e6d6194ca
  import _isObject from "lodash/isObject";
  import _noop from "lodash/noop";
  import _isNumber from "lodash/isNumber";
-@@ -598,10 +599,7 @@ class Cascader extends BaseComponent {
+@@ -599,10 +600,7 @@ class Cascader extends BaseComponent {
            emptyContentMinWidth: minWidth
          });
        },
@@ -234,7 +235,7 @@ index 91d1567452223036e955877aef5bcc76d335320e..71da570a4fef283fc5cbd96e6d6194ca
          this.setState(Object.assign({}, states));
        },
 diff --git a/lib/es/select/index.js b/lib/es/select/index.js
-index 86e827a547b3596c4264b06c4074ebfda54d91df..e98c9ee3e6b36acc08f351e1928e07b7d006a2df 100644
+index 8846dff74eeacd9392224076a21ecd77a3b719c1..8b4f30b64bcaf9d89ce8e828ca47ec3b23589f77 100644
 --- a/lib/es/select/index.js
 +++ b/lib/es/select/index.js
 @@ -1,3 +1,4 @@
@@ -252,7 +253,7 @@ index 86e827a547b3596c4264b06c4074ebfda54d91df..e98c9ee3e6b36acc08f351e1928e07b7
  // Notes: Use the label of the option as the identifier, that is, the option in Select, the value is allowed to be the same, but the label must be unique
  class Select extends BaseComponent {
    constructor(props) {
-@@ -274,10 +278,7 @@ class Select extends BaseComponent {
+@@ -273,10 +277,7 @@ class Select extends BaseComponent {
            isOpen: false
          });
        },
@@ -264,7 +265,7 @@ index 86e827a547b3596c4264b06c4074ebfda54d91df..e98c9ee3e6b36acc08f351e1928e07b7
        setOptionWrapperWidth: width => {
          this.setState({
            dropdownMinWidth: width
-@@ -709,7 +710,7 @@ class Select extends BaseComponent {
+@@ -710,7 +711,7 @@ class Select extends BaseComponent {
        listContent = this.renderVirtualizeList(visibleOptions);
      }
      const style = Object.assign({
@@ -273,7 +274,7 @@ index 86e827a547b3596c4264b06c4074ebfda54d91df..e98c9ee3e6b36acc08f351e1928e07b7
      }, dropdownStyle);
      const optionListCls = cls({
        [`${prefixcls}-option-list`]: true,
-@@ -1243,17 +1244,26 @@ class Select extends BaseComponent {
+@@ -1247,17 +1248,26 @@ class Select extends BaseComponent {
        spacing,
        stopPropagation,
        dropdownMargin,
@@ -303,7 +304,7 @@ index 86e827a547b3596c4264b06c4074ebfda54d91df..e98c9ee3e6b36acc08f351e1928e07b7
        motion: motion,
        margin: dropdownMargin,
 diff --git a/lib/es/treeSelect/index.js b/lib/es/treeSelect/index.js
-index f050f6799b8cf2f2bb8c0f9624b2f9e03843c2ab..f3f55a1abac74055fef5fe9d0ab5f5283bc822e6 100644
+index 6b43d0096b798dc362945d27dd3e5ac9683d8563..a7965646e3eb561dec9069a23ffa14b2f356c93f 100644
 --- a/lib/es/treeSelect/index.js
 +++ b/lib/es/treeSelect/index.js
 @@ -1,3 +1,4 @@
@@ -311,7 +312,7 @@ index f050f6799b8cf2f2bb8c0f9624b2f9e03843c2ab..f3f55a1abac74055fef5fe9d0ab5f528
  import _pick from "lodash/pick";
  import _isNull from "lodash/isNull";
  import _isUndefined from "lodash/isUndefined";
-@@ -1165,10 +1166,7 @@ class TreeSelect extends BaseComponent {
+@@ -1166,10 +1167,7 @@ class TreeSelect extends BaseComponent {
            this.props.onVisibleChange(false);
          });
        },

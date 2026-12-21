@@ -621,9 +621,7 @@
 
 .oui-portal[data-oui-portal="1"] .semi-select-option > .semi-select-option-text,
 .oui-portal.oui-select-portal .semi-select-option > .semi-select-option-text {
-  display: flex !important;
-  align-items: center !important;
-  gap: 6px !important;
+  display: block !important;
   min-width: 0 !important;
   margin-left: 0 !important;
   margin-right: 8px !important;

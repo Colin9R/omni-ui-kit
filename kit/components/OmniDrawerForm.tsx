@@ -29,6 +29,7 @@ import {
   OmniUnsavedGuardModal,
   useOmniFormConfig,
 } from "./OmniFormBanners";
+import { useDialogFocus } from "./useDialogFocus";
 
 type SemiPopoverStyle = ComponentProps<typeof Popover>["style"];
 
@@ -83,7 +84,6 @@ export function OmniDrawerForm({
   style,
 }: OmniDrawerFormProps) {
   const [guardOpen, setGuardOpen] = useState(false);
-  const panelRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (!open) {
@@ -124,45 +124,11 @@ export function OmniDrawerForm({
     onClose();
   }, [onClose]);
 
-  useEffect(() => {
-    if (!open || guardOpen) return;
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.defaultPrevented || submitting) return;
-      const target = event.target as HTMLElement | null;
-      const panel = panelRef.current;
-      // 若焦点位于上层叠加弹窗（如确认 Modal / 守卫 AlertDialog），交由上层弹窗处理
-      if (
-        target &&
-        panel &&
-        !panel.contains(target) &&
-        target.closest?.('[role="dialog"], [role="alertdialog"], .semi-modal, .oui-guard-layer')
-      ) {
-        return;
-      }
-      // 若页面中存在打开的守卫弹窗，交由守卫弹窗处理
-      if (document.querySelector(".oui-guard-layer.is-open")) {
-        return;
-      }
-      // 若焦点位于弹层内，或抽屉内存在展开态下拉/日历/选人浮层，优先让子浮层关闭
-      if (
-        target?.closest?.(
-          '.oui-portal, [role="listbox"], [role="menu"], [aria-expanded="true"], .semi-select-dropdown, .semi-datepicker-dropdown, .semi-popover-wrapper',
-        ) ||
-        panel?.querySelector('[aria-expanded="true"]')
-      ) {
-        return;
-      }
-      event.preventDefault();
-      handleAttemptClose();
-    };
-
-    // 使用捕获阶段监听，防止 Semi Popover 在关闭态触发器上对 Escape 调用 stopPropagation() 吞掉抽屉关闭快捷键
-    document.addEventListener("keydown", handleKeyDown, true);
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown, true);
-    };
-  }, [guardOpen, handleAttemptClose, open, submitting]);
+  const dialog = useDialogFocus(
+    open,
+    handleAttemptClose,
+    ".oui-drawer-body input, .oui-drawer-body textarea, .oui-drawer-body [role=combobox]",
+  );
 
   const formConfig = useMemo(
     () => ({ size, slotVariant, labelAlign }),
@@ -192,10 +158,12 @@ export function OmniDrawerForm({
           className="oui-drawer-mask"
           data-testid="oui-drawer-mask"
           aria-hidden="true"
+          onMouseDown={(event) => event.preventDefault()}
           onClick={handleMaskClick}
         />
         <div
-          ref={panelRef}
+          {...dialog}
+          inert={guardOpen || undefined}
           className={["oui-root", "oui-drawer-panel", className ?? ""]
             .filter(Boolean)
             .join(" ")}

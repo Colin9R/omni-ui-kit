@@ -5,7 +5,6 @@ import {
   useMemo,
   useRef,
   useState,
-  type KeyboardEvent,
 } from "react";
 import { Popover } from "@douyinfe/semi-ui";
 import {
@@ -16,6 +15,7 @@ import {
   IconTick,
 } from "@douyinfe/semi-icons";
 import { OmniFieldShell, renderHighlightedText } from "./OmniFieldShell";
+import { focusPickerItem, usePickerKeyboard } from "./usePickerKeyboard";
 import type { OmniFieldBaseProps, OmniSelectOption } from "./types";
 
 export interface OmniMultiSelectProps<V extends string | number = string>
@@ -115,7 +115,6 @@ export function OmniMultiSelect<V extends string | number = string>(
   const [panelWidth, setPanelWidth] = useState<number>(minPanelWidth);
 
   const triggerRef = useRef<HTMLDivElement | null>(null);
-  const searchInputRef = useRef<HTMLInputElement | null>(null);
 
   const selectedValues = useMemo(
     () => (isControlled ? dedupeValues(value ?? []) : innerValues),
@@ -166,7 +165,7 @@ export function OmniMultiSelect<V extends string | number = string>(
   }, [updateOpen]);
 
   const measurePanelWidth = useCallback(() => {
-    const width = triggerRef.current?.clientWidth ?? 0;
+    const width = triggerRef.current?.offsetWidth ?? 0;
     setPanelWidth(Math.max(width, minPanelWidth));
   }, [minPanelWidth]);
 
@@ -180,15 +179,11 @@ export function OmniMultiSelect<V extends string | number = string>(
     return () => window.removeEventListener("resize", onResize);
   }, [measurePanelWidth, open]);
 
-  useEffect(() => {
-    if (!open || !searchable) {
-      return;
-    }
-    const raf = window.requestAnimationFrame(() => {
-      searchInputRef.current?.focus({ preventScroll: true });
-    });
-    return () => window.cancelAnimationFrame(raf);
-  }, [open, searchable]);
+  const keyboard = usePickerKeyboard(triggerRef, open, isDisabled, () => {
+    measurePanelWidth();
+    updateOpen(true);
+  }, closePanel);
+  const pickerLabel = ariaLabel ?? (typeof label === "string" ? label : "多选");
 
   const visibleOptions = useMemo(() => {
     const needle = keyword.trim().toLowerCase();
@@ -256,22 +251,6 @@ export function OmniMultiSelect<V extends string | number = string>(
     commitValues([]);
   };
 
-  const handleShellKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (isDisabled) {
-      return;
-    }
-    if (e.key === "Enter" || e.key === " " || e.key === "ArrowDown") {
-      e.preventDefault();
-      if (!open) {
-        measurePanelWidth();
-        updateOpen(true);
-      }
-    } else if (e.key === "Escape" && open) {
-      e.preventDefault();
-      closePanel();
-    }
-  };
-
   const effectiveMaxTags =
     tagLayout === "collapse" ? (maxTagCount ?? 2) : maxTagCount;
   const displayedValues =
@@ -307,6 +286,8 @@ export function OmniMultiSelect<V extends string | number = string>(
 
   const panelContent = (
     <div
+      {...keyboard.panelProps}
+      aria-label={pickerLabel}
       className="oui-portal"
       data-oui-portal="1"
       data-oui-size={size}
@@ -321,7 +302,7 @@ export function OmniMultiSelect<V extends string | number = string>(
                 style={{ color: "var(--oui-subtle)", flexShrink: 0 }}
               />
               <input
-                ref={searchInputRef}
+                {...keyboard.searchProps}
                 type="text"
                 className="oui-search-input"
                 value={keyword}
@@ -332,12 +313,6 @@ export function OmniMultiSelect<V extends string | number = string>(
                   setKeyword(next);
                   onSearch?.(next);
                 }}
-                onKeyDown={(e) => {
-                  if (e.key === "Escape") {
-                    e.stopPropagation();
-                    closePanel();
-                  }
-                }}
               />
               {keyword && (
                 <button
@@ -346,7 +321,7 @@ export function OmniMultiSelect<V extends string | number = string>(
                   onClick={() => {
                     setKeyword("");
                     onSearch?.("");
-                    searchInputRef.current?.focus();
+                    keyboard.focusSearch();
                   }}
                   style={{
                     border: 0,
@@ -399,13 +374,14 @@ export function OmniMultiSelect<V extends string | number = string>(
           <button
             type="button"
             className={`oui-link-btn${onlySelected ? " is-active" : " is-muted"}`}
+            aria-pressed={onlySelected}
             onClick={() => setOnlySelected((prev) => !prev)}
           >
             已选 {selectedValues.length} 项 · 仅看已选
           </button>
         </div>
 
-        <div className="oui-list" role="listbox" aria-multiselectable="true">
+        <div id={keyboard.listId} aria-label={pickerLabel} className="oui-list" role="listbox" aria-multiselectable="true">
           {visibleOptions.length === 0 ? (
             <div className="oui-empty">{emptyText}</div>
           ) : (
@@ -430,6 +406,7 @@ export function OmniMultiSelect<V extends string | number = string>(
                     <div
                       key={String(opt.value)}
                       role="option"
+                      tabIndex={opt.disabled ? undefined : -1}
                       aria-selected={checked}
                       aria-disabled={opt.disabled || undefined}
                       className={`oui-option-row${checked ? " is-selected" : ""}`}
@@ -486,8 +463,7 @@ export function OmniMultiSelect<V extends string | number = string>(
       spacing={4}
       autoAdjustOverflow
       showArrow={false}
-      closeOnEsc
-      onEscKeyDown={closePanel}
+      {...keyboard.popoverProps}
       rePosKey={`${selectedValues.length}:${tagLayout}`}
       getPopupContainer={getPopupContainer}
       style={{
@@ -498,7 +474,7 @@ export function OmniMultiSelect<V extends string | number = string>(
       }}
       content={panelContent}
     >
-      <div style={{ width: "100%", minWidth: 0 }}>
+      <div tabIndex={-1} style={{ width: "100%", minWidth: 0 }}>
         <OmniFieldShell
           label={label}
           required={required}
@@ -511,7 +487,7 @@ export function OmniMultiSelect<V extends string | number = string>(
           readOnly={readOnly}
           className={className}
           style={style}
-          aria-label={ariaLabel}
+          aria-label={pickerLabel}
           multiline={tagLayout === "wrap" && selectedValues.length > 0}
           interactive={!isDisabled}
           open={open}
@@ -519,7 +495,8 @@ export function OmniMultiSelect<V extends string | number = string>(
           shellRole="combobox"
           shellTabIndex={isDisabled ? -1 : 0}
           ariaExpanded={open}
-          ariaHasPopup="listbox"
+          ariaControls={keyboard.panelId}
+          ariaHasPopup="dialog"
           onShellClick={() => {
             if (isDisabled) {
               return;
@@ -529,7 +506,7 @@ export function OmniMultiSelect<V extends string | number = string>(
             }
             updateOpen(!open);
           }}
-          onShellKeyDown={handleShellKeyDown}
+          onShellKeyDown={keyboard.onTriggerKeyDown}
         >
           {selectedValues.length === 0 ? (
             <div className="oui-value-area">
@@ -569,6 +546,7 @@ export function OmniMultiSelect<V extends string | number = string>(
                         aria-label={`移除 ${text}`}
                         onClick={(e) => {
                           e.stopPropagation();
+                          focusPickerItem(triggerRef.current);
                           removeValue(val);
                         }}
                       >
@@ -593,6 +571,7 @@ export function OmniMultiSelect<V extends string | number = string>(
                 tabIndex={selectedValues.length > 0 ? 0 : -1}
                 onClick={(e) => {
                   e.stopPropagation();
+                  focusPickerItem(triggerRef.current);
                   handleClearAll();
                 }}
               >

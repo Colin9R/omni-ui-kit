@@ -2,9 +2,12 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { StrictMode, useState } from "react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import {
+  OmniDatePicker,
+  OmniDateRangePicker,
   OmniDrawerForm,
   OmniDrawerSection,
   OmniFileUpload,
@@ -15,6 +18,7 @@ import {
   OmniImageWallUpload,
   OmniInput,
   OmniLookupInput,
+  OmniMultiSelect,
   OmniRepeatableCardGroup,
   OmniUnsavedGuardModal,
   type OmniFormErrorItem,
@@ -121,6 +125,15 @@ function extractCssSelectors(cssText: string): string[] {
 
   collectFromBlock(noComments);
   return selectors;
+}
+
+function finishCalendarExit(popup: Element) {
+  // jsdom 29 没有 AnimationEvent，但暴露 WebkitAnimation，React 因此监听带前缀的事件。
+  const eventName = !("AnimationEvent" in window) && "WebkitAnimation" in document.documentElement.style
+    ? "webkitAnimationEnd"
+    : "animationend";
+  fireEvent(popup, new Event(eventName, { bubbles: true }));
+  expect(popup.isConnected).toBe(false);
 }
 
 const SAMPLE_SECTIONS: OmniFormSectionDef[] = [
@@ -512,6 +525,335 @@ describe("omni-form-suite 四层防污染装甲与交互契约测试", () => {
     fireEvent.keyDown(document, { key: "Escape" });
     expect(onStay).toHaveBeenCalledTimes(1);
     expect(onDiscard).not.toHaveBeenCalled();
+  });
+
+  it("抽屉和未保存守卫逐层循环焦点，继续编辑归还来源，放弃后归还外部按钮", () => {
+    function Editor() {
+      const [open, setOpen] = useState(false);
+      const [value, setValue] = useState("");
+      return (
+        <>
+          <button onClick={() => setOpen(true)}>编辑记录</button>
+          <OmniDrawerForm open={open} title="编辑" dirty={Boolean(value)} onClose={() => setOpen(false)}>
+            <input disabled />
+            <div style={{ display: "none" }}><input /></div>
+            <input aria-label="主题" value={value} onChange={e => setValue(e.target.value)} />
+          </OmniDrawerForm>
+          <button>背景按钮</button>
+        </>
+      );
+    }
+    render(<StrictMode><Editor /></StrictMode>);
+    const trigger = screen.getByText("编辑记录");
+    trigger.focus();
+    fireEvent.click(trigger);
+    const field = screen.getByLabelText("主题");
+    const close = screen.getByLabelText("关闭抽屉");
+    const cancel = screen.getByText("取消");
+    expect(document.activeElement).toBe(field);
+    fireEvent.change(field, { target: { value: "询价" } });
+    screen.getByText("背景按钮").focus();
+    expect(document.activeElement).toBe(field);
+    close.focus();
+    fireEvent.keyDown(close, { key: "Tab", shiftKey: true });
+    expect(document.activeElement).toBe(cancel);
+    fireEvent.keyDown(cancel, { key: "Tab" });
+    expect(document.activeElement).toBe(close);
+
+    field.focus();
+    fireEvent.keyDown(field, { key: "Escape", isComposing: true });
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    fireEvent.keyDown(field, { key: "Escape" });
+    const stay = screen.getByText("继续编辑");
+    const discard = screen.getByText("放弃修改");
+    expect(document.activeElement).toBe(stay);
+    fireEvent.keyDown(stay, { key: "Tab", shiftKey: true });
+    expect(document.activeElement).toBe(discard);
+    trigger.focus();
+    expect(document.activeElement).toBe(discard);
+    fireEvent.keyDown(discard, { key: "Tab" });
+    expect(document.activeElement).toBe(stay);
+    fireEvent.keyDown(stay, { key: "Escape" });
+    expect(document.activeElement).toBe(field);
+    expect(screen.getByDisplayValue("询价")).toBe(field);
+
+    cancel.focus();
+    fireEvent.click(cancel);
+    fireEvent.click(screen.getByText("继续编辑"));
+    expect(document.activeElement).toBe(cancel);
+    fireEvent.click(cancel);
+    fireEvent.click(screen.getByText("放弃修改"));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it("保留子字段 autoFocus，抽屉直接卸载也能归还焦点", () => {
+    render(<button>新建记录</button>);
+    const trigger = screen.getByText("新建记录");
+    trigger.focus();
+    const drawer = render(
+      <OmniDrawerForm open title="新建" onClose={vi.fn()}>
+        <input aria-label="名称" />
+        <input aria-label="编号" autoFocus />
+      </OmniDrawerForm>,
+    );
+    expect(document.activeElement).toBe(screen.getByLabelText("编号"));
+    drawer.unmount();
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it("独立守卫重新渲染不重置焦点，卸载时归还原按钮", () => {
+    render(<button>退出页面</button>);
+    const trigger = screen.getByText("退出页面");
+    trigger.focus();
+    const guard = () => <OmniUnsavedGuardModal open onStay={vi.fn()} onDiscard={vi.fn()} />;
+    const view = render(<StrictMode>{guard()}</StrictMode>);
+    expect(document.activeElement).toBe(screen.getByText("继续编辑"));
+    const discard = screen.getByText("放弃修改");
+    discard.focus();
+    view.rerender(<StrictMode>{guard()}</StrictMode>);
+    expect(document.activeElement).toBe(discard);
+    view.unmount();
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it("抽屉只接纳自身多选和日期浮层，Esc 优先交给浮层与更高的 Modal", () => {
+    const onClose = vi.fn();
+    render(
+      <>
+        <OmniDrawerForm open title="编辑" onClose={onClose}>
+          <OmniMultiSelect label="产品" options={[{ value: "motor", label: "电机" }]} />
+          <button data-popupid="calendar" aria-expanded="true">日期</button>
+        </OmniDrawerForm>
+        <div id="calendar" role="dialog"><button>今天</button></div>
+        <div className="oui-portal" data-oui-portal="1" role="dialog"><button>其他页签菜单</button></div>
+      </>,
+    );
+    const picker = screen.getByRole("combobox");
+    picker.focus();
+    fireEvent.keyDown(picker, { key: "Enter" });
+    const search = screen.getByRole("searchbox");
+    expect(document.activeElement).toBe(search);
+    fireEvent.keyDown(search, { key: "Escape" });
+    expect(document.activeElement).toBe(picker);
+    expect(onClose).not.toHaveBeenCalled();
+    screen.getByText("其他页签菜单").focus();
+    expect(document.activeElement).toBe(picker);
+
+    const today = screen.getByText("今天");
+    today.focus();
+    expect(document.activeElement).toBe(today);
+    expect(fireEvent.keyDown(today, { key: "Escape" })).toBe(true);
+    const modal = render(<div role="dialog" aria-modal="true"><button>审批详情</button></div>);
+    const higher = screen.getByText("审批详情");
+    higher.focus();
+    expect(document.activeElement).toBe(higher);
+    expect(fireEvent.keyDown(higher, { key: "Escape" })).toBe(true);
+    expect(onClose).not.toHaveBeenCalled();
+    modal.unmount();
+    picker.focus();
+    fireEvent.keyDown(picker, { key: "Escape" });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("单日期点击展开，Esc 仅收起日历并保留值，再按才退出抽屉", async () => {
+    const onClose = vi.fn();
+    const onChange = vi.fn();
+    const onOpenChange = vi.fn();
+    render(
+      <OmniDrawerForm open title="编辑" onClose={onClose}>
+        <OmniDatePicker label="计划日期" value="2026-12-15" format="yyyy-MM-dd"
+          onChange={onChange} onOpenChange={onOpenChange} />
+      </OmniDrawerForm>,
+    );
+    const input = screen.getByLabelText("计划日期");
+    const trigger = input.closest('[role="combobox"]')!;
+    input.focus();
+    fireEvent.click(input);
+    await waitFor(() => expect(trigger.getAttribute("aria-expanded")).toBe("true"));
+    expect(screen.getByRole("grid")).not.toBeNull();
+    fireEvent.keyDown(input, { key: "Escape", isComposing: true });
+    expect(onOpenChange.mock.calls).toEqual([[true]]);
+    fireEvent.keyDown(input, { key: "Escape" });
+    await waitFor(() => expect(trigger.getAttribute("aria-expanded")).toBe("false"));
+    expect(onOpenChange.mock.calls).toEqual([[true], [false]]);
+    expect(onChange).not.toHaveBeenCalled();
+    expect(screen.getByDisplayValue("2026-12-15")).toBe(input);
+    expect(document.activeElement).toBe(input);
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.keyDown(input, { key: "Escape" });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("点击日历选定日期后焦点回到输入框，外部按下鼠标关闭时不抢焦点", async () => {
+    const onClose = vi.fn();
+    render(
+      <OmniDrawerForm open title="跟进" onClose={onClose}>
+        <input aria-label="主题" />
+        <OmniDatePicker label="计划日期" defaultValue="2026-12-15" format="yyyy-MM-dd" />
+      </OmniDrawerForm>,
+    );
+    const input = screen.getByLabelText("计划日期");
+    const trigger = input.closest('[role="combobox"]')!;
+    const subject = screen.getByLabelText("主题");
+    input.focus();
+    fireEvent.keyDown(input, { key: "ArrowDown", altKey: true });
+    await waitFor(() => expect(trigger.getAttribute("aria-expanded")).toBe("true"));
+    const day = screen.getByRole("gridcell", { name: "2026-12-23" });
+    const popup = day.closest('[role="dialog"]')!;
+    fireEvent.mouseDown(day);
+    act(() => day.focus());
+    expect(document.activeElement).toBe(day);
+    fireEvent.click(day);
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    finishCalendarExit(popup);
+    expect(screen.getByDisplayValue("2026-12-23")).toBe(input);
+    expect(document.activeElement).toBe(input);
+
+    fireEvent.click(input);
+    await waitFor(() => expect(trigger.getAttribute("aria-expanded")).toBe("true"));
+    const selected = screen.getByRole("gridcell", { name: "2026-12-23" });
+    act(() => selected.focus());
+    fireEvent.mouseDown(subject);
+    expect(document.activeElement).not.toBe(input);
+    act(() => subject.focus());
+    expect(document.activeElement).toBe(subject);
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("脏抽屉从日期 Tab 到取消后收起日历，Esc 只打开未保存守卫", async () => {
+    const onClose = vi.fn();
+    const onOpenChange = vi.fn();
+    render(
+      <OmniDrawerForm open dirty title="编辑" onClose={onClose}>
+        <OmniDatePicker label="计划日期" onOpenChange={onOpenChange} />
+      </OmniDrawerForm>,
+    );
+    const input = screen.getByLabelText("计划日期");
+    const trigger = input.closest('[role="combobox"]')!;
+    const cancel = screen.getByText("取消");
+    input.focus();
+    fireEvent.click(input);
+    await waitFor(() => expect(trigger.getAttribute("aria-expanded")).toBe("true"));
+    const popup = screen.getByRole("grid").closest('[role="dialog"]')!;
+    // jsdom 不执行原生 Tab 移焦和 CSS 动画，分别交付焦点和离场完成事件。
+    expect(fireEvent.keyDown(input, { key: "Tab" })).toBe(true);
+    act(() => cancel.focus());
+    expect(document.activeElement).toBe(cancel);
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    expect(onOpenChange.mock.calls).toEqual([[true], [false]]);
+    finishCalendarExit(popup);
+    fireEvent.keyDown(cancel, { key: "Escape" });
+    expect(screen.queryByRole("grid")).toBeNull();
+    expect(document.activeElement).toBe(screen.getByText("继续编辑"));
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("Shift+Tab 离开日期控件后焦点留在前一字段", async () => {
+    const onOpenChange = vi.fn();
+    render(
+      <>
+        <input aria-label="主题" />
+        <OmniDatePicker label="计划日期" onOpenChange={onOpenChange} />
+      </>,
+    );
+    const input = screen.getByLabelText("计划日期");
+    const trigger = input.closest<HTMLElement>('[role="combobox"]')!;
+    const previous = screen.getByLabelText("主题");
+    input.focus();
+    fireEvent.click(input);
+    await waitFor(() => expect(trigger.getAttribute("aria-expanded")).toBe("true"));
+    fireEvent.keyDown(input, { key: "Tab", shiftKey: true });
+    act(() => trigger.focus());
+    expect(onOpenChange.mock.calls).toEqual([[true]]);
+    fireEvent.keyDown(trigger, { key: "Tab", shiftKey: true });
+    act(() => previous.focus());
+    expect(document.activeElement).toBe(previous);
+    expect(onOpenChange.mock.calls).toEqual([[true], [false]]);
+  });
+
+  it("范围日期 Alt+下键展开，Portal 内 Esc 归还结束日期且不提交或关闭抽屉", async () => {
+    const onClose = vi.fn();
+    const onChange = vi.fn();
+    const onOpenChange = vi.fn();
+    const stage = render(<div data-testid="date-stage" />).getByTestId("date-stage");
+    render(
+      <OmniDrawerForm open title="编辑" onClose={onClose}>
+        <OmniDateRangePicker label="有效期" defaultValue={["2026-12-15", "2026-12-18"]}
+          format="yyyy-MM-dd" onChange={onChange} onOpenChange={onOpenChange}
+          getPopupContainer={() => stage} />
+      </OmniDrawerForm>,
+    );
+    const end = screen.getByPlaceholderText("结束日期");
+    const trigger = end.closest('[role="combobox"]')!;
+    act(() => end.focus());
+    fireEvent.keyDown(end, { key: "ArrowDown" });
+    fireEvent.keyDown(end, { key: "ArrowDown", altKey: true, keyCode: 229 });
+    expect(onOpenChange).not.toHaveBeenCalled();
+    fireEvent.keyDown(end, { key: "ArrowDown", altKey: true });
+    await waitFor(() => expect(trigger.getAttribute("aria-expanded")).toBe("true"));
+    const start = screen.getByPlaceholderText("开始日期");
+    fireEvent.keyDown(end, { key: "Tab", shiftKey: true });
+    act(() => start.focus());
+    fireEvent.keyDown(start, { key: "Tab" });
+    act(() => end.focus());
+    expect(onOpenChange.mock.calls).toEqual([[true]]);
+    const cell = stage.querySelector<HTMLElement>('[role="gridcell"][tabindex="0"]')!;
+    fireEvent.keyDown(end, { key: "Tab" });
+    act(() => cell.focus());
+    expect(document.activeElement).toBe(cell);
+    expect(onOpenChange.mock.calls).toEqual([[true]]);
+    fireEvent.keyDown(cell, { key: "Escape" });
+    await waitFor(() => expect(trigger.getAttribute("aria-expanded")).toBe("false"));
+    expect(document.activeElement).toBe(end);
+    expect(onOpenChange.mock.calls).toEqual([[true], [false]]);
+    expect(onChange).not.toHaveBeenCalled();
+    expect(screen.getByDisplayValue("2026-12-18")).toBe(end);
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.keyDown(end, { key: "Escape" });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("日期面板刚打开即按 Esc，抽屉不在 Semi 定位完成前抢先关闭", () => {
+    const onClose = vi.fn();
+    const onOpenChange = vi.fn();
+    render(
+      <OmniDrawerForm open title="编辑" onClose={onClose}>
+        <OmniDatePicker label="日期" onOpenChange={onOpenChange} />
+      </OmniDrawerForm>,
+    );
+    const input = screen.getByLabelText("日期");
+    input.focus();
+    fireEvent.keyDown(input, { key: "ArrowDown", altKey: true });
+    fireEvent.keyDown(input, { key: "Escape" });
+    expect(onOpenChange.mock.calls).toEqual([[true], [false]]);
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("提交中无可用控件时聚焦面板，隐藏页签不抢焦点和 Esc", () => {
+    const onClose = vi.fn();
+    const hiddenClose = vi.fn();
+    const view = (busy: boolean) => (
+      <>
+        <OmniDrawerForm open title="编辑" submitting={busy} onClose={onClose}>
+          <input aria-label="金额" />
+        </OmniDrawerForm>
+        <div hidden><OmniDrawerForm open title="保活" onClose={hiddenClose} /></div>
+      </>
+    );
+    const { rerender } = render(view(true));
+    const panel = screen.getByRole("dialog", { name: "编辑" });
+    expect(document.activeElement).toBe(panel);
+    expect(fireEvent.keyDown(panel, { key: "Tab" })).toBe(false);
+    expect(document.activeElement).toBe(panel);
+    fireEvent.keyDown(panel, { key: "Escape" });
+    fireEvent.click(screen.getAllByTestId("oui-drawer-mask")[0]);
+    expect(onClose).not.toHaveBeenCalled();
+    rerender(view(false));
+    fireEvent.keyDown(panel, { key: "Escape" });
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(hiddenClose).not.toHaveBeenCalled();
   });
 
   it("OmniDrawerForm：560px 默认宽度 / lg 34px 控件尺寸 / #f3f5f8 头部与脏态遮罩锁定防误关", () => {

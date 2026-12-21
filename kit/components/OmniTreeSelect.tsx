@@ -5,7 +5,6 @@ import {
   useMemo,
   useRef,
   useState,
-  type KeyboardEvent,
   type ReactNode,
 } from "react";
 import { Popover } from "@douyinfe/semi-ui";
@@ -19,6 +18,7 @@ import {
   IconTick,
 } from "@douyinfe/semi-icons";
 import { OmniFieldShell, renderHighlightedText } from "./OmniFieldShell";
+import { focusPickerItem, usePickerKeyboard } from "./usePickerKeyboard";
 import type { OmniFieldBaseProps, OmniTreeNode } from "./types";
 
 interface OmniTreeSelectCommonProps extends OmniFieldBaseProps {
@@ -293,7 +293,6 @@ export function OmniTreeSelect(props: OmniTreeSelectProps) {
   const [panelWidth, setPanelWidth] = useState<number>(minPanelWidth);
 
   const triggerRef = useRef<HTMLDivElement | null>(null);
-  const searchInputRef = useRef<HTMLInputElement | null>(null);
 
   const singleValue = !props.multiple
     ? isControlled
@@ -337,7 +336,7 @@ export function OmniTreeSelect(props: OmniTreeSelectProps) {
   }, [updateOpen]);
 
   const measurePanelWidth = useCallback(() => {
-    const width = triggerRef.current?.clientWidth ?? 0;
+    const width = triggerRef.current?.offsetWidth ?? 0;
     setPanelWidth(Math.max(width, minPanelWidth));
   }, [minPanelWidth]);
 
@@ -351,15 +350,11 @@ export function OmniTreeSelect(props: OmniTreeSelectProps) {
     return () => window.removeEventListener("resize", onResize);
   }, [measurePanelWidth, open]);
 
-  useEffect(() => {
-    if (!open || !searchable) {
-      return;
-    }
-    const raf = window.requestAnimationFrame(() => {
-      searchInputRef.current?.focus({ preventScroll: true });
-    });
-    return () => window.cancelAnimationFrame(raf);
-  }, [open, searchable]);
+  const keyboard = usePickerKeyboard(triggerRef, open, isDisabled, () => {
+    measurePanelWidth();
+    updateOpen(true);
+  }, closePanel);
+  const pickerLabel = ariaLabel ?? (typeof label === "string" ? label : "节点选择");
 
   const commitSingle = useCallback(
     (nextId: string | undefined) => {
@@ -518,23 +513,7 @@ export function OmniTreeSelect(props: OmniTreeSelectProps) {
       return;
     }
     commitSingle(node.id);
-    closePanel();
-  };
-
-  const handleShellKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (isDisabled) {
-      return;
-    }
-    if (e.key === "Enter" || e.key === " " || e.key === "ArrowDown") {
-      e.preventDefault();
-      if (!open) {
-        measurePanelWidth();
-        updateOpen(true);
-      }
-    } else if (e.key === "Escape" && open) {
-      e.preventDefault();
-      closePanel();
-    }
+    keyboard.dismiss();
   };
 
   const renderTreeNodes = (
@@ -555,8 +534,19 @@ export function OmniTreeSelect(props: OmniTreeSelectProps) {
       const paddingLeft = BASE_PADDING_LEFT + depth * INDENT_STEP;
 
       return (
-        <div key={node.id} role="treeitem" aria-expanded={hasChildren ? isExpanded : undefined}>
+        <div key={node.id} role="none">
           <div
+            role="treeitem"
+            tabIndex={node.disabled ? undefined : -1}
+            aria-label={node.label}
+            aria-level={depth + 1}
+            aria-disabled={node.disabled || undefined}
+            aria-expanded={hasChildren ? isExpanded : undefined}
+            aria-checked={multiState?.indeterminate ? "mixed" : multiState?.checked}
+            aria-selected={multiple || (hasChildren && !selectableParent) ? undefined : isSingleSelected}
+            data-oui-entry={isSearching
+              ? (node.label.toLowerCase().includes(trimmedKeyword) || undefined)
+              : (isRowSelected || undefined)}
             className={`oui-tree-row${isRowSelected ? " is-selected" : ""}`}
             style={{
               paddingLeft,
@@ -640,7 +630,7 @@ export function OmniTreeSelect(props: OmniTreeSelectProps) {
           </div>
 
           {hasChildren && isExpanded && (
-            <div role="group">{renderTreeNodes(children, depth + 1)}</div>
+            <div role="none">{renderTreeNodes(children, depth + 1)}</div>
           )}
         </div>
       );
@@ -667,6 +657,8 @@ export function OmniTreeSelect(props: OmniTreeSelectProps) {
 
   const panelContent = (
     <div
+      {...keyboard.panelProps}
+      aria-label={pickerLabel}
       className="oui-portal"
       data-oui-portal="1"
       data-oui-size={size}
@@ -681,19 +673,13 @@ export function OmniTreeSelect(props: OmniTreeSelectProps) {
                 style={{ color: "var(--oui-subtle)", flexShrink: 0 }}
               />
               <input
-                ref={searchInputRef}
+                {...keyboard.searchProps}
                 type="text"
                 className="oui-search-input"
                 value={keyword}
                 placeholder={searchPlaceholder}
                 aria-label={searchPlaceholder}
                 onChange={(e) => setKeyword(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Escape") {
-                    e.stopPropagation();
-                    closePanel();
-                  }
-                }}
               />
               {keyword && (
                 <button
@@ -701,7 +687,7 @@ export function OmniTreeSelect(props: OmniTreeSelectProps) {
                   aria-label="清空搜索"
                   onClick={() => {
                     setKeyword("");
-                    searchInputRef.current?.focus();
+                    keyboard.focusSearch();
                   }}
                   style={{
                     border: 0,
@@ -754,7 +740,7 @@ export function OmniTreeSelect(props: OmniTreeSelectProps) {
           </div>
         </div>
 
-        <div className="oui-list" role="tree" aria-multiselectable={multiple || undefined}>
+        <div id={keyboard.listId} aria-label={pickerLabel} className="oui-list" role="tree" aria-multiselectable={multiple || undefined}>
           {displayedNodes.length === 0 ? (
             <div className="oui-empty">{emptyText}</div>
           ) : (
@@ -774,8 +760,7 @@ export function OmniTreeSelect(props: OmniTreeSelectProps) {
       spacing={4}
       autoAdjustOverflow
       showArrow={false}
-      closeOnEsc
-      onEscKeyDown={closePanel}
+      {...keyboard.popoverProps}
       rePosKey={`${multiple ? multipleValues.length : singleValue ?? ""}:${tagLayout}`}
       getPopupContainer={getPopupContainer}
       style={{
@@ -786,7 +771,7 @@ export function OmniTreeSelect(props: OmniTreeSelectProps) {
       }}
       content={panelContent}
     >
-      <div style={{ width: "100%", minWidth: 0 }}>
+      <div tabIndex={-1} style={{ width: "100%", minWidth: 0 }}>
         <OmniFieldShell
           label={label}
           required={required}
@@ -799,7 +784,7 @@ export function OmniTreeSelect(props: OmniTreeSelectProps) {
           readOnly={readOnly}
           className={className}
           style={style}
-          aria-label={ariaLabel}
+          aria-label={pickerLabel}
           multiline={multiple && tagLayout === "wrap" && multipleValues.length > 0}
           interactive={!isDisabled}
           open={open}
@@ -807,7 +792,8 @@ export function OmniTreeSelect(props: OmniTreeSelectProps) {
           shellRole="combobox"
           shellTabIndex={isDisabled ? -1 : 0}
           ariaExpanded={open}
-          ariaHasPopup="tree"
+          ariaControls={keyboard.panelId}
+          ariaHasPopup="dialog"
           onShellClick={() => {
             if (isDisabled) {
               return;
@@ -817,7 +803,7 @@ export function OmniTreeSelect(props: OmniTreeSelectProps) {
             }
             updateOpen(!open);
           }}
-          onShellKeyDown={handleShellKeyDown}
+          onShellKeyDown={keyboard.onTriggerKeyDown}
         >
           {!multiple ? (
             <div className="oui-value-area">
@@ -859,6 +845,7 @@ export function OmniTreeSelect(props: OmniTreeSelectProps) {
                         aria-label={`移除 ${text}`}
                         onClick={(e) => {
                           e.stopPropagation();
+                          focusPickerItem(triggerRef.current);
                           commitMultiple(
                             multipleValues.filter((item) => item !== id),
                           );
@@ -885,6 +872,7 @@ export function OmniTreeSelect(props: OmniTreeSelectProps) {
                 tabIndex={hasValue ? 0 : -1}
                 onClick={(e) => {
                   e.stopPropagation();
+                  focusPickerItem(triggerRef.current);
                   handleClear();
                 }}
               >

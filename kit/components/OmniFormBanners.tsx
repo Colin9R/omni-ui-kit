@@ -6,9 +6,7 @@ import {
 import {
   createContext,
   useContext,
-  useEffect,
   useId,
-  useRef,
 } from "react";
 import type {
   OmniFormDraftBannerProps,
@@ -17,6 +15,7 @@ import type {
   OmniUnsavedGuardModalProps,
 } from "./OmniForm.types";
 import type { OmniLabelAlign, OmniSize, OmniSlotVariant } from "./types";
+import { useDialogFocus } from "./useDialogFocus";
 
 /* ============================================================================
  * 表单级外观上下文（供 OmniFormPage / OmniDrawerForm 向下传递默认尺寸与槽位风格）
@@ -239,26 +238,7 @@ export function OmniUnsavedGuardModal({
 }: OmniUnsavedGuardModalProps) {
   const titleId = useId();
   const descId = useId();
-  const stayButtonRef = useRef<HTMLButtonElement | null>(null);
-
-  useEffect(() => {
-    if (!open) return;
-
-    stayButtonRef.current?.focus();
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        event.stopPropagation();
-        onStay();
-      }
-    };
-
-    document.addEventListener("keydown", handleKeyDown, true);
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown, true);
-    };
-  }, [open, onStay]);
+  const dialog = useDialogFocus(open, onStay, ".oui-guard-foot button");
 
   if (!open) {
     return null;
@@ -275,6 +255,7 @@ export function OmniUnsavedGuardModal({
       onClick={(e) => e.stopPropagation()}
     >
       <div
+        {...dialog}
         className="oui-root oui-guard-modal"
         data-oui="1"
         data-oui-size={size}
@@ -298,7 +279,6 @@ export function OmniUnsavedGuardModal({
         </div>
         <div className="oui-guard-foot">
           <button
-            ref={stayButtonRef}
             type="button"
             className="oui-btn"
             onClick={onStay}

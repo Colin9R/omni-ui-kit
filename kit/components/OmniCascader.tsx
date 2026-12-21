@@ -10,13 +10,14 @@ import { Popover } from "@douyinfe/semi-ui";
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
-  type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
 } from "react";
+import { focusPickerItem, usePickerKeyboard } from "./usePickerKeyboard";
 import { useOmniFormConfig } from "./OmniFormBanners";
 import type { OmniCascaderNode, OmniFieldBaseProps } from "./types";
 
@@ -193,8 +194,8 @@ export function OmniCascader({
   const [triggerWidth, setTriggerWidth] = useState<number>(0);
 
   const triggerRef = useRef<HTMLDivElement | null>(null);
-  const searchInputRef = useRef<HTMLInputElement | null>(null);
   const colsRef = useRef<HTMLDivElement | null>(null);
+  const nextColumn = useRef<number | null>(null);
 
   const isInteractive = !disabled && !readOnly;
   const resolvedPlaceholder = placeholder ?? (multiple ? "请选择（可多选）" : "请选择");
@@ -219,7 +220,7 @@ export function OmniCascader({
   const measureTriggerWidth = useCallback(() => {
     const el = triggerRef.current;
     if (!el) return;
-    const width = el.offsetWidth || el.clientWidth || Math.round(el.getBoundingClientRect().width);
+    const width = el.offsetWidth;
     setTriggerWidth(width);
   }, []);
 
@@ -252,24 +253,25 @@ export function OmniCascader({
     [isMultiControlled, onMultiChange],
   );
 
+  const initialTrail = useCallback(() => {
+    const path = multiple ? currentMulti[0] : currentSingle;
+    if (path?.length) return path;
+    const first = options.find(node => !node.disabled);
+    return first ? [first.value] : [];
+  }, [currentMulti, currentSingle, multiple, options]);
+
   const openPicker = useCallback(() => {
     if (!isInteractive) return;
     measureTriggerWidth();
-    const seedPath = multiple
-      ? currentMulti[0]
-      : currentSingle && currentSingle.length > 0
-        ? currentSingle
-        : undefined;
-    if (seedPath && seedPath.length > 0) {
-      setActiveTrail(seedPath);
-    } else if (options.length > 0) {
-      setActiveTrail([options[0].value]);
-    } else {
-      setActiveTrail([]);
-    }
+    setActiveTrail(initialTrail());
     setKeyword("");
     setOpen(true);
-  }, [currentMulti, currentSingle, isInteractive, measureTriggerWidth, multiple, options]);
+  }, [initialTrail, isInteractive, measureTriggerWidth]);
+
+  const updateSearch = (text: string) => {
+    if (!text.trim()) setActiveTrail(initialTrail());
+    setKeyword(text);
+  };
 
   const closePicker = useCallback(() => {
     setOpen(false);
@@ -281,8 +283,8 @@ export function OmniCascader({
     if (!container) return;
     const colEls = container.querySelectorAll<HTMLElement>(".oui-cascader-col");
     colEls.forEach((colEl) => {
-      const activeEl = colEl.querySelector<HTMLElement>(".oui-cascader-item.is-active");
-      if (!activeEl) return;
+      const activeEl = colEl.querySelector<HTMLElement>("[data-oui-entry]");
+      if (!activeEl || colEl.contains(document.activeElement)) return;
       const maxScroll = Math.max(0, colEl.scrollHeight - colEl.clientHeight);
       if (maxScroll <= 0) return;
       const targetTop = Math.max(
@@ -296,27 +298,14 @@ export function OmniCascader({
     });
   }, []);
 
-  useEffect(() => {
-    if (!open) return;
-    const id = window.setTimeout(() => {
-      searchInputRef.current?.focus();
-    }, 0);
-    return () => window.clearTimeout(id);
-  }, [open]);
+  const keyboard = usePickerKeyboard(triggerRef, open, !isInteractive, openPicker, closePicker);
+  const pickerLabel = ariaLabel ?? (typeof label === "string" ? label : "级联选择");
 
   // 面板打开且 options 异步加载完成时，若 activeTrail 仍为空则同步当前已选路径或首节点
   useEffect(() => {
     if (!open || options.length === 0) return;
-    setActiveTrail((prev) => {
-      if (prev.length > 0) return prev;
-      const seed = multiple
-        ? currentMulti[0]
-        : currentSingle && currentSingle.length > 0
-          ? currentSingle
-          : undefined;
-      return seed && seed.length > 0 ? seed : [options[0].value];
-    });
-  }, [currentMulti, currentSingle, multiple, open, options]);
+    setActiveTrail((prev) => prev.length > 0 ? prev : initialTrail());
+  }, [initialTrail, open, options]);
 
   // 打开面板、清空搜索词切回多列视图、或 options 就绪时，将每列已选/激活项自动滚动至列内可视居中位
   const isColumnViewVisible = open && keyword.trim().length === 0;
@@ -345,33 +334,19 @@ export function OmniCascader({
     else openPicker();
   }, [closePicker, isInteractive, open, openPicker]);
 
-  const handleTriggerKeyDown = useCallback(
-    (e: KeyboardEvent<HTMLDivElement>) => {
-      if (!isInteractive) return;
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        if (open) closePicker();
-        else openPicker();
-      } else if (e.key === "Escape" && open) {
-        e.preventDefault();
-        closePicker();
-      }
-    },
-    [closePicker, isInteractive, open, openPicker],
-  );
-
   const handleClear = useCallback(
     (e: MouseEvent<HTMLButtonElement>) => {
       e.stopPropagation();
       if (!isInteractive) return;
-      setActiveTrail(options.length > 0 ? [options[0].value] : []);
+      focusPickerItem(triggerRef.current);
+      setActiveTrail([]);
       if (multiple) {
         commitMulti([]);
       } else {
         commitSingle(undefined);
       }
     },
-    [commitMulti, commitSingle, isInteractive, multiple, options],
+    [commitMulti, commitSingle, isInteractive, multiple],
   );
 
   const handleToggleMultiPath = useCallback(
@@ -391,6 +366,7 @@ export function OmniCascader({
     (e: MouseEvent<HTMLButtonElement>, pathToRemove: string[]) => {
       e.stopPropagation();
       if (!isInteractive) return;
+      focusPickerItem(triggerRef.current);
       const targetKey = serializePath(pathToRemove);
       commitMulti(currentMulti.filter((p) => serializePath(p) !== targetKey));
     },
@@ -428,8 +404,8 @@ export function OmniCascader({
         nodes: currentNodes,
       });
       const activeVal = activeTrail[level];
-      const activeNode: OmniCascaderNode | undefined = activeVal
-        ? currentNodes.find((n) => n.value === activeVal)
+      const activeNode: OmniCascaderNode | undefined = activeVal !== undefined
+        ? currentNodes.find((n) => n.value === activeVal && !n.disabled)
         : undefined;
       if (activeNode && activeNode.children && activeNode.children.length > 0) {
         prefix.push(activeNode.value);
@@ -441,6 +417,14 @@ export function OmniCascader({
     }
     return cols;
   }, [activeTrail, options]);
+
+  // 切换分支后等新列挂载再移动焦点；浏览路径不会提交 changeOnSelect。
+  useLayoutEffect(() => {
+    if (nextColumn.current === null) return;
+    const column = colsRef.current?.children[nextColumn.current];
+    nextColumn.current = null;
+    focusPickerItem(column?.querySelector<HTMLElement>('[tabindex="0"]'));
+  }, [columns]);
 
   const singleDisplayText = useMemo(() => {
     if (multiple || !currentSingle || currentSingle.length === 0) return "";
@@ -465,14 +449,16 @@ export function OmniCascader({
   const hiddenTagCount = multiTags.length - visibleTags.length;
 
   const hasValue = multiple ? multiTags.length > 0 : Boolean(singleDisplayText);
-  const panelWidth = Math.max(triggerWidth, 444);
+  const panelWidth = triggerWidth || 444;
 
   const triggerNode = (
     <div
       ref={triggerRef}
       role="combobox"
       tabIndex={isInteractive ? 0 : -1}
-      aria-label={ariaLabel ?? (typeof label === "string" ? label : undefined)}
+      aria-label={pickerLabel}
+      aria-controls={keyboard.panelId}
+      aria-haspopup="dialog"
       aria-expanded={open}
       aria-disabled={disabled || undefined}
       aria-readonly={readOnly || undefined}
@@ -488,7 +474,7 @@ export function OmniCascader({
         .filter(Boolean)
         .join(" ")}
       onClick={handleTriggerClick}
-      onKeyDown={handleTriggerKeyDown}
+      onKeyDown={keyboard.onTriggerKeyDown}
     >
       <span className="oui-prefix">
         {required && (
@@ -542,6 +528,7 @@ export function OmniCascader({
             type="button"
             className={`oui-clear-btn${hasValue ? " is-visible" : ""}`}
             aria-label="清空"
+            tabIndex={hasValue ? 0 : -1}
             onClick={handleClear}
           >
             <IconClear size="small" />
@@ -569,7 +556,7 @@ export function OmniCascader({
         trigger="custom"
         visible={open}
         onClickOutSide={closePicker}
-        onEscKeyDown={closePicker}
+        {...keyboard.popoverProps}
         position="bottomLeft"
         spacing={4}
         autoAdjustOverflow
@@ -582,6 +569,8 @@ export function OmniCascader({
         }}
         content={
           <div
+            {...keyboard.panelProps}
+            aria-label={pickerLabel}
             className="oui-portal"
             data-oui-portal="1"
             data-oui-size={size}
@@ -592,19 +581,23 @@ export function OmniCascader({
                 <div className="oui-search-box">
                   <IconSearch style={{ fontSize: 12, color: "#94a3b8", flexShrink: 0 }} />
                   <input
-                    ref={searchInputRef}
+                    {...keyboard.searchProps}
                     type="text"
                     className="oui-search-input"
                     value={keyword}
                     placeholder={searchPlaceholder}
-                    onChange={(e) => setKeyword(e.target.value)}
+                    aria-label={searchPlaceholder}
+                    onChange={(e) => updateSearch(e.target.value)}
                   />
                   {keyword && (
                     <button
                       type="button"
                       className="oui-tag-x"
                       aria-label="清空搜索"
-                      onClick={() => setKeyword("")}
+                      onClick={() => {
+                        updateSearch("");
+                        keyboard.focusSearch();
+                      }}
                     >
                       <IconClose style={{ fontSize: 10 }} />
                     </button>
@@ -613,7 +606,13 @@ export function OmniCascader({
               </div>
 
               {trimmedKeyword ? (
-                <div className="oui-list">
+                <div
+                  id={keyboard.listId}
+                  className="oui-list"
+                  role="listbox"
+                  aria-label={pickerLabel}
+                  aria-multiselectable={multiple || undefined}
+                >
                   {searchHits.length === 0 ? (
                     <div className="oui-empty">未找到匹配路径</div>
                   ) : (
@@ -623,12 +622,16 @@ export function OmniCascader({
                       return (
                         <div
                           key={hit.key}
+                          role="option"
+                          tabIndex={-1}
+                          aria-label={displayPath}
+                          aria-selected={isSel}
                           className={`oui-option-row${isSel ? " is-selected" : ""}`}
                           onClick={() => {
                             setActiveTrail(hit.valuePath);
                             if (!multiple) {
                               commitSingle(hit.valuePath);
-                              closePicker();
+                              keyboard.dismiss();
                             } else {
                               handleToggleMultiPath(hit.valuePath);
                             }
@@ -659,13 +662,16 @@ export function OmniCascader({
                   )}
                 </div>
               ) : columns.length === 0 ? (
-                <div className="oui-empty">暂无选项数据</div>
+                <div id={keyboard.listId} className="oui-empty">暂无选项数据</div>
               ) : (
-                <div ref={colsRef} className="oui-cascader-cols">
+                <div id={keyboard.listId} ref={colsRef} className="oui-cascader-cols">
                   {columns.map((col) => (
                     <div
                       key={`col-${col.level}-${col.prefix.join("/")}`}
                       className="oui-cascader-col"
+                      role="listbox"
+                      aria-label={`${pickerLabel}第 ${col.level + 1} 级`}
+                      aria-multiselectable={multiple || undefined}
                     >
                       {col.nodes.map((node) => {
                         const nodePath = [...col.prefix, node.value];
@@ -678,6 +684,29 @@ export function OmniCascader({
                         return (
                           <div
                             key={nodeKey}
+                            role="option"
+                            tabIndex={isNodeDisabled ? undefined : -1}
+                            aria-selected={isSel}
+                            data-oui-entry={isActive || undefined}
+                            onKeyDown={(event) => {
+                              if (event.key === "ArrowLeft") {
+                                event.preventDefault();
+                                event.stopPropagation();
+                                const parent = colsRef.current?.children[col.level - 1];
+                                focusPickerItem(parent?.querySelector<HTMLElement>("[data-oui-entry]"));
+                              } else if (!isLeaf && (event.key === "ArrowRight" ||
+                                (event.key === "Enter" && !changeOnSelect))) {
+                                event.preventDefault();
+                                event.stopPropagation();
+                                if (isActive) {
+                                  const child = colsRef.current?.children[col.level + 1];
+                                  focusPickerItem(child?.querySelector<HTMLElement>('[tabindex="0"]'));
+                                } else {
+                                  nextColumn.current = col.level + 1;
+                                  setActiveTrail(nodePath);
+                                }
+                              }
+                            }}
                             className={`oui-cascader-item${isActive || isSel ? " is-active" : ""}`}
                             aria-disabled={isNodeDisabled || undefined}
                             style={
@@ -692,7 +721,7 @@ export function OmniCascader({
                                 if (!multiple) {
                                   commitSingle(nodePath);
                                   if (isLeaf) {
-                                    closePicker();
+                                    keyboard.dismiss();
                                   }
                                 } else {
                                   handleToggleMultiPath(nodePath);

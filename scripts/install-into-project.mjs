@@ -20,7 +20,7 @@ omni-ui-kit 一键项目接入脚本（零外部依赖）
   <target-dir>              目标接入目录（将自动写入 styles/ 与 components/）
 
 选项:
-  --with-tests              同时复制抗污染自动化契约单测到 <target-dir>/tests/
+  --with-tests              同时复制组件契约与交互测试到 <target-dir>/tests/
   --with-patch <patch-dir>  同时复制 Semi html{zoom} 补丁文件到指定补丁目录
   --force                   允许覆盖已存在的目标目录或补丁文件
   --dry-run                 仅预览即将复制的文件列表，不写入任何文件
@@ -290,7 +290,8 @@ omni-ui-kit · 3 步快速接入指南
 ========================================================================
 
 第 1 步：引入核心样式与组件入口
-  在应用全局入口或业务模块中按顺序导入核心样式（双锁隔离，不污染原生 Semi）：
+  请先确认宿主使用 React 和 React DOM 19、@douyinfe/semi-ui 和 @douyinfe/semi-icons 2.105.2。
+  在应用入口按顺序导入核心样式，路径请相对入口文件调整。
 
     import "${targetDisplay}/styles/oui-tokens.css";
     import "${targetDisplay}/styles/oui-shield.css";
@@ -325,27 +326,23 @@ omni-ui-kit · 3 步快速接入指南
       patchItems.length > 0
         ? `
 
-  若项目启用了 html { zoom }，请在根目录 package.json 添加 pnpm 补丁映射后重新 pnpm install：
+  若使用 html { zoom }，在宿主根目录 package.json 合并以下 pnpm 10 补丁映射，移除旧映射后执行 pnpm install。
 
     "pnpm": {
       "patchedDependencies": {
-        "@douyinfe/semi-ui@2.102.0": "${formatRelForDisplay(patchItems[0].dest).replace(/^\.\//, "")}"
+        "@douyinfe/semi-ui@2.105.2": "${formatRelForDisplay(patchItems[0].dest).replace(/^\.\//, "")}"
       }
     }`
         : ""
     }
 
-第 3 步：运行抗污染自动化契约单测验证
-  ${
-    opts.withTests
-      ? `执行以下命令确认双锁作用域、样式隔离与基础/列表/表单交互全部通过：
+第 3 步：运行组件契约与交互测试
+  宿主需配置 TypeScript 的 react-jsx，并安装 Vitest、jsdom、@testing-library/react 与 @testing-library/dom。
+  ${opts.withTests ? "" : `本次未复制测试。如需补充，请确认目标目录无本地修改后执行：
 
-    pnpm exec vitest run ${targetDisplay}/tests/oui-shield.contract.test.tsx ${targetDisplay}/tests/oui-table.contract.test.tsx ${targetDisplay}/tests/oui-form.contract.test.tsx`
-      : `本次未复制单测文件；如需加入契约门禁，可补充执行：
-
-    node ${formatRelForDisplay(SCRIPT_PATH)} ${targetDisplay} --with-tests --force
-    pnpm exec vitest run ${targetDisplay}/tests/oui-shield.contract.test.tsx ${targetDisplay}/tests/oui-table.contract.test.tsx ${targetDisplay}/tests/oui-form.contract.test.tsx`
-  }
+    node "${formatRelForDisplay(SCRIPT_PATH)}" "${targetDisplay}" --with-tests --force
+  `}
+    pnpm exec vitest run --config "${targetDisplay}/tests/vitest.config.ts" "${targetDisplay}/tests"
 
 ========================================================================
 `);

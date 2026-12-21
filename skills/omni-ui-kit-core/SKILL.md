@@ -1,17 +1,17 @@
 ---
 name: omni-ui-kit-core
-description: 将 omni-ui-kit 接入任意 React + Semi Design 中后台项目，建立四层 CSS 防污染装甲（.oui-root[data-oui="1"] / .oui-portal[data-oui-portal="1"]）、--oui-* 独立自兜底令牌与主色桥接、10 类表单控件边界、Semi html{zoom} 缩放补丁与抗污染契约单测。
+description: 将 omni-ui-kit 接入 React 19 + Semi Design 2.105.2 中后台项目，建立四层 CSS 防污染装甲（.oui-root[data-oui="1"] / .oui-portal[data-oui-portal="1"]）、--oui-* 独立自兜底令牌与主色桥接、10 类表单控件边界、Semi html{zoom} 缩放补丁与抗污染契约单测。
 ---
 
 # Omni UI Kit 核心底座与防污染接入规范 (`omni-ui-kit-core`)
 
-本 Skill 用于指导将 `omni-ui-kit` 安全、零冲突地接入任意 React 19 + Semi Design 中后台仓库，确保组件在不同宿主 CSS 环境（Tailwind CSS、历史全局样式、晚加载的 Semi Foundation CSS、多档 `html { zoom }` 缩放）下**既不被宿主污染，也绝不反向污染宿主既有页面**。
+本 Skill 用于指导将 `omni-ui-kit` 安全、零冲突地接入 React 19 + Semi Design 2.105.2 中后台仓库，确保组件在不同宿主 CSS 环境（Tailwind CSS、历史全局样式、晚加载的 Semi Foundation CSS、多档 `html { zoom }` 缩放）下**既不被宿主污染，也绝不反向污染宿主既有页面**。
 
 配套资产：
 - 一键接入脚本：[install-into-project.mjs](../../scripts/install-into-project.mjs)
 - 离线高密度表单 Demo：[omni-forms-showcase-demo.html](../../demos/omni-forms-showcase-demo.html)
 - 独立令牌与护盾样式：[oui-tokens.css](../../kit/styles/oui-tokens.css) · [oui-shield.css](../../kit/styles/oui-shield.css)
-- Semi `html { zoom }` 补丁：[@douyinfe__semi-ui@2.102.0.patch](../../kit/patches/@douyinfe__semi-ui@2.102.0.patch)
+- Semi `html { zoom }` 补丁：[@douyinfe__semi-ui@2.105.2.patch](../../kit/patches/@douyinfe__semi-ui@2.105.2.patch)
 - 抗污染契约单测：[oui-shield.contract.test.tsx](../../kit/tests/oui-shield.contract.test.tsx)
 
 ---
@@ -124,21 +124,21 @@ import "./omni-ui-kit/styles/oui-pickers.css";
 
 当宿主应用为了适配不同屏幕密度在根节点设置了 `html { zoom: 1.1 }` 或 `1.28` 时，原版 `@douyinfe/semi-ui` 在计算 `Select` / `AutoComplete` / `Cascader` / `TreeSelect` 浮层最小宽度时直接读取 `trigger.getBoundingClientRect().width`（已乘过 `zoom` 系数），随后再赋予受 `zoom` 影响的浮层 `style.minWidth`，造成**宽度被二次放大、右边界翻转错位**。
 
-套件内置补丁 `kit/patches/@douyinfe__semi-ui@2.102.0.patch` 新增内部工具 `getPopupTriggerWidth(trigger, getPopupContainer)`，将 `trigger.getBoundingClientRect().width` 除以 `getElementZoom(container)`，还原精准 CSS 布局像素宽度。
+套件内置补丁 `kit/patches/@douyinfe__semi-ui@2.105.2.patch` 新增内部工具 `getPopupTriggerWidth(trigger, getPopupContainer)`，将触发器的视口宽度除以挂载容器的 `currentCSSZoom`，还原 CSS 布局宽度。浏览器未提供该属性时，按根元素的计算样式读取 `zoom`。定位仍由 Semi 自身处理。
 
 **pnpm 项目挂载步骤**：
-1. 接入时附加 `--with-patch ./patches` 复制 `@douyinfe__semi-ui@2.102.0.patch`；
+1. 接入时附加 `--with-patch ./patches` 复制 `@douyinfe__semi-ui@2.105.2.patch`；
 2. 在仓库根目录 `package.json` 中登记：
    ```json
    {
      "pnpm": {
        "patchedDependencies": {
-         "@douyinfe/semi-ui@2.102.0": "patches/@douyinfe__semi-ui@2.102.0.patch"
+         "@douyinfe/semi-ui@2.105.2": "patches/@douyinfe__semi-ui@2.105.2.patch"
        }
      }
    }
    ```
-3. 执行 `pnpm install` 使补丁生效。若目标项目使用不同 Semi 小版本，对照该补丁对 `_utils/dropdownWidth.js` 及各组件 `getTriggerWidth` 的改动做同等迁移。
+3. 将 `@douyinfe/semi-ui` 和 `@douyinfe/semi-icons` 固定在 `2.105.2`，删除旧映射，用 pnpm 10 执行 `pnpm install`。Git 依赖不会将补丁映射传给宿主，详见 [升级步骤](../../README.md#缩放补丁与升级)。其他版本需核对 ES 和 CJS 两条路径，迁移补丁并复测。
 
 ---
 
@@ -146,7 +146,7 @@ import "./omni-ui-kit/styles/oui-pickers.css";
 
 每次首次接入、升级套件或调整样式后，必须逐项通过以下门禁：
 
-- [ ] **自动化契约测试全绿**：运行 `vitest run <target-dir>/tests/oui-shield.contract.test.tsx`，确认无逃逸出 `.oui-root[data-oui="1"]` / `.oui-portal[data-oui-portal="1"]` 的裸选择器；
+- [ ] **自动化契约测试全绿**：运行 `pnpm exec vitest run --config <target-dir>/tests/vitest.config.ts <target-dir>/tests`，确认无逃逸出 `.oui-root[data-oui="1"]` / `.oui-portal[data-oui-portal="1"]` 的裸选择器；
 - [ ] **宿主反向零污染**：抽查宿主既有未改造页面中的原生 Semi `Input` / `Select` / `Modal` / `Drawer`，高度、字号、边框与圆角零变化；
 - [ ] **控件几何齐平**：同一行 `OmniInput` / `OmniSelect` / `OmniMultiSelect` / `OmniCascader` 计算高度严格一致（`sm=28px / md=32px / lg=34px`），框内标签与已选值及下拉选项字号同为 `12px`；
 - [ ] **搜索下拉无左竖线**：打开带 `filter` 搜索的 `OmniSelect`，确认内部搜索输入框无多余左竖线或双层边框；

@@ -7,9 +7,11 @@ description: 构建企业级高密度经营看板与 1:1 抗形变 SVG 图表。
 
 本 Skill 用于指导企业级经营看板、数据分析模块与自研轻量 SVG 图表的架构设计与工程落地，重点攻克中后台看板中最隐蔽的三大线上缺陷：**SVG 坐标文字/圆点非等比拉伸形变、`html { zoom }` 缩放态 Tooltip 漂移、以及多页签工作区弹窗/抽屉越界遮挡导航**。
 
+套件提供响应式 SVG 容器和指针坐标换算。坐标轴、图元、数据映射和交互由调用方实现。
+
 配套资产：
 - 抗形变 SVG 容器与坐标逆算工具：[OmniResponsiveSvg.tsx](../../kit/components/OmniResponsiveSvg.tsx)
-- Semi `html { zoom }` 浮层补丁：[@douyinfe__semi-ui@2.102.0.patch](../../kit/patches/@douyinfe__semi-ui@2.102.0.patch)
+- Semi `html { zoom }` 浮层补丁：[@douyinfe__semi-ui@2.105.2.patch](../../kit/patches/@douyinfe__semi-ui@2.105.2.patch)
 - 工具栏筛选组件参考：[omni-pickers-suite](../omni-pickers-suite/SKILL.md)
 
 ---

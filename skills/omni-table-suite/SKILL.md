@@ -357,7 +357,7 @@ const rowActions: OmniRowAction<CustomerRow>[] = [
 
 每次新增或重构企业级数据列表后，交付前须逐项核验并通过以下门禁：
 
-- [ ] **契约单测全绿**：运行 `vitest run <target-dir>/tests/oui-table.contract.test.tsx` 与 `oui-shield.contract.test.tsx`，双锁隔离与交互契约 100% 通过；
+- [ ] **契约单测全绿**：运行 `pnpm exec vitest run --config <target-dir>/tests/vitest.config.ts <target-dir>/tests`，双锁隔离与交互契约 100% 通过；
 - [ ] **无冗余纯标题页头 & 20px 呼吸顶距**：多页签列表顶部无重复大标题卡片，由内容滚动区承担 `20px` 顶部留白；
 - [ ] **工具栏四段对齐与零重复筛选**：左侧无表头已带漏斗的常规列重复下拉，右侧业务按钮为 `2px` 商务微圆角，最右端以 `1px × 16px` 竖线分隔 `#f5f7fb` 刷新/列设置双联组；
 - [ ] **六件套与三档漏斗就位**：服务端分页下枚举选项不依赖当前页行反推，人员/部门列复用 `OmniOrgMemberPicker` 双栏选人，多列排序带序号徽标且生效条件汇聚为可单删 Chips；

@@ -409,7 +409,7 @@ export function QuickFollowUpDrawer({
 
 每次新增或重构企业级表单页或 `560px` 快捷抽屉后，交付前须逐项核验并通过以下门禁：
 
-- [ ] **契约单测全绿**：运行 `vitest run <target-dir>/tests/oui-form.contract.test.tsx <target-dir>/tests/oui-shield.contract.test.tsx`，双锁隔离与表单交互契约 100% 通过；
+- [ ] **契约单测全绿**：运行 `pnpm exec vitest run --config <target-dir>/tests/vitest.config.ts <target-dir>/tests`，双锁隔离与表单交互契约 100% 通过；
 - [ ] **双承载形态、单目录与抽屉表单规格准确**：全页建档走 `OmniFormPage`（`md 32px`、去套框 `140px` 左轴、有右轨「本页目录」时顶部零重复分区 Tab）；所有业务编辑抽屉统一走 `OmniDrawerForm`（标准 `560px / lg 34px` 或宽抽屉 `720–960px / md 32px`，正文 100% `OmniDrawerSection` + `Omni*` 框内前置字段、顶栏 `description` 副标题），且抽屉与守卫严格落于当前激活页签容器内无越界；
 - [ ] **默认视觉基线正确**：默认 `slotVariant="clean"`（纯白底 + `1×14px` `#e2e8f0` 细竖线）与 `labelAlign="auto"`，全表单输入与选项均为 `12px` 字号，前置标签精简在 2–5 字；
 - [ ] **复合能力闭环**：主体检索候选浮层与 19 字段企业登记详情 Popover 均 1:1 等宽贴底展示，选中后信用代码与地区联动回填并脉冲提示；多行联系人卡增删清空与地址智能识别正常；

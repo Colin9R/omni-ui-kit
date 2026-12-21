@@ -22,7 +22,7 @@
 4. **原生贴底浮层、等宽多列与 `html { zoom }` 补丁铁律**：
    - 所有选择器必须基于 Semi 原生贴底浮层展开，**严禁使用浏览器原生 `<select>` 系统弹窗**。
    - `OmniCascader` 面板与外部触发框**严格等宽**，内部多列采用 `flex: 1 1 0` 均分；`OmniOrgMemberPicker` 默认 `displayMode="popover"`（贴底双栏宽浮层，宽度 `Math.max(triggerW, 600)`），超大组织架构可显式切换 `displayMode="modal"`（居中弹窗）。
-   - 宿主若存在 `html { zoom }` 多档缩放，必须挂载内置补丁 `kit/patches/@douyinfe__semi-ui@2.102.0.patch`，防止下拉浮层宽度被 `zoom` 二次放大与右边界错位。
+   - v1.1.0 适配 React 19 及 `@douyinfe/semi-ui`、`@douyinfe/semi-icons` 2.105.2。宿主若存在 `html { zoom }` 多档缩放，必须挂载内置补丁 `kit/patches/@douyinfe__semi-ui@2.105.2.patch`，防止下拉浮层宽度被 `zoom` 二次放大与右边界错位。
 
 5. **10 类表单控件边界与豁免清单（禁止一刀切）**：
    - 单行输入、数字步进、日期/范围、单选下拉直接采用标准单行框内前置标签；
@@ -56,6 +56,6 @@
 
 - 套件接入（`install-into-project.mjs`）、四层 CSS 防污染装甲、`--oui-*` 令牌桥接、10 类控件边界、Semi `html { zoom }` 补丁与抗污染契约单测 → 读取 **`omni-ui-kit-core`**
 - 框内前置标签五大选择器（`OmniSelect` / `OmniMultiSelect` / `OmniTreeSelect` / `OmniOrgMemberPicker` / `OmniCascader`）、`OmniFieldShell` / `OmniInputs` 选型、官方图标交互与正圆微头像 → 读取 **`omni-pickers-suite`**
-- 高密度经营看板五层架构、`OmniResponsiveSvg` 1:1 抗形变图表、`toLayoutPoint` 缩放逆算 Tooltip、窄屏刻度防碰撞与页签内浮层约束 → 读取 **`omni-dashboard-charts`**
+- 高密度经营看板五层架构、`OmniResponsiveSvg` 响应式 SVG 容器、`toLayoutPoint` 缩放逆算 Tooltip、窄屏刻度防碰撞与页签内浮层约束 → 读取 **`omni-dashboard-charts`**
 - 高密度企业列表体系（`OmniDataTable`、四段式工具栏去重、六件套与三档量级表头漏斗、紧密 `2px` 排序双箭头、真自适应与芯片内敛防孤儿省略号、方案 A 操作列、`416px` 精密图例字段抽屉、大表中间手输跳页分页器与五态品牌插槽）→ 读取 **`omni-table-suite`**
 - 双承载企业表单体系（`OmniFormPage` 去套框左轴通栏、`560px` 页签内 `OmniDrawerForm` 抽屉、`OmniLookupInput` 主体检索回填与等宽详情浮层、`OmniRepeatableCardGroup` 多行明细卡、`OmniFileUpload`/`OmniImageUpload`/`OmniImageWallUpload` 统一上传控件家族、右轨整体粘性目录+贴士、`OmniFormFloatingStack` 草稿/报错芯片定位与 `OmniUnsavedGuardModal` 脏状态守卫）→ 读取 **`omni-form-suite`**

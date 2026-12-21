@@ -18,6 +18,7 @@ import {
   TextArea,
 } from "@douyinfe/semi-ui";
 import type {
+  BaseDatePicker,
   BaseValueType,
   DatePickerProps,
   DisabledDateType,
@@ -314,6 +315,73 @@ export interface OmniDatePickerProps extends OmniFieldBaseProps {
   onOpenChange?: (open: boolean) => void;
 }
 
+function useDatePanel(disabled: boolean, onOpenChange?: (open: boolean) => void) {
+  const [open, setOpen] = useState(false);
+  const pickerRef = useRef<BaseDatePicker>(null);
+  const focusSide = useRef<"rangeStart" | "rangeEnd">("rangeStart");
+  const tabbing = useRef(false);
+  const panelFocus = useRef<HTMLElement | null>(null);
+
+  function handleOpenChange(next: boolean) {
+    const focused = panelFocus.current;
+    if (!next && focused && focused.ownerDocument.activeElement === focused) {
+      pickerRef.current!.focus(focusSide.current);
+    }
+    setOpen(next);
+    onOpenChange?.(next);
+  }
+
+  // React 捕获阶段同时覆盖输入框和本实例的 Portal，先于 Semi Popover 消费 Esc。
+  const keyboard = {
+    onFocusCapture(event: FocusEvent<HTMLDivElement>) {
+      const { currentTarget, target } = event;
+      panelFocus.current = currentTarget.contains(target) ? null : target;
+      if (!panelFocus.current && target instanceof HTMLInputElement) {
+        focusSide.current = target === currentTarget.querySelector("input") ? "rangeStart" : "rangeEnd";
+      }
+    },
+    onBlurCapture({ currentTarget, relatedTarget }: FocusEvent<HTMLDivElement>) {
+      panelFocus.current = null;
+      if (!open || !tabbing.current) return;
+      tabbing.current = false;
+      // Tab 切换区间两端或进入当前日历时，保留面板和 Semi 自己的焦点行为。
+      if (currentTarget.contains(relatedTarget)) return;
+      const popupId = currentTarget.querySelector('[role="combobox"]')?.getAttribute("aria-controls");
+      if (popupId && relatedTarget?.closest('[role="dialog"]')?.id === popupId) return;
+      pickerRef.current!.close();
+      handleOpenChange(false);
+    },
+    onKeyUpCapture() {
+      tabbing.current = false;
+    },
+    onKeyDownCapture(event: KeyboardEvent<HTMLDivElement>) {
+      const { key, nativeEvent } = event;
+      if (disabled || event.defaultPrevented || nativeEvent.isComposing || nativeEvent.keyCode === 229) return;
+      tabbing.current = open && key === "Tab";
+      const expand = key === "ArrowDown" && event.altKey && !event.ctrlKey && !event.shiftKey && !event.metaKey;
+      if (open ? key !== "Escape" : !expand) return;
+      event.preventDefault();
+      event.stopPropagation();
+
+      const picker = pickerRef.current!;
+      if (open) picker.close();
+      else picker.open();
+      picker.focus(focusSide.current);
+      // Semi 2.105.2 的命令式 open/close 不触发 onOpenChange。
+      handleOpenChange(!open);
+    },
+  };
+  const pickerProps = {
+    ref: pickerRef,
+    onOpenChange: handleOpenChange,
+    // Semi 在外部 mousedown 时先通知关闭，此时浏览器还未把焦点交给下一字段。
+    onClickOutSide() {
+      panelFocus.current = null;
+    },
+  };
+  return { open, pickerProps, keyboard };
+}
+
 export function OmniDatePicker(props: OmniDatePickerProps) {
   const formConfig = useOmniFormConfig();
   const {
@@ -347,10 +415,10 @@ export function OmniDatePicker(props: OmniDatePickerProps) {
     onOpenChange,
   } = props;
 
-  const [open, setOpen] = useState(false);
   const controlRef = useRef<HTMLDivElement | null>(null);
   const isControlled = "value" in props;
   const isDisabled = disabled || readOnly;
+  const { open, pickerProps, keyboard } = useDatePanel(isDisabled, onOpenChange);
   const resolvedAriaLabel = ariaLabel ?? (typeof label === "string" ? label : undefined);
 
   useLayoutEffect(() => {
@@ -386,9 +454,10 @@ export function OmniDatePicker(props: OmniDatePickerProps) {
       className={className}
       style={style}
     >
-      <div ref={controlRef} className="oui-shell-control">
+      <div ref={controlRef} className="oui-shell-control" {...keyboard}>
         <DatePicker
           {...valueProps}
+          {...pickerProps}
           type={type}
           format={format}
           placeholder={placeholder}
@@ -405,10 +474,6 @@ export function OmniDatePicker(props: OmniDatePickerProps) {
           getPopupContainer={getPopupContainer}
           aria-label={resolvedAriaLabel}
           aria-invalid={error ? true : undefined}
-          onOpenChange={(nextOpen) => {
-            setOpen(Boolean(nextOpen));
-            onOpenChange?.(Boolean(nextOpen));
-          }}
           onChange={(date, dateStr) => {
             const singleDate = Array.isArray(date) ? date[0] : date;
             const singleStr =
@@ -487,10 +552,10 @@ export function OmniDateRangePicker(props: OmniDateRangePickerProps) {
     onOpenChange,
   } = props;
 
-  const [open, setOpen] = useState(false);
   const controlRef = useRef<HTMLDivElement | null>(null);
   const isControlled = "value" in props;
   const isDisabled = disabled || readOnly;
+  const { open, pickerProps, keyboard } = useDatePanel(isDisabled, onOpenChange);
   const resolvedAriaLabel = ariaLabel ?? (typeof label === "string" ? label : undefined);
 
   useLayoutEffect(() => {
@@ -526,9 +591,10 @@ export function OmniDateRangePicker(props: OmniDateRangePickerProps) {
       className={className}
       style={style}
     >
-      <div ref={controlRef} className="oui-shell-control">
+      <div ref={controlRef} className="oui-shell-control" {...keyboard}>
         <DatePicker
           {...valueProps}
+          {...pickerProps}
           type={type}
           format={format}
           placeholder={placeholder}
@@ -546,10 +612,6 @@ export function OmniDateRangePicker(props: OmniDateRangePickerProps) {
           getPopupContainer={getPopupContainer}
           aria-label={ariaLabel ?? (typeof label === "string" ? label : undefined)}
           aria-invalid={error ? true : undefined}
-          onOpenChange={(nextOpen) => {
-            setOpen(Boolean(nextOpen));
-            onOpenChange?.(Boolean(nextOpen));
-          }}
           onChange={(dates, dateStrs) => {
             const rangeDates = Array.isArray(dates) ? dates : undefined;
             const rangeStrs = Array.isArray(dateStrs)
@@ -570,7 +632,7 @@ export function OmniDateRangePicker(props: OmniDateRangePickerProps) {
 export interface OmniTextAreaProps extends OmniFieldBaseProps {
   value?: string;
   defaultValue?: string;
-  onChange?: (value: string, e: MouseEvent<HTMLTextAreaElement>) => void;
+  onChange?: TextAreaProps["onChange"];
   placeholder?: string;
   /** 初始显示行数，默认 3 */
   rows?: number;
@@ -586,7 +648,7 @@ export interface OmniTextAreaProps extends OmniFieldBaseProps {
   name?: string;
   id?: string;
   onFocus?: (e: FocusEvent<HTMLTextAreaElement>) => void;
-  onBlur?: (e: FocusEvent<HTMLTextAreaElement>) => void;
+  onBlur?: TextAreaProps["onBlur"];
 }
 
 export function OmniTextArea(props: OmniTextAreaProps) {

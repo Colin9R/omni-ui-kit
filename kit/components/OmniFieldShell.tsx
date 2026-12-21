@@ -39,6 +39,8 @@ export interface OmniFieldShellProps extends OmniFieldBaseProps {
   shellTabIndex?: number;
   /** 壳层 aria-expanded */
   ariaExpanded?: boolean;
+  /** 触发器对应的浮层根节点 */
+  ariaControls?: string;
   /** 壳层 aria-haspopup */
   ariaHasPopup?: AriaAttributes["aria-haspopup"];
 }
@@ -107,6 +109,7 @@ export function OmniFieldShell({
   shellRole,
   shellTabIndex,
   ariaExpanded,
+  ariaControls,
   ariaHasPopup,
   children,
 }: OmniFieldShellProps) {
@@ -158,6 +161,7 @@ export function OmniFieldShell({
         aria-readonly={readOnly || undefined}
         aria-invalid={error ? true : undefined}
         aria-expanded={ariaExpanded}
+        aria-controls={ariaControls}
         aria-haspopup={ariaHasPopup}
         onClick={onShellClick}
         onKeyDown={onShellKeyDown}

@@ -75,11 +75,11 @@
   color: var(--oui-muted) !important;
 }
 
-.oui-root[data-oui="1"] .oui-shell:hover:not(.is-disabled) .oui-clear-btn.is-visible {
+.oui-root[data-oui="1"] .oui-shell:is(:hover, :focus-within):not(.is-disabled) .oui-clear-btn.is-visible {
   display: inline-flex !important;
 }
 
-.oui-root[data-oui="1"] .oui-shell:hover:not(.is-disabled):has(.oui-clear-btn.is-visible) .oui-chevron {
+.oui-root[data-oui="1"] .oui-shell:is(:hover, :focus-within):not(.is-disabled):has(.oui-clear-btn.is-visible) .oui-chevron {
   display: none !important;
 }
 
@@ -420,6 +420,18 @@
   text-align: center !important;
   color: #94a3b8 !important;
   font-size: 12px !important;
+}
+
+/* 每个列表独立滚动，焦点描边与已选底色分开显示。 */
+.oui-portal[data-oui-portal="1"] :is(.oui-list, .oui-org-left, .oui-org-member-list, .oui-cascader-cols) {
+  position: relative !important;
+}
+
+.oui-root[data-oui="1"] .oui-shell[role="combobox"] button:focus-visible,
+.oui-portal[data-oui-portal="1"][role="dialog"] .oui-panel button:focus-visible,
+.oui-portal[data-oui-portal="1"][role="dialog"] .oui-panel :is([role="option"], [role="treeitem"]):focus-visible {
+  outline: 2px solid var(--oui-brand) !important;
+  outline-offset: -2px !important;
 }
 
 /* ---------- 树状节点引导竖线 ---------- */

@@ -13,10 +13,10 @@ import {
   useMemo,
   useRef,
   useState,
-  type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
 } from "react";
+import { focusPickerItem, usePickerKeyboard } from "./usePickerKeyboard";
 import { useOmniFormConfig } from "./OmniFormBanners";
 import type {
   OmniAvatarTone,
@@ -266,7 +266,8 @@ export function OmniOrgMemberPicker({
   const [triggerWidth, setTriggerWidth] = useState<number>(0);
 
   const triggerRef = useRef<HTMLDivElement | null>(null);
-  const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const departmentsRef = useRef<HTMLDivElement | null>(null);
+  const membersRef = useRef<HTMLDivElement | null>(null);
 
   const isMulti = selectionMode !== "single-user";
   const isInteractive = !disabled && !readOnly;
@@ -282,7 +283,7 @@ export function OmniOrgMemberPicker({
   const measureTriggerWidth = useCallback(() => {
     const el = triggerRef.current;
     if (!el) return;
-    const width = el.clientWidth || el.offsetWidth || Math.round(el.getBoundingClientRect().width);
+    const width = el.offsetWidth;
     setTriggerWidth(width);
   }, []);
 
@@ -385,13 +386,9 @@ export function OmniOrgMemberPicker({
     setKeyword("");
   }, []);
 
-  useEffect(() => {
-    if (!open) return;
-    const id = window.setTimeout(() => {
-      searchInputRef.current?.focus();
-    }, 0);
-    return () => window.clearTimeout(id);
-  }, [open]);
+  const keyboard = usePickerKeyboard(triggerRef, open, !isInteractive, openPicker, closePicker);
+  const { dismiss } = keyboard;
+  const pickerLabel = ariaLabel ?? (typeof label === "string" ? label : "组织与成员选择");
 
   const handleTriggerClick = useCallback(() => {
     if (!isInteractive) return;
@@ -402,25 +399,11 @@ export function OmniOrgMemberPicker({
     }
   }, [closePicker, isInteractive, open, openPicker]);
 
-  const handleTriggerKeyDown = useCallback(
-    (e: KeyboardEvent<HTMLDivElement>) => {
-      if (!isInteractive) return;
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        if (open) closePicker();
-        else openPicker();
-      } else if (e.key === "Escape" && open) {
-        e.preventDefault();
-        closePicker();
-      }
-    },
-    [closePicker, isInteractive, open, openPicker],
-  );
-
   const handleClear = useCallback(
     (e: MouseEvent<HTMLButtonElement>) => {
       e.stopPropagation();
       if (!isInteractive) return;
+      focusPickerItem(triggerRef.current);
       commitValue(EMPTY_VALUE);
       setDraftDeptIds([]);
       setDraftMemberIds([]);
@@ -432,6 +415,7 @@ export function OmniOrgMemberPicker({
     (e: MouseEvent<HTMLButtonElement>, kind: "dept" | "user", id: string) => {
       e.stopPropagation();
       if (!isInteractive) return;
+      focusPickerItem(triggerRef.current);
       if (kind === "dept") {
         commitValue({
           departmentIds: currentValue.departmentIds.filter((d) => d !== id),
@@ -492,8 +476,7 @@ export function OmniOrgMemberPicker({
     });
   }, []);
 
-  const toggleDraftDept = useCallback((e: MouseEvent, deptId: string) => {
-    e.stopPropagation();
+  const toggleDraftDept = useCallback((deptId: string) => {
     setDraftDeptIds((prev) =>
       prev.includes(deptId) ? prev.filter((id) => id !== deptId) : [...prev, deptId],
     );
@@ -503,14 +486,14 @@ export function OmniOrgMemberPicker({
     (member: IndexedMember) => {
       if (selectionMode === "single-user") {
         commitValue({ departmentIds: [], memberIds: [member.id] });
-        closePicker();
+        dismiss();
         return;
       }
       setDraftMemberIds((prev) =>
         prev.includes(member.id) ? prev.filter((id) => id !== member.id) : [...prev, member.id],
       );
     },
-    [closePicker, commitValue, selectionMode],
+    [dismiss, commitValue, selectionMode],
   );
 
   const handleToggleAllVisibleMembers = useCallback(() => {
@@ -533,8 +516,8 @@ export function OmniOrgMemberPicker({
       departmentIds: selectionMode === "dept-and-user" ? draftDeptIds : [],
       memberIds: draftMemberIds,
     });
-    closePicker();
-  }, [closePicker, commitValue, draftDeptIds, draftMemberIds, selectionMode]);
+    dismiss();
+  }, [dismiss, commitValue, draftDeptIds, draftMemberIds, selectionMode]);
 
   const renderDeptNodes = (nodes: OmniOrgDepartment[], depth: number): ReactNode[] => {
     const rows: ReactNode[] = [];
@@ -551,6 +534,30 @@ export function OmniOrgMemberPicker({
       rows.push(
         <div
           key={dept.id}
+          role="treeitem"
+          tabIndex={-1}
+          aria-label={dept.name}
+          aria-level={depth + 1}
+          aria-expanded={hasChildren ? isExpanded : undefined}
+          aria-selected={isActive}
+          aria-checked={canSelectDept ? isChecked : undefined}
+          aria-controls={keyboard.listId}
+          onFocus={() => {
+            if (!trimmedKeyword) setActiveDeptId(dept.id);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === " ") {
+              event.preventDefault();
+              event.stopPropagation();
+              if (canSelectDept) toggleDraftDept(dept.id);
+            } else if (event.key === "Enter" ||
+              (event.key === "ArrowRight" && (!hasChildren || isExpanded))) {
+              event.preventDefault();
+              event.stopPropagation();
+              if (!isActive) event.currentTarget.click();
+              else focusPickerItem(membersRef.current?.querySelector<HTMLElement>('[tabindex="0"]'));
+            }
+          }}
           className={`oui-tree-row${isActive ? " is-selected" : ""}`}
           style={{ paddingLeft: 8 + depth * 15 }}
           onClick={() => {
@@ -576,6 +583,7 @@ export function OmniOrgMemberPicker({
           <span
             className={`oui-tree-caret${isExpanded ? " is-open" : ""}${!hasChildren ? " is-leaf" : ""}`}
             aria-hidden="true"
+            onMouseDown={(e) => e.preventDefault()}
             onClick={(e) => {
               if (hasChildren) toggleExpandDept(e, dept.id);
             }}
@@ -588,7 +596,11 @@ export function OmniOrgMemberPicker({
               aria-checked={isChecked}
               aria-label={`选择部门 ${dept.name}`}
               className={`oui-checkbox${isChecked ? " is-checked" : ""}`}
-              onClick={(e) => toggleDraftDept(e, dept.id)}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleDraftDept(dept.id);
+              }}
             >
               {isChecked && <IconTick style={{ fontSize: 10 }} />}
             </span>
@@ -648,7 +660,9 @@ export function OmniOrgMemberPicker({
       ref={triggerRef}
       role="combobox"
       tabIndex={isInteractive ? 0 : -1}
-      aria-label={ariaLabel ?? (typeof label === "string" ? label : undefined)}
+      aria-label={pickerLabel}
+      aria-controls={keyboard.panelId}
+      aria-haspopup="dialog"
       aria-expanded={open}
       aria-disabled={disabled || undefined}
       aria-readonly={readOnly || undefined}
@@ -664,7 +678,7 @@ export function OmniOrgMemberPicker({
         .filter(Boolean)
         .join(" ")}
       onClick={handleTriggerClick}
-      onKeyDown={handleTriggerKeyDown}
+      onKeyDown={keyboard.onTriggerKeyDown}
     >
       <span className="oui-prefix">
         {required && (
@@ -735,6 +749,7 @@ export function OmniOrgMemberPicker({
             type="button"
             className={`oui-clear-btn${hasValue ? " is-visible" : ""}`}
             aria-label="清空"
+            tabIndex={hasValue ? 0 : -1}
             onClick={handleClear}
           >
             <IconClear size="small" />
@@ -753,11 +768,12 @@ export function OmniOrgMemberPicker({
         <div className="oui-search-box">
           <IconSearch style={{ fontSize: 12, color: "#94a3b8", flexShrink: 0 }} />
           <input
-            ref={searchInputRef}
+            {...keyboard.searchProps}
             type="text"
             className="oui-search-input"
             value={keyword}
             placeholder={searchPlaceholder}
+            aria-label={searchPlaceholder}
             onChange={(e) => setKeyword(e.target.value)}
           />
           {keyword && (
@@ -765,7 +781,10 @@ export function OmniOrgMemberPicker({
               type="button"
               className="oui-tag-x"
               aria-label="清空搜索"
-              onClick={() => setKeyword("")}
+              onClick={() => {
+                setKeyword("");
+                keyboard.focusSearch();
+              }}
             >
               <IconClose style={{ fontSize: 10 }} />
             </button>
@@ -805,7 +824,7 @@ export function OmniOrgMemberPicker({
       </div>
 
       <div className="oui-org-split">
-        <div className="oui-org-left">
+        <div ref={departmentsRef} className="oui-org-left" role="tree" aria-label="组织部门">
           {departments.length > 0 ? (
             renderDeptNodes(departments, 0)
           ) : (
@@ -832,9 +851,20 @@ export function OmniOrgMemberPicker({
           </div>
 
           <div
+            id={keyboard.listId}
+            ref={membersRef}
             className="oui-org-member-list"
+            aria-multiselectable={isMulti || undefined}
+            onKeyDown={(event) => {
+              if (event.key !== "ArrowLeft") return;
+              event.preventDefault();
+              event.stopPropagation();
+              const tree = departmentsRef.current!;
+              focusPickerItem(tree.querySelector<HTMLElement>('[aria-selected="true"]') ??
+                tree.querySelector<HTMLElement>('[tabindex="0"]'));
+            }}
             role="listbox"
-            aria-label={typeof label === "string" ? `${label}成员列表` : "成员列表"}
+            aria-label={`${pickerLabel}成员列表`}
           >
             {visibleMembers.length === 0 ? (
               <div className="oui-empty">未找到匹配成员</div>
@@ -847,6 +877,7 @@ export function OmniOrgMemberPicker({
                   <div
                     key={member.id}
                     role="option"
+                    tabIndex={-1}
                     aria-selected={isSelected}
                     className={`oui-member-row${isSelected ? " is-selected" : ""}`}
                     onClick={() => handleSelectMember(member)}
@@ -954,7 +985,7 @@ export function OmniOrgMemberPicker({
               >
                 清空
               </button>
-              <button type="button" className="oui-btn oui-btn-soft" onClick={closePicker}>
+              <button type="button" className="oui-btn oui-btn-soft" onClick={dismiss}>
                 取消
               </button>
               <button
@@ -989,7 +1020,7 @@ export function OmniOrgMemberPicker({
           trigger="custom"
           visible={open}
           onClickOutSide={closePicker}
-          onEscKeyDown={closePicker}
+          {...keyboard.popoverProps}
           position="bottomLeft"
           spacing={4}
           autoAdjustOverflow
@@ -1002,6 +1033,8 @@ export function OmniOrgMemberPicker({
           }}
           content={
             <div
+              {...keyboard.panelProps}
+              aria-label={pickerLabel}
               className="oui-portal"
               data-oui-portal="1"
               data-oui-size={size}
@@ -1023,12 +1056,21 @@ export function OmniOrgMemberPicker({
             header={null}
             closable={false}
             width={680}
-            onCancel={closePicker}
+            closeOnEsc={false}
+            modalContentClass="oui-picker-dialog-shell"
+            onCancel={dismiss}
             getPopupContainer={getPopupContainer}
             bodyStyle={{ padding: 0 }}
             style={{ padding: 0 }}
           >
-            <div className="oui-portal" data-oui-portal="1" data-oui-size={size}>
+            <div
+              {...keyboard.panelProps}
+              aria-modal="true"
+              aria-label={typeof modalTitle === "string" ? modalTitle : pickerLabel}
+              className="oui-portal"
+              data-oui-portal="1"
+              data-oui-size={size}
+            >
               <div className="oui-panel" style={{ border: 0, boxShadow: "none" }}>
                 <div
                   className="oui-org-right-head"
@@ -1047,7 +1089,7 @@ export function OmniOrgMemberPicker({
                     type="button"
                     className="oui-link-btn is-muted"
                     aria-label="关闭弹窗"
-                    onClick={closePicker}
+                    onClick={dismiss}
                     style={{
                       display: "inline-flex",
                       alignItems: "center",

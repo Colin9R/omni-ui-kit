@@ -16,7 +16,7 @@
 - **高密度企业列表套件 (`OmniDataTable`)**：沉淀 12 条跨项目全局列表铁律——去纯标题页头 20px 呼吸顶距、`.oui-segment-track` 统一分段状态 Tab、四段式 `28px` 工具栏与筛选去重红线、六件套与三档量级表头漏斗（复用 `OmniOrgMemberPicker` / `OmniTreeSelect`）、紧密 `2px` 排序双箭头、真自适应列宽与 `td.is-tag-cell` 芯片内敛省略防框外孤儿 `...`、方案 A 操作列宽屏防拉伸、`416px` 页签内精密图例字段抽屉、中间手输跳页大表分页器及五态品牌空态插槽。
 - **双承载抗污染企业表单套件 (`OmniFormPage` / `OmniDrawerForm`)**：沉淀 12 条跨项目全局表单铁律——全页去套框左轴通栏（`md 32px`）与 `560px` 页签内快捷抽屉（`lg 34px`）双承载决策、白底居中细竖线默认态、主体检索回填（`OmniLookupInput`）与等宽详情浮层、多行明细分组卡（`OmniRepeatableCardGroup`）与地址智能识别、负责人 `100%` 复用 `OmniOrgMemberPicker`、右侧目录+规范贴士整体粘性固定、左主列吸顶草稿/报错芯片精准定位（`OmniFormFloatingStack`）及页签内脏状态关闭守卫（`OmniUnsavedGuardModal`）。
 - **100% 官方图标 & 贴底浮层**：全程使用 `@douyinfe/semi-icons`（`IconClear` 悬停原位替换 `IconChevronDown`、`IconClose`、`IconSearch`、`IconTick`、`IconMinus`、`IconChevronRight`），彻底告别手写字符 `×` 与浏览器原生 `<select>` 系统气泡。
-- **缩放与图表抗畸变**：内置 `@douyinfe/semi-ui@2.102.0` 的 `html { zoom }` 浮层宽度补丁，以及基于 `ResizeObserver`（优先读 `el.clientWidth`）的 `OmniResponsiveSvg` + `toLayoutPoint` 缩放逆算工具。
+- **缩放与图表抗畸变**：提供 `@douyinfe/semi-ui@2.105.2` 的 `html { zoom }` 浮层宽度补丁。`OmniResponsiveSvg` 根据布局尺寸调整 SVG 画布，`toLayoutPoint` 将指针坐标换算为布局坐标。折线、柱体、坐标轴等由业务方绘制，套件不包含成品图表。
 
 ---
 
@@ -25,6 +25,7 @@
 ```text
 omni-ui-kit/
 ├── plugin.json                                       # Plugin 清单（支持一键打包/安装）
+├── CHANGELOG.md                                      # 版本变更与升级注意事项
 ├── README.md                                         # 本使用指南与总览
 ├── rules/
 │   └── AGENTS.md                                     # 跨项目设计系统铁律与 Skill 路由表（启用即生效）
@@ -59,11 +60,12 @@ omni-ui-kit/
 │   │   ├── OmniResponsiveSvg.tsx                     # SVG 1:1 抗形变容器与 toLayoutPoint 缩放逆算工具
 │   │   └── index.ts                                  # 统一 Barrel 导出入口
 │   ├── patches/
-│   │   └── @douyinfe__semi-ui@2.102.0.patch          # Semi 下拉浮层 html{zoom} 宽度二次放大修复补丁
-│   └── tests/
+│   │   └── @douyinfe__semi-ui@2.105.2.patch          # Semi 下拉浮层 html{zoom} 宽度二次放大修复补丁
+│   └── tests/                                        # 组件契约与交互测试，含 Vitest 配置
 │       ├── oui-shield.contract.test.tsx              # Layer 4 抗污染与双锁作用域自动化契约单测
 │       ├── oui-table.contract.test.tsx               # 高密度企业列表防污染、漏斗、排序、抽屉与分页契约单测
-│       └── oui-form.contract.test.tsx                # 双承载企业表单防污染、主体检索、吸顶报错、抽屉与脏守卫契约单测
+│       ├── oui-form.contract.test.tsx                # 企业表单、抽屉与未保存确认框焦点管理
+│       └── oui-pickers.keyboard.test.tsx             # 多选、树选、级联和选人键盘交互
 ├── demos/
 │   ├── omni-pickers-showcase-demo.html               # 五大选择器离线可交互全特性演示页
 │   ├── omni-forms-showcase-demo.html                 # 框内前置标签高密度表单与 10 类控件对照演示页
@@ -89,12 +91,19 @@ omni-ui-kit/
 
 ## 快速接入新项目
 
-### 方式零：作为标准 pnpm / Git 依赖包接入（推荐，支持跨项目实时拉取与本机热更）
-
-在任意 Vite + React + Semi Design 前端仓库的 `package.json` 中直接依赖 GitHub 源仓（无需单独构建产物，由消费方 Vite 按需编译）：
+v1.1.0 面向 React 和 React DOM 19，`@douyinfe/semi-ui` 与 `@douyinfe/semi-icons` 均精确限定为 `2.105.2`。本仓使用 Node.js 22.23.4、pnpm 10.29.3 和 React 19.3.1。升级前请核对 [变更记录](./CHANGELOG.md)。
 
 ```bash
-pnpm add @colin9r/omni-ui-kit@github:Colin9R/omni-ui-kit#main
+# 在使用 React 19 的宿主项目中安装这两个依赖
+pnpm add -E @douyinfe/semi-ui@2.105.2 @douyinfe/semi-icons@2.105.2
+```
+
+### 方式零：固定 Git 标签
+
+支持编译 TypeScript / TSX 源码的项目可从 GitHub 安装固定版本 `v1.1.0`。本版本不发布至 npm。
+
+```bash
+pnpm add '@colin9r/omni-ui-kit@github:Colin9R/omni-ui-kit#v1.1.0'
 ```
 
 ```ts
@@ -105,15 +114,15 @@ import "@colin9r/omni-ui-kit/styles/all.css";
 import { OmniFormPage, OmniDrawerForm, OmniOrgMemberPicker, OmniFileUpload } from "@colin9r/omni-ui-kit";
 ```
 
-后续上游有新提交时，只需在消费方仓库执行 `pnpm up @colin9r/omni-ui-kit` 即可一键拉取最新提交并更新锁文件；本机双仓联调时可通过 Vite `resolve.alias` 指向本地 `~/.local/share/omni-ui-kit` 实现零拷贝实时热更。
+将 `package.json` 和 `pnpm-lock.yaml` 一同纳入版本控制，后续升级时显式改用目标标签并更新锁文件。启用根节点缩放的宿主还需[挂载补丁](#缩放补丁与升级)。
 
 ### 方式一：一键脚本拷贝源码进业务仓库（源码完全可控）
 
 `scripts/install-into-project.mjs` 零第三方依赖，仅使用 Node.js 内置 ESM 模块（`node:fs` / `node:path` / `node:url`）：
 
 ```bash
-# 0. 拉取独立仓库（首次）
-git clone https://github.com/Colin9R/omni-ui-kit.git ~/.local/share/omni-ui-kit
+# 拉取 v1.1.0 源码。若本地已有该版本，跳过此步并替换下方源码路径
+git clone --branch v1.1.0 --depth 1 https://github.com/Colin9R/omni-ui-kit.git ~/.local/share/omni-ui-kit
 
 # 1. 先用 --dry-run 预览将复制的全部文件
 node ~/.local/share/omni-ui-kit/scripts/install-into-project.mjs ./web/src/omni-ui-kit \
@@ -130,8 +139,12 @@ node ~/.local/share/omni-ui-kit/scripts/install-into-project.mjs ./web/src/omni-
 接入后按脚本终端输出的 3 步完成启用：
 
 1. **导入样式与组件**：在应用入口（或模块入口）按顺序引入 `styles/oui-tokens.css`、`styles/oui-shield.css`、`styles/oui-pickers.css`、`styles/oui-table.css`、`styles/oui-form.css`，从 `components` 导入所需 `Omni*` 组件（含 `OmniDataTable`、`OmniFormPage`、`OmniDrawerForm`、`OmniLookupInput`）。
-2. **可选桥接主色与补丁**：默认主色为 `#0F5EA8`；若宿主已定义 `--brand-primary` 将自动继承，或通过 `.oui-root[data-oui="1"], .oui-portal[data-oui-portal="1"] { --oui-brand: #你的主色; }` 覆写。若宿主启用 `html { zoom }`，在 `package.json` 的 `pnpm.patchedDependencies` 中挂载 `@douyinfe/semi-ui@2.102.0` 补丁。
-3. **运行抗污染契约单测**：执行 `vitest run <target-dir>/tests/oui-shield.contract.test.tsx <target-dir>/tests/oui-table.contract.test.tsx <target-dir>/tests/oui-form.contract.test.tsx` 验证双锁作用域、列表与表单交互契约及零宿主污染。
+2. **可选桥接主色与补丁**：默认主色为 `#0F5EA8`；若宿主已定义 `--brand-primary` 将自动继承，或通过 `.oui-root[data-oui="1"], .oui-portal[data-oui-portal="1"] { --oui-brand: #你的主色; }` 覆写。若宿主启用 `html { zoom }`，请按下节挂载补丁。
+3. **运行测试**。宿主需支持 `react-jsx`，并安装 Vitest 4、jsdom 29、Testing Library React 16 和 DOM 10。复制测试后按目录运行，涵盖组件契约和键盘交互。
+
+```bash
+pnpm exec vitest run --config ./web/src/omni-ui-kit/tests/vitest.config.ts ./web/src/omni-ui-kit/tests
+```
 
 ### 方式二：作为 Agent Plugin / Skills 安装（赋能 AI 编码协作）
 
@@ -140,9 +153,54 @@ node ~/.local/share/omni-ui-kit/scripts/install-into-project.mjs ./web/src/omni-
 
 ---
 
+## 缩放补丁与升级
+
+1. 从旧版升级时，在宿主中同步更新 React、Semi UI 和图标依赖。先移除旧版 Semi 的补丁映射及对应旧补丁，再换用新文件。源码复制方式先预览冲突，确认不会覆盖业务改动后再更新。
+2. 本仓已配置补丁。宿主使用 `html { zoom }` 时，需在自己的 pnpm 根目录登记，Git 依赖不会自动传递这项设置。方式一的 `--with-patch ./patches` 已复制文件。方式零可以在首次安装后执行以下命令。
+
+```bash
+mkdir -p patches
+cp node_modules/@colin9r/omni-ui-kit/kit/patches/@douyinfe__semi-ui@2.105.2.patch patches/
+```
+
+3. 将以下内容合并到宿主根目录的 `package.json`，执行 `pnpm install` 并一同提交补丁与锁文件。
+
+```json
+{
+  "pnpm": {
+    "patchedDependencies": {
+      "@douyinfe/semi-ui@2.105.2": "patches/@douyinfe__semi-ui@2.105.2.patch"
+    }
+  }
+}
+```
+
+补丁同时修改 Semi 的 ES 与 CJS 入口，影响宿主使用同一版本的原生 Select、AutoComplete、Cascader 和 TreeSelect。它将触发器宽度换算为浮层的布局宽度。Select 默认按浮层外框匹配宽度，显式设置 `dropdownStyle` 的宽度限制时沿用自定义样式。其他版本需重新核对内部路径与样式后再适配。
+
+## 键盘操作
+
+- **表单抽屉**中，`Tab` 和 `Shift + Tab` 在当前层循环。若选择器已展开，按一次 `Esc` 收起选择器，再按一次才请求关闭抽屉。有未保存修改时，确认框默认聚焦「继续编辑」。按 `Esc` 返回原控件，关闭抽屉后焦点回到触发按钮。
+- 在 `OmniDatePicker` 和 `OmniDateRangePicker` 中，按 `Alt + ↓` 打开日历，按 `Esc` 仅关闭日历并将焦点移回输入框。`Tab` 可在区间起止日期之间切换，焦点离开整个控件时日历收起。
+- **多选、树选、级联和选人**均可按 `Enter`、空格或上下方向键打开。从搜索框按 `↓` 进入列表，用 `↑` / `↓` 移动，`Home` / `End` 跳到首尾，`Enter` 或空格选择，`Esc` 收起。
+- **树选**用 `→` 展开或进入子节点，`←` 收起或返回父节点。**级联**用左右键切换层级。**选人**在当前部门按 `Enter` 进入成员列表，按 `←` 返回部门，多选后按「确定」提交。
+
+## 本地验证
+
+在套件根目录执行以下命令。Vitest 使用 jsdom，仅隔离 Semi 聚合入口中依赖 Canvas 的 Lottie 模块。
+
+```bash
+pnpm install --frozen-lockfile
+pnpm typecheck
+pnpm test kit/tests --maxWorkers=1
+```
+
+请在实际挂载 React 组件的页面上复核上述键盘操作。将根节点 `zoom` 分别设为 `1`、`1.1`、`1.28` 后重新展开下拉。在空间充足且未指定宽度时，对比 Select 触发器和浮层外框的左缘与宽度，目标误差不超过 1 CSS 像素。确认长选项显示省略号，右侧勾选图标完整可见。再检查右边界翻转、自定义宽度和页签内挂载。
+
+---
+
 ## 离线交互式演示（先确认视觉、再改生产代码）
 
-浏览器直接打开以下四个零构建单文件 HTML，可交互体验默认 `clean`（纯白底 + `1px × 14px` 细竖线）与 `tint`（浅灰槽）、`auto` 与 `fixed`、三档高度、报错态、五大选择器、10 类控件完整边界、高密度企业列表 12 条规范以及双承载全局表单 12 条规范：
+四个独立 HTML 使用内联样式和脚本，供设计参考，不覆盖 v1.1.0 的 React 键盘与缩放验收。直接打开文件，可交互体验默认 `clean`（纯白底 + `1px × 14px` 细竖线）与 `tint`（浅灰槽）、`auto` 与 `fixed`、三档高度、报错态、五大选择器、10 类控件完整边界、高密度企业列表 12 条规范以及双承载全局表单 12 条规范：
 
 - 五大选择器全特性演示：[omni-pickers-showcase-demo.html](./demos/omni-pickers-showcase-demo.html)
 - 框内前置标签高密度表单与 10 类控件对照演示：[omni-forms-showcase-demo.html](./demos/omni-forms-showcase-demo.html)
@@ -161,7 +219,7 @@ flowchart LR
     C --> E["5. 落地全页与 560px 抽屉表单<br/>omni-form-suite"]
     C --> F["6. 落地高密度企业列表<br/>omni-table-suite"]
     C --> G["7. 落地看板与 1:1 SVG 图表<br/>omni-dashboard-charts"]
-    D --> H["8. 契约单测与实机验收<br/>oui-shield + oui-table + oui-form"]
+    D --> H["8. 契约单测与实机验收<br/>oui-shield + oui-table + oui-form + oui-pickers"]
     E --> H
     F --> H
     G --> H

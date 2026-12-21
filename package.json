@@ -1,7 +1,7 @@
 {
   "name": "@colin9r/omni-ui-kit",
-  "version": "1.0.0",
-  "description": "Enterprise high-density anti-pollution UI component kit for React + Semi Design (forms, pickers, tables, uploads, 1:1 responsive SVG charts).",
+  "version": "1.1.0",
+  "description": "High-density React + Semi Design components for forms, pickers, tables and uploads, a responsive SVG container, and coordinate conversion. The repository includes 5 Agent Skills.",
   "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "repository": {
@@ -10,7 +10,9 @@
   },
   "homepage": "https://github.com/Colin9R/omni-ui-kit#readme",
   "scripts": {
-    "check:privacy": "node scripts/check-privacy.mjs"
+    "check:privacy": "node scripts/check-privacy.mjs",
+    "test": "vitest run --config kit/tests/vitest.config.ts",
+    "typecheck": "tsc"
   },
   "sideEffects": [
     "**/*.css"
@@ -50,12 +52,33 @@
     "kit/patches",
     "scripts",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "CHANGELOG.md"
   ],
   "peerDependencies": {
-    "@douyinfe/semi-icons": ">=2.0.0",
-    "@douyinfe/semi-ui": ">=2.0.0",
-    "react": ">=18.0.0",
-    "react-dom": ">=18.0.0"
+    "@douyinfe/semi-icons": "2.105.2",
+    "@douyinfe/semi-ui": "2.105.2",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@douyinfe/semi-icons": "2.105.2",
+    "@douyinfe/semi-ui": "2.105.2",
+    "@testing-library/dom": "^10.4.1",
+    "@testing-library/react": "^16.3.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "jsdom": "^29.0.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.1",
+    "vitest": "^4.0.18"
+  },
+  "pnpm": {
+    "patchedDependencies": {
+      "@douyinfe/semi-ui@2.105.2": "kit/patches/@douyinfe__semi-ui@2.105.2.patch"
+    }
   }
 }

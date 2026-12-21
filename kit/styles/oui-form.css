@@ -1362,6 +1362,13 @@
   color: #0f172a !important;
 }
 
+.oui-root[data-oui="1"].oui-drawer-panel .oui-drawer-close:focus-visible,
+.oui-root[data-oui="1"].oui-drawer-panel .oui-drawer-foot .oui-btn:focus-visible,
+.oui-root[data-oui="1"].oui-guard-modal .oui-guard-foot .oui-btn:focus-visible {
+  outline: 2px solid var(--oui-brand, #0F5EA8) !important;
+  outline-offset: 2px !important;
+}
+
 .oui-root[data-oui="1"].oui-drawer-panel .oui-drawer-body {
   flex: 1 1 auto !important;
   min-height: 0 !important;

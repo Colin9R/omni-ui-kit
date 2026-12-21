@@ -1,5 +1,7 @@
 # Omni UI Kit · 企业级高密度抗污染前端组件与设计系统套件 (`omni-ui-kit`)
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](./LICENSE)
+
 一套面向 **React 19 + Semi Design** 企业级中后台（CRM / ERP / SCM / 数据看板）的**可跨项目直接移植的独立前端组件库与 Agent Skills 套件**。本套件将高密度中后台实践沉淀为「四层 CSS 防污染装甲 + 框内前置标签一体化表单 + 五大高密度选择器 + 高密度企业列表套件（`OmniDataTable`） + 双承载抗污染企业表单套件（`OmniFormPage` / `OmniDrawerForm`） + Semi `html { zoom }` 补丁 + SVG 1:1 抗形变容器 + 自动化抗污染单测」，拆分为 **5 个高内聚的 Agent Skills**，并附带零外部依赖的一键接入脚本与离线交互式 HTML Demo。
 
 > 本套件完全遵循标准 Plugin / Skills 规范，既可通过 `scripts/install-into-project.mjs` 一键将源码级组件、样式、补丁与契约单测复制进任意前端仓库，也可整包安装至 `~/.gemini/config/plugins/omni-ui-kit/` 作为全局 Plugin 跨项目复用。
@@ -164,3 +166,9 @@ flowchart LR
     F --> H
     G --> H
 ```
+
+---
+
+## 许可证（License）
+
+本项目采用 **MIT + NO CLAUDE License (`MITNC-1.0`)**（`SPDX-License-Identifier: LicenseRef-MITNC-1.0`），详情见 [LICENSE](./LICENSE)：除条款第 2 节定义的排除方（Anthropic, PBC 及其关联方与爬虫/模型/训练评测系统）外，其他个人、研究者及商业实体均享有标准 MIT 同等宽松使用、修改与分发权利。

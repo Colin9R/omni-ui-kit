@@ -2,7 +2,7 @@
   "name": "@colin9r/omni-ui-kit",
   "version": "1.0.0",
   "description": "Enterprise high-density anti-pollution UI component kit for React + Semi Design (forms, pickers, tables, uploads, 1:1 responsive SVG charts).",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "repository": {
     "type": "git",

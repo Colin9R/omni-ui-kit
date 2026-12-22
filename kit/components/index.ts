@@ -103,15 +103,20 @@ export {
 } from "./OmniDrawerForm";
 
 export {
+  OmniCategorizedUpload,
   OmniFileUpload,
   OmniImageUpload,
   OmniImageWallUpload,
   OmniProgressiveImage,
   formatOmniUploadSize,
+  type OmniCategorizedUploadItem,
+  type OmniCategorizedUploadProps,
   type OmniFileUploadProps,
   type OmniImageUploadProps,
   type OmniImageWallItem,
   type OmniImageWallUploadProps,
+  type OmniUploadCategoryDef,
+  type OmniUploadCategoryTone,
   type OmniUploadFileItem,
   type OmniUploadIconKind,
 } from "./OmniUpload";

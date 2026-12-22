@@ -1,6 +1,6 @@
 {
   "name": "@colin9r/omni-ui-kit",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "High-density React + Semi Design components for forms, pickers, tables, details and uploads, a responsive SVG container, and coordinate conversion. The repository includes 6 Agent Skills.",
   "license": "SEE LICENSE IN LICENSE",
   "type": "module",

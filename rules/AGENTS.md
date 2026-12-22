@@ -30,7 +30,7 @@
    - **多选 Tag** 采用顶对齐自适应换行（`is-multiline`）或工具栏单行 `+N` 折叠；
    - **`OmniSwitchField` / Semi `<Switch>` 严禁塞入多字中文导致折行变形**：Semi 原生 `<Switch>` 在 `default(40×24)` / `large(54×32)` 下内置文字槽仅宽 `20px / 26px`，传入「启用」「停用」等 ≥2 字中文会竖排换行并被胶囊裁切；必须统一复用 Semi 原生 `<Switch>`（纯净胶囊，锁定 `40×24 / 26×16 / 54×32` 几何护盾）并将「已启用 / 已停用」等状态文案外置在开关右侧（`.oui-switch-status`），胶囊内部仅允许单字或单个官方图标（`small` 尺寸禁止内置文字）；
    - 前置标签严格精简在 **2–5 个汉字**，不可精简的超长标签须占整行或回落外置顶标签；
-   - **上传控件统一归口 `OmniUpload` 家族（严禁裸露原生 `<input type="file">`）**：所有上传控件不得硬套单行框内前置外壳，亦**严禁直接暴露浏览器原生 `[选择文件] 未选择任何文件` 控件**；统一按场景分流为 `OmniFileUpload`（`variant="dropzone"` 融合浅灰顶栏拖拽附件卡 / `variant="row"` 紧凑单行文档清单）、`OmniImageUpload`（单图瓦片）与 `OmniImageWallUpload`（多图主图画廊），视觉隐藏原生 `<input type="file">`（保持 SR `aria-label` 可访问），100% 使用 `@douyinfe/semi-icons`，上传进度仅绑定真实字节进度并平滑过渡（无真实来源时仅渲染不确定微光轨，严禁定时器编造假百分比），所有上传预览图在 `onLoad` 后执行 `filter: blur(14px)` → 清晰（`700ms`）渐进入场；
+   - **上传控件统一归口 `OmniUpload` 家族（严禁裸露原生 `<input type="file">` 与上传前选分类反模式）**：所有上传控件不得硬套单行框内前置外壳，亦**严禁直接暴露浏览器原生 `[选择文件] 未选择任何文件` 控件**；统一按场景分流为 `OmniCategorizedUpload`（方案 3 分类直传窄槽：按固定资料分类并排渲染 2/3/4 列窄槽，彻底消除上传前切默认分类与通栏上传框过宽，支持跨栏拖拽换类、贴底换类浮层与行内改名）、`OmniFileUpload`（`variant="dropzone"` 融合浅灰顶栏拖拽附件卡 / `variant="row"` 紧凑单行文档清单）、`OmniImageUpload`（单图瓦片）与 `OmniImageWallUpload`（多图主图画廊），视觉隐藏原生 `<input type="file">`（保持 SR `aria-label` 可访问），100% 使用 `@douyinfe/semi-icons`，上传进度仅绑定真实字节进度并平滑过渡（无真实来源时仅渲染不确定微光轨，严禁定时器编造假百分比），所有上传预览图在 `onLoad` 后执行 `filter: blur(14px)` → 清晰（`700ms`）渐进入场；
    - **内嵌明细子表、权限树、长说明协议区明确豁免**，保持原有区块结构，严禁硬套单行框内前置样式。
 
 6. **SVG / 图表 1:1 抗形变与页签内浮层铁律**：

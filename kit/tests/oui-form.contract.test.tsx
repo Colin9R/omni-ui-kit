@@ -6,6 +6,7 @@ import { StrictMode, useState } from "react";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import {
+  OmniCategorizedUpload,
   OmniDatePicker,
   OmniDateRangePicker,
   OmniDrawerForm,
@@ -21,10 +22,12 @@ import {
   OmniMultiSelect,
   OmniRepeatableCardGroup,
   OmniUnsavedGuardModal,
+  type OmniCategorizedUploadItem,
   type OmniFormErrorItem,
   type OmniFormSectionDef,
   type OmniLookupCandidate,
   type OmniLookupDetailField,
+  type OmniUploadCategoryDef,
 } from "../components";
 
 const STYLE_FILES = [
@@ -1305,5 +1308,129 @@ describe("omni-form-suite 四层防污染装甲与交互契约测试", () => {
       target: { files: [sampleFile] },
     });
     expect(onSelectFiles).toHaveBeenCalledWith([sampleFile]);
+  });
+
+  it("OmniCategorizedUpload 分类直传窄槽在恶劣宿主污染下保持 3 列窄槽、零裸字符、按槽直传、贴底换类浮层、跨栏拖拽、就地改名与移除", () => {
+    type Cat = "REQUIREMENT" | "SOLUTION" | "REVIEW";
+    const categories: OmniUploadCategoryDef<Cat>[] = [
+      { key: "REQUIREMENT", label: "需求附件", hint: "需求、BOM、工况图", tone: "blue" },
+      { key: "SOLUTION", label: "方案说明", hint: "选型书、对比表、CAD", tone: "cyan" },
+      { key: "REVIEW", label: "评审资料", hint: "评审记录、测试报告", tone: "amber" },
+    ];
+    const items: OmniCategorizedUploadItem<Cat>[] = [
+      {
+        key: "att-1",
+        category: "SOLUTION",
+        title: "sample-solution-spec.pdf",
+        fileName: "sample-solution-spec.pdf",
+        size: 594,
+        mimeType: "application/pdf",
+      },
+    ];
+
+    const onSelectFiles = vi.fn();
+    const onChangeCategory = vi.fn();
+    const onRename = vi.fn();
+    const onPreview = vi.fn();
+    const onRemove = vi.fn();
+
+    const { container } = render(
+      <OmniCategorizedUpload<Cat>
+        label="方案附件资料"
+        description="按分类直接拖入对应槽位"
+        hint="PDF / 图片 / CAD / Office ≤ 20MB"
+        maxCount={100}
+        categories={categories}
+        items={items}
+        uploading="REQUIREMENT"
+        progress={48}
+        onSelectFiles={onSelectFiles}
+        onChangeCategory={onChangeCategory}
+        onRename={onRename}
+        onPreview={onPreview}
+        onRemove={onRemove}
+      />,
+    );
+
+    const root = container.querySelector('.oui-root[data-oui="1"].oui-cat-upload');
+    expect(root).not.toBeNull();
+
+    // 1. 默认按 3 类生成 3 列并排网格，严禁裸露原生 file input，按钮无违禁裸符号
+    const grid = root!.querySelector(".oui-cat-upload-grid.is-cols-3");
+    expect(grid).not.toBeNull();
+    expect(root!.querySelectorAll(".oui-cat-slot")).toHaveLength(3);
+
+    const reqInput = screen.getByLabelText("上传需求附件", { selector: "input[type='file']" });
+    expect(getComputedStyle(reqInput).width).toBe("1px");
+    expect(getComputedStyle(reqInput).height).toBe("1px");
+
+    for (const btn of Array.from(root!.querySelectorAll("button"))) {
+      expect(btn.textContent).not.toMatch(/[×▾✓✎⌄]/);
+    }
+
+    // 2. 槽位级真实进度条渲染在目标分类槽内
+    const reqSlot = root!.querySelector('.oui-cat-slot[data-category="REQUIREMENT"]')!;
+    expect(reqSlot.querySelector(".oui-cat-slot-progress")).not.toBeNull();
+    expect(reqSlot.textContent).toContain("48%");
+
+    // 3. 重新渲染为非上传态，验证按槽选文件、就地改名、预览、贴底换类浮层、跨栏拖拽与移除
+    cleanup();
+    const { container: c2 } = render(
+      <OmniCategorizedUpload<Cat>
+        label="方案附件资料"
+        maxCount={100}
+        categories={categories}
+        items={items}
+        onSelectFiles={onSelectFiles}
+        onChangeCategory={onChangeCategory}
+        onRename={onRename}
+        onPreview={onPreview}
+        onRemove={onRemove}
+      />,
+    );
+
+    // 按槽上传文件
+    const pdf = new File(["pdf"], "bom.pdf", { type: "application/pdf" });
+    fireEvent.change(
+      screen.getByLabelText("上传需求附件", { selector: "input[type='file']" }),
+      { target: { files: [pdf] } },
+    );
+    expect(onSelectFiles).toHaveBeenCalledWith("REQUIREMENT", [pdf]);
+
+    // 点击「预览」
+    fireEvent.click(screen.getByRole("button", { name: "预览" }));
+    expect(onPreview).toHaveBeenCalledWith(items[0]);
+
+    // 点击「换类」展开双锁 .oui-portal[data-oui-portal="1"] 贴底菜单并切换至评审资料
+    fireEvent.click(screen.getByRole("button", { name: "更换「sample-solution-spec.pdf」的分类" }));
+    const portalMenu = document.querySelector('.oui-portal[data-oui-portal="1"].oui-cat-menu');
+    expect(portalMenu).not.toBeNull();
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "评审资料" }));
+    expect(onChangeCategory).toHaveBeenCalledWith(items[0], "REVIEW");
+
+    // 跨栏拖拽换分类
+    const dragItem = c2.querySelector(".oui-cat-item")!;
+    const targetSlot = c2.querySelector('.oui-cat-slot[data-category="REQUIREMENT"]')!;
+    const dt = {
+      effectAllowed: "move",
+      setData: vi.fn(),
+      getData: vi.fn(() => "att-1"),
+      files: [],
+    };
+    fireEvent.dragStart(dragItem, { dataTransfer: dt });
+    fireEvent.dragOver(targetSlot, { dataTransfer: dt });
+    fireEvent.drop(targetSlot, { dataTransfer: dt });
+    expect(onChangeCategory).toHaveBeenCalledWith(items[0], "REQUIREMENT");
+
+    // 就地重命名（Enter 提交）
+    fireEvent.click(screen.getByRole("button", { name: "重命名 sample-solution-spec.pdf" }));
+    const renameInput = screen.getByLabelText("编辑附件名称 sample-solution-spec.pdf");
+    fireEvent.change(renameInput, { target: { value: "M12连接器推荐方案书.pdf" } });
+    fireEvent.keyDown(renameInput, { key: "Enter" });
+    expect(onRename).toHaveBeenCalledWith(items[0], "M12连接器推荐方案书.pdf");
+
+    // 移除附件
+    fireEvent.click(screen.getByRole("button", { name: "移除 sample-solution-spec.pdf" }));
+    expect(onRemove).toHaveBeenCalledWith(items[0]);
   });
 });

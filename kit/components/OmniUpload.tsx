@@ -5,22 +5,37 @@ import {
   useRef,
   useState,
   type ChangeEvent,
+  type ComponentProps,
   type CSSProperties,
   type DragEvent,
   type ReactNode,
 } from "react";
+import { Popover } from "@douyinfe/semi-ui";
 import {
   IconAlertCircle,
+  IconChevronDown,
+  IconClose,
   IconDeleteStroked,
+  IconEdit,
   IconExternalOpen,
   IconFile,
   IconImage,
   IconPaperclip,
   IconPlus,
   IconRefresh,
+  IconTick,
   IconUpload,
   IconVideo,
 } from "@douyinfe/semi-icons";
+
+type SemiPopoverStyle = ComponentProps<typeof Popover>["style"];
+
+const CLEAN_POPOVER_STYLE: SemiPopoverStyle = {
+  padding: 0,
+  background: "transparent",
+  boxShadow: "none",
+  border: "none",
+};
 
 export type OmniUploadIconKind =
   | "file"
@@ -183,6 +198,122 @@ export interface OmniImageWallUploadProps {
   getMoveNextAriaLabel?: (item: OmniImageWallItem, index: number) => string;
   getRemoveAriaLabel?: (item: OmniImageWallItem, index: number) => string;
   error?: ReactNode;
+  className?: string;
+  style?: CSSProperties;
+}
+
+export type OmniUploadCategoryTone =
+  | "blue"
+  | "cyan"
+  | "amber"
+  | "green"
+  | "purple"
+  | "orange"
+  | "grey"
+  | "red";
+
+export interface OmniUploadCategoryDef<K extends string = string> {
+  /** 分类唯一键值 */
+  key: K;
+  /** 分类展示名称（如「需求附件」「方案说明」「评审资料」） */
+  label: string;
+  /** 空槽引导副文案（如「需求、BOM、工况图」） */
+  hint?: string;
+  /** 语义色调，默认依次按蓝 / 青 / 琥珀 / 绿 / 紫 / 灰分配 */
+  tone?: OmniUploadCategoryTone;
+  /** 分类专属 accept，省略时继承组件级 accept */
+  accept?: string;
+  /** 单个分类可选数量上限 */
+  maxCount?: number;
+  /** 隐藏原生 <input type="file"> 的无障碍名覆盖（默认 `上传${label}`） */
+  inputAriaLabel?: string;
+}
+
+export interface OmniCategorizedUploadItem<K extends string = string> {
+  key: string;
+  /** 所属分类键 */
+  category: K;
+  /** 展示名称（支持行内改名） */
+  title: string;
+  /** 原始文件名（用于推断文件类型微标及空标题兜底） */
+  fileName?: string | null;
+  /** 文件大小（字节） */
+  size?: number | null;
+  /** 可选扩展名 */
+  ext?: string | null;
+  /** 可选 MIME 类型 */
+  mimeType?: string | null;
+  /** 可选直接外链（无 onPreview 时点击文件名打开） */
+  url?: string | null;
+  /** 可选行内辅助元信息（如版本号 V1） */
+  meta?: ReactNode;
+}
+
+export interface OmniCategorizedUploadProps<K extends string = string> {
+  /** 区块标题（如「方案附件资料」） */
+  label?: ReactNode;
+  /** 必填星号 */
+  required?: boolean;
+  /** 顶栏标题旁简短引导说明 */
+  description?: ReactNode;
+  /** 顶栏右侧格式与体积限制说明 */
+  hint?: ReactNode;
+  /** 顶栏右侧自定义附加内容 */
+  headerExtra?: ReactNode;
+  /** 固定分类直传槽定义（每槽各自承担 1 列窄热区，彻底消除上传前选分类与通栏过宽） */
+  categories: readonly OmniUploadCategoryDef<K>[];
+  /** 已上传附件列表 */
+  items: readonly OmniCategorizedUploadItem<K>[];
+  /**
+   * 桌面端并排列数（默认自动：2 类→2 列、3 类→3 列、4 类→4 列、≥5 类→3 列自动换行），
+   * 与全页 3 列/2 列表单栅格保持 0px 竖线齐平。
+   */
+  columns?: 1 | 2 | 3 | 4;
+  /** 总附件数上限 */
+  maxCount?: number;
+  /** 是否允许多选文件（默认 true） */
+  multiple?: boolean;
+  /** 通用文件格式 accept */
+  accept?: string;
+  /** 禁用态 */
+  disabled?: boolean;
+  /** 是否处于真实上传中：可传 boolean 或当前正在上传的目标分类键 */
+  uploading?: boolean | K | null;
+  /** 上传中文案（默认「上传中…」） */
+  uploadingText?: string;
+  /** 真实上传字节进度（0-100），无真实来源时传 null/undefined 渲染不确定态微光轨 */
+  progress?: number | null;
+  /** 内联错误告警（role="alert"） */
+  error?: ReactNode;
+  /** 错误重试回调 */
+  onRetry?: () => void;
+  retryLabel?: string;
+  /** 在指定分类槽选文件或拖拽释放后的回调 */
+  onSelectFiles: (category: K, files: File[]) => void;
+  /** 切换附件分类回调（支持跨栏拖拽与贴底「换类」浮层双路径） */
+  onChangeCategory?: (item: OmniCategorizedUploadItem<K>, nextCategory: K) => void;
+  /** 行内就地修改附件展示名回调 */
+  onRename?: (item: OmniCategorizedUploadItem<K>, nextTitle: string) => void;
+  /** 预览回调 */
+  onPreview?: (item: OmniCategorizedUploadItem<K>) => void;
+  /** 移除回调 */
+  onRemove?: (item: OmniCategorizedUploadItem<K>) => void;
+  /** 卡片行内附加渲染（如版本号编辑等扩展信息） */
+  renderItemExtra?: (item: OmniCategorizedUploadItem<K>) => ReactNode;
+  /** 换类贴底浮层挂载容器（多页签工作区传当前页签容器） */
+  getPopupContainer?: () => HTMLElement;
+  /** 槽位右上角按钮文案（默认「上传」） */
+  uploadButtonLabel?: string;
+  /** 预览按钮文案（默认「预览」） */
+  previewLabel?: string;
+  /** 换类按钮文案（默认「换类」） */
+  changeCategoryLabel?: string;
+  /** 自定义空槽提示主文案 */
+  getEmptyDropLabel?: (category: OmniUploadCategoryDef<K>) => string;
+  /** 自定义有文件时的底部继续添加文案 */
+  getContinueDropLabel?: (category: OmniUploadCategoryDef<K>) => string;
+  /** 是否启用跨栏拖拽换分类（默认随 onChangeCategory 自动开启） */
+  draggableBetweenCategories?: boolean;
   className?: string;
   style?: CSSProperties;
 }
@@ -1041,6 +1172,691 @@ export function OmniImageWallUpload({
         <div className="oui-upload-error" role="alert">
           <IconAlertCircle size="small" aria-hidden="true" />
           <span>{error}</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+const DEFAULT_CATEGORY_TONES: readonly OmniUploadCategoryTone[] = [
+  "blue",
+  "cyan",
+  "amber",
+  "green",
+  "purple",
+  "grey",
+];
+
+type FileExtTone = "pdf" | "xls" | "cad" | "img" | "doc" | "other";
+
+function resolveFileExtBadge(
+  ext?: string | null,
+  fileName?: string | null,
+  mimeType?: string | null,
+): { label: string; tone: FileExtTone } {
+  const rawExt = (ext ?? "").replace(/^\./, "").trim().toLowerCase();
+  const fromName = (() => {
+    const clean = (fileName ?? "").trim();
+    const dot = clean.lastIndexOf(".");
+    return dot > 0 && dot < clean.length - 1 ? clean.slice(dot + 1).toLowerCase() : "";
+  })();
+  const resolved = rawExt || fromName;
+  const mime = (mimeType ?? "").toLowerCase();
+
+  if (resolved === "pdf" || mime === "application/pdf") {
+    return { label: "PDF", tone: "pdf" };
+  }
+  if (["xls", "xlsx", "csv"].includes(resolved) || mime.includes("sheet") || mime.includes("excel")) {
+    return { label: resolved === "csv" ? "CSV" : "XLS", tone: "xls" };
+  }
+  if (["dwg", "dxf", "step", "stp", "igs", "iges", "stl"].includes(resolved)) {
+    return { label: resolved.slice(0, 3).toUpperCase(), tone: "cad" };
+  }
+  if (
+    ["png", "jpg", "jpeg", "webp", "gif", "bmp", "svg", "avif"].includes(resolved) ||
+    mime.startsWith("image/")
+  ) {
+    return { label: "IMG", tone: "img" };
+  }
+  if (["doc", "docx", "txt", "md"].includes(resolved) || mime.includes("word")) {
+    return { label: "DOC", tone: "doc" };
+  }
+  return {
+    label: (resolved.slice(0, 3) || "FILE").toUpperCase(),
+    tone: "other",
+  };
+}
+
+/**
+ * 分类直传窄槽附件上传组件（方案 3 标准形态）：
+ * - 按业务固定分类并排渲染等宽窄槽（默认自动匹配 2/3/4 列，≥5 类按 3 列自动折行），彻底消除「上传前先选分类」与「通栏上传框过宽」两大痛点；
+ * - 每一槽位独立承接点击上传与外部文件拖入，直接归属对应分类；
+ * - 已传附件支持跨栏拖拽换分类、Semi 贴底浮层「换类」、行内就地改名、在线预览与移除；
+ * - 100% 使用 `@douyinfe/semi-icons` 与 `.oui-root[data-oui="1"]` / `.oui-portal[data-oui-portal="1"]` 防污染双锁。
+ */
+export function OmniCategorizedUpload<K extends string = string>({
+  label,
+  required = false,
+  description,
+  hint,
+  headerExtra,
+  categories,
+  items,
+  columns,
+  maxCount,
+  multiple = true,
+  accept,
+  disabled = false,
+  uploading = false,
+  uploadingText = "上传中…",
+  progress,
+  error,
+  onRetry,
+  retryLabel = "重试",
+  onSelectFiles,
+  onChangeCategory,
+  onRename,
+  onPreview,
+  onRemove,
+  renderItemExtra,
+  getPopupContainer,
+  uploadButtonLabel = "上传",
+  previewLabel = "预览",
+  changeCategoryLabel = "换类",
+  getEmptyDropLabel,
+  getContinueDropLabel,
+  draggableBetweenCategories,
+  className,
+  style,
+}: OmniCategorizedUploadProps<K>) {
+  const inputRefs = useRef<Record<string, HTMLInputElement | null>>({});
+  const rootRef = useRef<HTMLDivElement>(null);
+  const renameInputRef = useRef<HTMLInputElement>(null);
+
+  const [dragOverCategory, setDragOverCategory] = useState<K | null>(null);
+  const [draggingItemKey, setDraggingItemKey] = useState<string | null>(null);
+  const [editingKey, setEditingKey] = useState<string | null>(null);
+  const [editingDraft, setEditingDraft] = useState("");
+  const [menuOpenKey, setMenuOpenKey] = useState<string | null>(null);
+
+  const isGlobalUploading = uploading === true;
+  const uploadingCategory =
+    typeof uploading === "string" && uploading.length > 0 ? (uploading as K) : null;
+  const anyUploading = isGlobalUploading || uploadingCategory !== null;
+  const isBusy = disabled || anyUploading;
+  const globalAtLimit = typeof maxCount === "number" && items.length >= maxCount;
+  const canDragBetween =
+    (draggableBetweenCategories ?? Boolean(onChangeCategory)) &&
+    Boolean(onChangeCategory) &&
+    categories.length > 1 &&
+    !isBusy;
+
+  const resolvedColumns: 1 | 2 | 3 | 4 =
+    columns ??
+    (categories.length <= 1
+      ? 1
+      : categories.length === 2
+        ? 2
+        : categories.length === 4
+          ? 4
+          : 3);
+
+  const resolvePopupContainer = useCallback(() => {
+    if (getPopupContainer) return getPopupContainer();
+    return rootRef.current?.ownerDocument.body ?? document.body;
+  }, [getPopupContainer]);
+
+  useEffect(() => {
+    if (!editingKey) return;
+    const node = renameInputRef.current;
+    if (node) {
+      node.focus();
+      node.select();
+    }
+  }, [editingKey]);
+
+  const startRename = (item: OmniCategorizedUploadItem<K>) => {
+    if (isBusy || !onRename) return;
+    setMenuOpenKey(null);
+    setEditingKey(item.key);
+    setEditingDraft(item.title || item.fileName || "");
+  };
+
+  const commitRename = (item: OmniCategorizedUploadItem<K>) => {
+    const trimmed = editingDraft.trim();
+    setEditingKey(null);
+    if (trimmed && trimmed !== item.title && onRename) {
+      onRename(item, trimmed);
+    }
+  };
+
+  const cancelRename = () => {
+    setEditingKey(null);
+    setEditingDraft("");
+  };
+
+  const openSlotPicker = (category: K, blocked: boolean) => {
+    if (isBusy || blocked) return;
+    inputRefs.current[category]?.click();
+  };
+
+  const handleSlotInputChange = (category: K, event: ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.currentTarget.files ?? []);
+    if (files.length > 0) {
+      onSelectFiles(category, multiple ? files : [files[0]!]);
+    }
+    event.currentTarget.value = "";
+  };
+
+  const handleSlotDragOver = (category: K, blocked: boolean, event: DragEvent<HTMLElement>) => {
+    if (isBusy) return;
+    const isInternalMove = Boolean(draggingItemKey);
+    if (!isInternalMove && blocked) return;
+    event.preventDefault();
+    if (dragOverCategory !== category) {
+      setDragOverCategory(category);
+    }
+  };
+
+  const handleSlotDragLeave = (category: K, event: DragEvent<HTMLElement>) => {
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+      if (dragOverCategory === category) {
+        setDragOverCategory(null);
+      }
+    }
+  };
+
+  const handleSlotDrop = (category: K, blocked: boolean, event: DragEvent<HTMLElement>) => {
+    event.preventDefault();
+    setDragOverCategory(null);
+    if (isBusy) return;
+
+    const movedKey = draggingItemKey || event.dataTransfer?.getData("text/plain") || "";
+    if (movedKey && onChangeCategory) {
+      const targetItem = items.find((item) => item.key === movedKey);
+      setDraggingItemKey(null);
+      if (targetItem && targetItem.category !== category) {
+        onChangeCategory(targetItem, category);
+      }
+      return;
+    }
+
+    if (blocked) return;
+    const files = Array.from(event.dataTransfer?.files ?? []);
+    if (files.length > 0) {
+      onSelectFiles(category, multiple ? files : [files[0]!]);
+    }
+  };
+
+  const categoryToneMap = new Map<K, OmniUploadCategoryTone>();
+  categories.forEach((cat, idx) => {
+    categoryToneMap.set(
+      cat.key,
+      cat.tone ?? DEFAULT_CATEGORY_TONES[idx % DEFAULT_CATEGORY_TONES.length]!,
+    );
+  });
+
+  const knownCategories = new Set<K>(categories.map((cat) => cat.key));
+  const fallbackCategory = categories[0]?.key;
+
+  return (
+    <div
+      ref={rootRef}
+      className={[
+        "oui-root",
+        "oui-cat-upload",
+        disabled ? "is-disabled" : "",
+        error ? "is-error" : "",
+        className ?? "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
+      style={style}
+      data-oui="1"
+    >
+      {(label || description || hint || headerExtra || typeof maxCount === "number") && (
+        <div className="oui-cat-upload-bar">
+          <div className="oui-cat-upload-bar-left">
+            {label && (
+              <span className="oui-cat-upload-title">
+                {required && (
+                  <span className="oui-req" aria-hidden="true">
+                    *
+                  </span>
+                )}
+                <span>{label}</span>
+              </span>
+            )}
+            {description && <span className="oui-cat-upload-desc">{description}</span>}
+          </div>
+          <div className="oui-cat-upload-bar-right">
+            {hint && <span className="oui-cat-upload-hint">{hint}</span>}
+            {headerExtra}
+            <span className="oui-upload-count">
+              {typeof maxCount === "number"
+                ? `共 ${items.length} / ${maxCount}`
+                : `共 ${items.length} 份`}
+            </span>
+          </div>
+        </div>
+      )}
+
+      <div
+        className={`oui-cat-upload-grid is-cols-${resolvedColumns}`}
+        role="group"
+        aria-label={typeof label === "string" ? label : "分类附件上传"}
+      >
+        {categories.map((cat) => {
+          const tone = categoryToneMap.get(cat.key) ?? "blue";
+          const slotItems = items.filter((item) =>
+            knownCategories.has(item.category)
+              ? item.category === cat.key
+              : cat.key === fallbackCategory,
+          );
+          const slotAtLimit =
+            globalAtLimit ||
+            (typeof cat.maxCount === "number" && slotItems.length >= cat.maxCount);
+          const isSlotUploading = uploadingCategory === cat.key;
+          const isDragTarget = dragOverCategory === cat.key;
+          const resolvedAriaLabel = cat.inputAriaLabel ?? `上传${cat.label}`;
+          const emptyDropText = getEmptyDropLabel
+            ? getEmptyDropLabel(cat)
+            : `点击或拖入${cat.label}`;
+          const continueDropText = getContinueDropLabel
+            ? getContinueDropLabel(cat)
+            : `拖入或继续添加${cat.label}`;
+
+          return (
+            <div
+              key={cat.key}
+              className={[
+                "oui-cat-slot",
+                isDragTarget ? "is-drag-over" : "",
+                slotAtLimit ? "is-at-limit" : "",
+              ]
+                .filter(Boolean)
+                .join(" ")}
+              data-category={cat.key}
+              onDragOver={(e) => handleSlotDragOver(cat.key, slotAtLimit, e)}
+              onDragLeave={(e) => handleSlotDragLeave(cat.key, e)}
+              onDrop={(e) => handleSlotDrop(cat.key, slotAtLimit, e)}
+            >
+              <input
+                ref={(node) => {
+                  inputRefs.current[cat.key] = node;
+                }}
+                className="oui-upload-native-input"
+                type="file"
+                aria-label={resolvedAriaLabel}
+                accept={cat.accept ?? accept}
+                multiple={multiple}
+                disabled={isBusy || slotAtLimit}
+                tabIndex={-1}
+                onChange={(e) => handleSlotInputChange(cat.key, e)}
+              />
+
+              <div className="oui-cat-slot-head">
+                <div className="oui-cat-slot-head-left">
+                  <span className={`oui-cat-pill is-${tone}`}>{cat.label}</span>
+                  <span className="oui-cat-slot-count">
+                    {typeof cat.maxCount === "number"
+                      ? `${slotItems.length}/${cat.maxCount}`
+                      : slotItems.length}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  className="oui-cat-add-btn"
+                  disabled={isBusy || slotAtLimit}
+                  aria-label={`上传${cat.label}`}
+                  onClick={() => openSlotPicker(cat.key, slotAtLimit)}
+                >
+                  <IconPlus size="extra-small" aria-hidden="true" />
+                  <span>{uploadButtonLabel}</span>
+                </button>
+              </div>
+
+              <div className="oui-cat-slot-body">
+                {slotItems.length === 0 ? (
+                  <button
+                    type="button"
+                    className="oui-cat-empty-drop"
+                    disabled={isBusy || slotAtLimit}
+                    onClick={() => openSlotPicker(cat.key, slotAtLimit)}
+                  >
+                    <span className="oui-cat-empty-primary">{emptyDropText}</span>
+                    {cat.hint && <span className="oui-cat-empty-hint">{cat.hint}</span>}
+                  </button>
+                ) : (
+                  <>
+                    <div className="oui-cat-item-list">
+                      {slotItems.map((item) => {
+                        const displayName = item.title || item.fileName || "未命名附件";
+                        const extBadge = resolveFileExtBadge(
+                          item.ext,
+                          item.fileName ?? item.title,
+                          item.mimeType,
+                        );
+                        const sizeText =
+                          typeof item.size === "number"
+                            ? formatOmniUploadSize(item.size)
+                            : "";
+                        const isEditing = editingKey === item.key;
+                        const isDragging = draggingItemKey === item.key;
+                        const canMoveCategory =
+                          Boolean(onChangeCategory) && categories.length > 1 && !isBusy;
+                        const menuOpen = menuOpenKey === item.key;
+
+                        const categoryMenu = canMoveCategory ? (
+                          <div
+                            className="oui-portal oui-cat-menu"
+                            data-oui-portal="1"
+                            role="menu"
+                            aria-label={`调整「${displayName}」的分类`}
+                          >
+                            {categories.map((option) => {
+                              const optTone = categoryToneMap.get(option.key) ?? "blue";
+                              const isSelected = option.key === item.category;
+                              return (
+                                <button
+                                  key={option.key}
+                                  type="button"
+                                  role="menuitemradio"
+                                  aria-checked={isSelected}
+                                  className={[
+                                    "oui-cat-menu-opt",
+                                    isSelected ? "is-selected" : "",
+                                  ]
+                                    .filter(Boolean)
+                                    .join(" ")}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setMenuOpenKey(null);
+                                    if (!isSelected && onChangeCategory) {
+                                      onChangeCategory(item, option.key);
+                                    }
+                                  }}
+                                >
+                                  <span className="oui-cat-menu-opt-left">
+                                    <span
+                                      className={`oui-cat-dot is-${optTone}`}
+                                      aria-hidden="true"
+                                    />
+                                    <span>{option.label}</span>
+                                  </span>
+                                  {isSelected && (
+                                    <span className="oui-cat-menu-check" aria-hidden="true">
+                                      <IconTick size="small" />
+                                    </span>
+                                  )}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        ) : null;
+
+                        return (
+                          <div
+                            key={item.key}
+                            className={[
+                              "oui-cat-item",
+                              isDragging ? "is-dragging" : "",
+                              canDragBetween && !isEditing ? "is-draggable" : "",
+                            ]
+                              .filter(Boolean)
+                              .join(" ")}
+                            draggable={canDragBetween && !isEditing}
+                            onDragStart={(e) => {
+                              if (!canDragBetween || isEditing) return;
+                              setMenuOpenKey(null);
+                              setDraggingItemKey(item.key);
+                              e.dataTransfer.effectAllowed = "move";
+                              e.dataTransfer.setData("text/plain", item.key);
+                            }}
+                            onDragEnd={() => {
+                              setDraggingItemKey(null);
+                              setDragOverCategory(null);
+                            }}
+                          >
+                            <span
+                              className={`oui-cat-ext-badge is-${extBadge.tone}`}
+                              aria-hidden="true"
+                            >
+                              {extBadge.label}
+                            </span>
+
+                            <div className="oui-cat-item-info">
+                              {isEditing ? (
+                                <input
+                                  ref={renameInputRef}
+                                  type="text"
+                                  className="oui-cat-rename-input"
+                                  value={editingDraft}
+                                  maxLength={200}
+                                  aria-label={`编辑附件名称 ${displayName}`}
+                                  onChange={(e) => setEditingDraft(e.target.value)}
+                                  onBlur={() => commitRename(item)}
+                                  onKeyDown={(e) => {
+                                    if (e.key === "Enter") {
+                                      e.preventDefault();
+                                      commitRename(item);
+                                    } else if (e.key === "Escape") {
+                                      e.preventDefault();
+                                      e.stopPropagation();
+                                      cancelRename();
+                                    }
+                                  }}
+                                />
+                              ) : onPreview ? (
+                                <button
+                                  type="button"
+                                  className="oui-cat-item-name is-clickable"
+                                  title={
+                                    canDragBetween
+                                      ? `${displayName}（点击预览，可拖拽至其他分类槽）`
+                                      : `${displayName}（点击预览）`
+                                  }
+                                  disabled={disabled}
+                                  onClick={() => onPreview(item)}
+                                >
+                                  {displayName}
+                                </button>
+                              ) : item.url ? (
+                                <a
+                                  href={item.url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="oui-cat-item-name is-clickable"
+                                  title={displayName}
+                                >
+                                  {displayName}
+                                </a>
+                              ) : (
+                                <span className="oui-cat-item-name" title={displayName}>
+                                  {displayName}
+                                </span>
+                              )}
+
+                              <div className="oui-cat-item-sub">
+                                {sizeText && <span className="oui-cat-item-size">{sizeText}</span>}
+                                {item.meta && (
+                                  <>
+                                    {sizeText && (
+                                      <span className="oui-cat-sub-dot" aria-hidden="true">
+                                        ·
+                                      </span>
+                                    )}
+                                    <span className="oui-cat-item-meta">{item.meta}</span>
+                                  </>
+                                )}
+                                {onPreview && (
+                                  <>
+                                    {(sizeText || item.meta) && (
+                                      <span className="oui-cat-sub-dot" aria-hidden="true">
+                                        ·
+                                      </span>
+                                    )}
+                                    <button
+                                      type="button"
+                                      className="oui-cat-sub-link"
+                                      disabled={disabled}
+                                      onClick={() => onPreview(item)}
+                                    >
+                                      {previewLabel}
+                                    </button>
+                                  </>
+                                )}
+                                {canMoveCategory && (
+                                  <>
+                                    {(sizeText || item.meta || onPreview) && (
+                                      <span className="oui-cat-sub-dot" aria-hidden="true">
+                                        ·
+                                      </span>
+                                    )}
+                                    <Popover
+                                      trigger="custom"
+                                      visible={menuOpen}
+                                      onClickOutSide={() => setMenuOpenKey(null)}
+                                      position="bottomLeft"
+                                      spacing={4}
+                                      autoAdjustOverflow
+                                      showArrow={false}
+                                      closeOnEsc
+                                      onEscKeyDown={() => setMenuOpenKey(null)}
+                                      getPopupContainer={resolvePopupContainer}
+                                      style={CLEAN_POPOVER_STYLE}
+                                      content={categoryMenu}
+                                    >
+                                      <button
+                                        type="button"
+                                        className="oui-cat-sub-btn"
+                                        aria-haspopup="menu"
+                                        aria-expanded={menuOpen}
+                                        aria-label={`更换「${displayName}」的分类`}
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          setMenuOpenKey((prev) =>
+                                            prev === item.key ? null : item.key,
+                                          );
+                                        }}
+                                      >
+                                        <span>{changeCategoryLabel}</span>
+                                        <IconChevronDown size="extra-small" aria-hidden="true" />
+                                      </button>
+                                    </Popover>
+                                  </>
+                                )}
+                              </div>
+
+                              {renderItemExtra && (
+                                <div className="oui-cat-item-extra">{renderItemExtra(item)}</div>
+                              )}
+                            </div>
+
+                            <div className="oui-cat-item-ops">
+                              {isEditing ? (
+                                <>
+                                  <button
+                                    type="button"
+                                    className="oui-cat-icon-btn"
+                                    aria-label="确认修改名称"
+                                    onMouseDown={(e) => e.preventDefault()}
+                                    onClick={() => commitRename(item)}
+                                  >
+                                    <IconTick size="extra-small" aria-hidden="true" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="oui-cat-icon-btn is-muted"
+                                    aria-label="取消修改名称"
+                                    onMouseDown={(e) => e.preventDefault()}
+                                    onClick={cancelRename}
+                                  >
+                                    <IconClose size="extra-small" aria-hidden="true" />
+                                  </button>
+                                </>
+                              ) : (
+                                <>
+                                  {onRename && !isBusy && (
+                                    <button
+                                      type="button"
+                                      className="oui-cat-icon-btn is-muted"
+                                      aria-label={`重命名 ${displayName}`}
+                                      title="重命名"
+                                      onClick={() => startRename(item)}
+                                    >
+                                      <IconEdit size="extra-small" aria-hidden="true" />
+                                    </button>
+                                  )}
+                                  {onRemove && !isBusy && (
+                                    <button
+                                      type="button"
+                                      className="oui-cat-icon-btn is-danger"
+                                      aria-label={`移除 ${displayName}`}
+                                      title="移除"
+                                      onClick={() => onRemove(item)}
+                                    >
+                                      <IconClose size="extra-small" aria-hidden="true" />
+                                    </button>
+                                  )}
+                                </>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {!slotAtLimit && !disabled && (
+                      <button
+                        type="button"
+                        className="oui-cat-mini-drop"
+                        disabled={isBusy}
+                        onClick={() => openSlotPicker(cat.key, slotAtLimit)}
+                      >
+                        <IconPlus size="extra-small" aria-hidden="true" />
+                        <span>{continueDropText}</span>
+                      </button>
+                    )}
+                  </>
+                )}
+              </div>
+
+              {isSlotUploading && (
+                <div className="oui-cat-slot-progress">
+                  <OmniUploadProgressBar
+                    uploading
+                    uploadingText={uploadingText}
+                    progress={progress}
+                  />
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {isGlobalUploading && (
+        <OmniUploadProgressBar
+          uploading
+          uploadingText={uploadingText}
+          progress={progress}
+        />
+      )}
+
+      {error && (
+        <div className="oui-upload-error" role="alert">
+          <IconAlertCircle size="small" aria-hidden="true" />
+          <span>{error}</span>
+          {onRetry && (
+            <button
+              type="button"
+              className="oui-upload-text-btn"
+              onClick={onRetry}
+            >
+              {retryLabel}
+            </button>
+          )}
         </div>
       )}
     </div>

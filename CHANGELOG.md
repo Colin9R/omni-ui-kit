@@ -1,5 +1,9 @@
 # 变更记录
 
+## v1.3.1
+
+- **新增 `OmniCategorizedUpload`（分类直传窄槽附件上传 · 方案 3 标准形态）**：在 `kit/components/OmniUpload.tsx` 与 `kit/styles/oui-form.css` 新增第五类抗污染上传控件，按固定资料分类并排渲染等宽窄槽（默认自动匹配 2/3/4 列，≥5 类按 3 列自动折行，与全页 3 列字段栅格 0px 对齐），彻底消除「上传前先选默认分类下拉」与「通栏上传框过宽」痛点；每槽独立点击/拖拽直传，支持跨栏拖拽换分类、Semi 贴底「换类」浮层（`.oui-portal[data-oui-portal="1"]`）、行内就地改名、在线预览、移除、`renderItemExtra` 扩展与槽位级真实进度条。同步补齐契约单测与 `omni-form-suite` / `rules/AGENTS.md` 规范。
+
 ## v1.3.0
 
 - **全页表单默认按正常全宽铺满容器（`OmniFormPage` + `oui-form.css`）**：取消 `max-width: 1140px` 与左主列 `860px` 固定缩窄限宽，默认采用 `width: 100%; max-width: none; padding: 18px 24px 0;` 与弹性两栏 `minmax(0, 1fr) 204px`（吸底操作栏同步全宽贴底），消除桌面宽屏两侧留白与三栏/宽表挤压。

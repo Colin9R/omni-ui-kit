@@ -167,6 +167,26 @@ export interface OmniFormPageProps {
   hideHeader?: boolean;
   /** 隐藏底部吸底保存栏，默认 false */
   hideFooter?: boolean;
+  /**
+   * 启用宽表明细模式（混合左轴 + 破栏通栏明细表）：
+   * 上半区以 `.oui-wide-upper` 保持左轴与右侧目录随滚让位，下方 `fullBleed` 分区横跨 100% 视口全宽。
+   * 默认 false（常规全页表单已默认全宽铺满容器 `max-width: none; minmax(0, 1fr) 204px`）。
+   */
+  wideDetail?: boolean;
+  /**
+   * 专注明细模式（仅 `wideDetail=true` 时生效）：
+   * 纯 CSS 隐藏页头、上半区、右侧目录与非目标破栏分区（不卸载节点，完整保留草稿与撤销栈），
+   * 并在顶部渲染吸顶上下文摘要条。
+   */
+  focusDetail?: boolean;
+  /** 专注模式顶部左侧状态徽标，默认「专注明细模式」 */
+  focusBadge?: ReactNode;
+  /** 专注模式顶部上下文摘要（单据标题、主体、有效行数、金额合计等） */
+  focusSummary?: ReactNode;
+  /** 专注模式顶部退出按钮文案，默认「退出专注」 */
+  exitFocusLabel?: string;
+  /** 点击专注模式退出按钮回调 */
+  onExitFocusDetail?: () => void;
   /** 前置标签槽风格，默认 "clean" */
   slotVariant?: OmniSlotVariant;
   /** 前置标签对齐策略，默认 "auto" */
@@ -197,6 +217,10 @@ export interface OmniFormSectionProps {
   badge?: ReactNode;
   /** 字段区栅格列数：1 / 2（默认）/ 3 */
   columns?: 1 | 2 | 3;
+  /** 在 `wideDetail` 模式下破栏横跨 100% 视口全宽（取消左轴，改为顶部单行分区头），用于宽表/网格明细区 */
+  fullBleed?: boolean;
+  /** 标记该破栏分区为 `focusDetail` 专注目标区（专注态仅保留此分区） */
+  focusTarget?: boolean;
   children?: ReactNode;
   className?: string;
   style?: CSSProperties;

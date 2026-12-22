@@ -7,7 +7,8 @@
  * 2. 令牌自兜底：全部复用 `oui-tokens.css` 的 `--oui-*` 变量并自带硬编码默认值，
  *    主色 `--oui-brand` 可选桥接宿主 `--brand-primary`（默认 `#0F5EA8`）。
  * 3. 核心架构：
- *    - 全页去套框左轴通栏 `.oui-form-page`（`max-width: 1140px`，左 `860px` + 右 `204px`）
+ *    - 全页去套框左轴通栏 `.oui-form-page`（默认正常全宽铺满容器 `max-width: none`，左 `minmax(0, 1fr)` + 右 `204px`）
+ *    - 宽表明细模式 `.is-wide-detail`：上半区 `.oui-wide-upper` + 右轨 `grid-row: 1 / 3` 自然让位 + 下方 `.is-full-bleed` 破栏通栏与 `.is-focus-detail` 专注明细模式
  *    - 吸顶提示堆叠区 `.oui-floating-stack` 收束于左主列顶部，永不遮挡右侧目录
  *    - 右侧目录 `.oui-rail-toc`（`position: static`）与规范贴士同包在 `.oui-rail-wrap`
  *      统一 `sticky`，滚动永不互相覆盖
@@ -153,15 +154,15 @@
   cursor: not-allowed !important;
 }
 
-/* ---------- 2. OmniFormPage 全页去套框左轴骨架 ---------- */
+/* ---------- 2. OmniFormPage 全页去套框左轴骨架（默认 100% 正常全宽铺满宿主容器） ---------- */
 .oui-root[data-oui="1"].oui-form-page {
   position: relative !important;
   display: flex !important;
   flex-direction: column !important;
   width: 100% !important;
-  max-width: 1140px !important;
-  margin: 0 auto !important;
-  padding: 20px 28px 0 !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 18px 24px 0 !important;
   background: var(--oui-surface, #ffffff) !important;
   min-width: 0 !important;
 }
@@ -439,11 +440,11 @@
   background: rgba(185, 28, 28, 0.12) !important;
 }
 
-/* ---------- 4. 主体两栏（左 860px 通栏左轴 + 右 204px 整体固定目录+贴士） ---------- */
+/* ---------- 4. 主体两栏（左弹性全宽通栏左轴 + 右 204px 整体固定目录+贴士） ---------- */
 .oui-root[data-oui="1"] .oui-form-layout {
   display: grid !important;
-  grid-template-columns: minmax(0, 860px) 204px !important;
-  gap: 0 28px !important;
+  grid-template-columns: minmax(0, 1fr) 204px !important;
+  gap: 0 24px !important;
   align-items: start !important;
   flex: 1 1 auto !important;
   padding-bottom: 24px !important;
@@ -697,8 +698,8 @@
   bottom: 0 !important;
   flex-shrink: 0 !important;
   min-height: 52px !important;
-  padding: 10px 28px !important;
-  margin: 0 -28px !important;
+  padding: 10px 24px !important;
+  margin: auto -24px 0 !important;
   background: rgba(255, 255, 255, 0.96) !important;
   backdrop-filter: blur(8px) !important;
   border-top: 1px solid #dce4ee !important;
@@ -1523,7 +1524,202 @@
   gap: 8px !important;
 }
 
-/* ---------- 13. 响应式降档（窄视口隐藏右侧目录栏，保持单列流式填充） ---------- */
+/* ---------- 13. 宽表明细模式（混合左轴 + 破栏通栏 + 专注明细）与响应式降档 ---------- */
+.oui-root[data-oui="1"].oui-form-page.is-wide-detail .oui-form-layout {
+  align-content: start !important;
+}
+
+.oui-root[data-oui="1"].oui-form-page.is-wide-detail .oui-form-main {
+  display: contents !important;
+}
+
+.oui-root[data-oui="1"].oui-form-page.is-wide-detail .oui-floating-stack {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  min-width: 0 !important;
+}
+
+.oui-root[data-oui="1"].oui-form-page.is-wide-detail .oui-wide-upper {
+  grid-column: 1 !important;
+  grid-row: 2 !important;
+  min-width: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  container-type: inline-size;
+}
+
+.oui-root[data-oui="1"].oui-form-page.is-wide-detail .oui-rail-wrap {
+  position: static !important;
+  align-self: start !important;
+  grid-column: 2 !important;
+  grid-row: 1 / 3 !important;
+}
+
+.oui-root[data-oui="1"].oui-form-page.is-wide-detail .oui-wide-upper .oui-axis-row {
+  grid-template-columns: 126px minmax(0, 1fr) !important;
+  gap: 18px !important;
+  padding: 16px 0 !important;
+}
+
+.oui-root[data-oui="1"].oui-form-page.is-wide-detail .oui-wide-upper .oui-axis-row:first-of-type {
+  padding-top: 6px !important;
+}
+
+.oui-root[data-oui="1"].oui-form-page.is-wide-detail .oui-axis-row.is-full-bleed {
+  grid-column: 1 / -1 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  padding: 18px 0 !important;
+  min-width: 0 !important;
+}
+
+.oui-root[data-oui="1"].oui-form-page.is-wide-detail .oui-axis-row.is-full-bleed > .oui-axis-meta {
+  flex-direction: row !important;
+  align-items: baseline !important;
+  flex-wrap: wrap !important;
+  gap: 6px 10px !important;
+  padding-top: 0 !important;
+}
+
+.oui-root[data-oui="1"].oui-form-page.is-wide-detail .oui-axis-row.is-full-bleed > .oui-axis-fields {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+.oui-root[data-oui="1"] .oui-grid-col-preset {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  flex-wrap: wrap !important;
+}
+
+.oui-root[data-oui="1"] .oui-grid-preset-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 28px !important;
+  padding: 0 10px !important;
+  border-radius: var(--oui-btn-radius, 2px) !important;
+  border: 1px solid #cfd9e5 !important;
+  background: var(--oui-surface, #ffffff) !important;
+  color: #475569 !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease !important;
+}
+
+.oui-root[data-oui="1"] .oui-grid-preset-btn:hover {
+  border-color: var(--oui-border-hover, #9cb4cc) !important;
+  color: #0f172a !important;
+  background: #f8fafd !important;
+}
+
+.oui-root[data-oui="1"] .oui-grid-preset-btn.is-active {
+  border-color: var(--oui-brand, #0F5EA8) !important;
+  background: var(--oui-brand-soft, #eaf2fa) !important;
+  color: var(--oui-brand, #0F5EA8) !important;
+  font-weight: 600 !important;
+}
+
+.oui-root[data-oui="1"] .oui-grid-preset-btn:disabled {
+  opacity: 0.5 !important;
+  cursor: not-allowed !important;
+}
+
+.oui-root[data-oui="1"] .oui-focus-toggle-btn {
+  gap: 5px !important;
+}
+
+.oui-root[data-oui="1"] .oui-focus-detail-banner {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  padding: 7px 12px !important;
+  border-radius: var(--oui-radius, 4px) !important;
+  border: 1px solid #c9ddf2 !important;
+  background: #f4f9ff !important;
+}
+
+.oui-root[data-oui="1"] .oui-focus-detail-left {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+}
+
+.oui-root[data-oui="1"] .oui-focus-detail-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  flex-shrink: 0 !important;
+  height: 20px !important;
+  padding: 0 7px !important;
+  border-radius: 3px !important;
+  background: #e3effc !important;
+  border: 1px solid #bdd7f2 !important;
+  color: var(--oui-brand, #0F5EA8) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  white-space: nowrap !important;
+}
+
+.oui-root[data-oui="1"] .oui-focus-detail-meta {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 4px 14px !important;
+  min-width: 0 !important;
+  font-size: 12px !important;
+  line-height: 18px !important;
+  color: #475569 !important;
+}
+
+.oui-root[data-oui="1"] .oui-focus-detail-meta strong {
+  color: #0f172a !important;
+  font-weight: 600 !important;
+}
+
+.oui-root[data-oui="1"].oui-form-page.is-wide-detail.is-focus-detail {
+  padding-top: 10px !important;
+}
+
+.oui-root[data-oui="1"].oui-form-page.is-wide-detail.is-focus-detail .oui-form-layout:not(.is-single-col) {
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 0 !important;
+}
+
+.oui-root[data-oui="1"].oui-form-page.is-wide-detail.is-focus-detail .oui-floating-stack {
+  grid-column: 1 / -1 !important;
+  top: 6px !important;
+  margin-bottom: 4px !important;
+}
+
+.oui-root[data-oui="1"].oui-form-page.is-wide-detail.is-focus-detail .oui-form-header,
+.oui-root[data-oui="1"].oui-form-page.is-wide-detail.is-focus-detail .oui-wide-upper,
+.oui-root[data-oui="1"].oui-form-page.is-wide-detail.is-focus-detail .oui-rail-wrap,
+.oui-root[data-oui="1"].oui-form-page.is-wide-detail.is-focus-detail .oui-axis-row.is-full-bleed:not(.is-focus-target) {
+  display: none !important;
+}
+
+.oui-root[data-oui="1"].oui-form-page.is-wide-detail.is-focus-detail .oui-axis-row.is-focus-target {
+  padding: 6px 0 12px !important;
+  border-top: none !important;
+}
+
+.oui-root[data-oui="1"].oui-form-page.is-wide-detail.is-focus-detail .oui-axis-row.is-focus-target .oui-focus-toggle-btn {
+  display: none !important;
+}
+
+@media (max-width: 1200px) {
+  .oui-root[data-oui="1"] .oui-axis-fields.is-cols-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
 @media (max-width: 1080px) {
   .oui-root[data-oui="1"] .oui-form-layout {
     grid-template-columns: minmax(0, 1fr) !important;

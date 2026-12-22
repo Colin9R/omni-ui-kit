@@ -1,5 +1,12 @@
 # 变更记录
 
+## v1.3.0
+
+- **全页表单默认按正常全宽铺满容器（`OmniFormPage` + `oui-form.css`）**：取消 `max-width: 1140px` 与左主列 `860px` 固定缩窄限宽，默认采用 `width: 100%; max-width: none; padding: 18px 24px 0;` 与弹性两栏 `minmax(0, 1fr) 204px`（吸底操作栏同步全宽贴底），消除桌面宽屏两侧留白与三栏/宽表挤压。
+- **原生内置宽表明细破栏与专注明细模式**：`OmniFormPage` 新增 `wideDetail`、`focusDetail`、`focusBadge`、`focusSummary`、`exitFocusLabel`、`onExitFocusDetail`，`OmniFormSection` 新增 `fullBleed` 与 `focusTarget`，支持上半区 `.oui-wide-upper` 三栏紧凑+右轨随滚让位、下方 100% 破栏宽表与纯 CSS 专注态（不卸载表单节点、完整保留草稿与撤销栈）；规范同步写入 `skills/omni-form-suite/SKILL.md` 与 `rules/AGENTS.md`。
+- **新增高密度平面详情页套件（第 6 个 Agent Skill：`omni-detail-suite`）**：新增 `OmniDetailPage`、`OmniDetailHeader`、`OmniDetailTabBar`、`OmniDetailSubTabs`、`OmniDetailRightRail`、`OmniDetailErrorBanner`、`OmniDetailOverview`、`OmniDetailKpiStrip`、`OmniDetailKpiHoverSlot`、`OmniDetailActionStrip`、`OmniDetailSplitCanvas`、`OmniDetailSection`、`OmniDetailFactsGrid`、`OmniDetailMiniTable`、`oui-detail.css`、契约单测与离线详情演示页 `omni-detail-showcase-demo.html`。
+- **非负数值输入实时防负号守卫**：`OmniInput` / `OmniInputNumber` 新增 `disallowNegative` 与 `onNegativeAttempt`，在按键、变更与粘贴阶段实时拦阻负号。
+
 ## v1.2.0
 
 - [四个示例](./README.md#离线示例)改为直接复用套件组件和样式。`pnpm demo` 启动开发预览，`pnpm build:demos` 将可独立打开的 HTML 写入 `dist/demos/`。仓库中的同名 HTML 保留为开发入口。

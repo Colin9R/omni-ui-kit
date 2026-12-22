@@ -1,14 +1,14 @@
 # Omni UI Kit 企业级高密度抗污染前端设计系统总纲
 
-本规则集为 `omni-ui-kit` 套件的全局前置铁律。凡涉及 **企业级中后台高密度表单、双承载标准表单（全页左轴与 560px 页签内抽屉）、工具栏筛选、五大选择器、高密度企业列表、Semi Design 缩放浮层、经营看板与 SVG 图表** 的架构设计、接入开发或质量验收任务，均须遵守以下跨项目硬标准，并按需调用对应 Skill：
+本规则集为 `omni-ui-kit` 套件的全局前置铁律。凡涉及 **企业级中后台高密度表单、双承载标准表单（全页左轴与 560px 页签内抽屉）、高密度平面详情页、工具栏筛选、五大选择器、高密度企业列表、Semi Design 缩放浮层、经营看板与 SVG 图表** 的架构设计、接入开发或质量验收任务，均须遵守以下跨项目硬标准，并按需调用对应 Skill：
 
-## 1. 八条跨项目前端铁律
+## 1. 九条跨项目前端铁律
 
 1. **双锁命名空间与四层 CSS 防污染装甲**：
    - 套件命名空间固定为 **`omni-ui-kit`**，CSS 类前缀固定为 **`oui-`**，设计令牌固定为 **`--oui-*`**，React 组件前缀固定为 **`Omni*`**。
    - 所有样式规则必须严格收敛在双锁作用域 **`.oui-root[data-oui="1"]`**（正文控件根）与 **`.oui-portal[data-oui-portal="1"]`**（弹出浮层根）内——既能稳压宿主全局样式（Tailwind / 旧样式）与晚加载的 Semi Foundation CSS，又**绝不反向污染宿主页面中未改造的原生 Semi 组件**。
    - 全部 `--oui-*` 令牌均自带硬编码默认值，确保迁入任意裸 React + Semi 项目零走样；**仅 `--oui-brand` 可选桥接宿主 `--brand-primary`（默认 `#0F5EA8`）**。
-   - 接入或改造样式时必须保留并跑通抗污染自动化契约单测（`oui-shield.contract.test.tsx`、`oui-table.contract.test.tsx` 与 `oui-form.contract.test.tsx`）。
+   - 接入或改造样式时必须保留并跑通抗污染自动化契约单测（`oui-shield.contract.test.tsx`、`oui-table.contract.test.tsx`、`oui-form.contract.test.tsx` 与 `oui-detail.contract.test.tsx`）。
 
 2. **已拍板的默认视觉偏好与三档高度体系**：
    - **标签槽默认**：`slotVariant="clean"` —— **纯白底 + 中间 `1px × 14px` 居中细竖线 `#e2e8f0`（无 label 背景色）**；`slotVariant="tint"`（浅灰槽 `#f6f8fb` + 满高右分隔线）作为可选变体。
@@ -22,7 +22,7 @@
 4. **原生贴底浮层、等宽多列与 `html { zoom }` 补丁铁律**：
    - 所有选择器必须基于 Semi 原生贴底浮层展开，**严禁使用浏览器原生 `<select>` 系统弹窗**。
    - `OmniCascader` 面板与外部触发框**严格等宽**，内部多列采用 `flex: 1 1 0` 均分；`OmniOrgMemberPicker` 默认 `displayMode="popover"`（贴底双栏宽浮层，宽度 `Math.max(triggerW, 600)`），超大组织架构可显式切换 `displayMode="modal"`（居中弹窗）。
-   - v1.2.0 适配 React 19 及 `@douyinfe/semi-ui`、`@douyinfe/semi-icons` 2.105.2。宿主若存在 `html { zoom }` 多档缩放，必须挂载内置补丁 `kit/patches/@douyinfe__semi-ui@2.105.2.patch`，防止下拉浮层宽度被 `zoom` 二次放大与右边界错位。从 v1.1.0 升级时须覆盖旧同名补丁并重新执行 `pnpm install`。
+   - v1.3.0 适配 React 19 及 `@douyinfe/semi-ui`、`@douyinfe/semi-icons` 2.105.2。宿主若存在 `html { zoom }` 多档缩放，必须挂载内置补丁 `kit/patches/@douyinfe__semi-ui@2.105.2.patch`，防止下拉浮层宽度被 `zoom` 二次放大与右边界错位。从 v1.1.0 升级时须覆盖旧同名补丁并重新执行 `pnpm install`。
 
 5. **10 类表单控件边界与豁免清单（禁止一刀切）**：
    - 单行输入、数字步进、日期/范围、单选下拉直接采用标准单行框内前置标签；
@@ -45,12 +45,18 @@
    - `自适应` 列按表头与本页内容在 `[minWidth, maxWidth]` 间撑全；状态芯片列必须设 `td.is-tag-cell { text-overflow: clip }` 并由 `.oui-status-tag` 在 `.oui-tag-text` 内敛省略 + `title` 看全文，杜绝芯片边框外冒出孤儿 `...`；行内二值开关复用 Semi 原生 `small (26×16)` 纯净 `<Switch>`。
    - 右冻结操作列采用方案 A 极简无底色文字 + `1px×12px` 竖线 + 「更多 ⌄」（危险项置底红字分隔）且宽屏严禁拉伸；字段设置采用页签内 `416px` 精密图例抽屉；分页器采用 `< [手输页码] / 总页数 >`（`≥100`/`≥1000` 页自动扩宽至 `48px`/`62px`）；完整覆盖五态并支持 `renderStateArtwork` 品牌空态插槽。
 
-8. **双承载标准企业表单、去套框左轴、单目录反冗余与全站抽屉统一规格铁律**：
-   - 多区块主档建档/复杂编辑固定采用全页表单 **`OmniFormPage`**（`md 32px` 控件，纯白通栏 + `140px` 左侧编号标题轴 + `1px` 分区细线，严禁多层圆角卡片套娃）；**单目录反冗余红线**：凡全页表单启用右侧 `.oui-rail-wrap`「本页目录」时，**严禁在顶部标题栏下方重复平铺水平分区 Tab / 锚点导航条**，操作按钮统一收束至吸底操作栏 `.oui-form-footer`。
+8. **双承载标准企业表单、默认正常全宽、破栏明细宽表、单目录反冗余与全站抽屉统一规格铁律**：
+   - **全页正常全宽铺满容器铁律**：多区块主档建档/复杂编辑固定采用全页表单 **`OmniFormPage`**（`md 32px` 控件，**默认 100% 铺满宿主容器正常宽度：`max-width: none; padding: 18px 24px 0;`、弹性两栏 `minmax(0, 1fr) 204px`、吸底栏满宽贴底，严禁以 `max-width: 1140px` 或 `860px` 人为居中缩窄浪费大屏空间**；去套框左轴编号标题 + `1px` 分区细线，严禁多层圆角卡片套娃）；含多列明细子表/Excel 网格的宽单据表单统一启用 `wideDetail`（上半区 `.oui-wide-upper` 三栏紧凑 + 右轨 `grid-row: 1 / 3` 自然让位，下方 `OmniFormSection fullBleed` 破栏 100% 满屏 + `精简核心列 / 全部列` 切换 + `focusDetail` 纯 CSS 专注明细模式且不卸载草稿）；**单目录反冗余红线**：凡全页表单启用右侧 `.oui-rail-wrap`「本页目录」时，**严禁在顶部标题栏下方重复平铺水平分区 Tab / 锚点导航条**，操作按钮统一收束至吸底操作栏 `.oui-form-footer`。
    - **全站表单抽屉规格统一红线**：凡新建、编辑、审批或业务操作型侧滑抽屉，必须统一按 `OmniDrawerForm` 表单样式规格落地（标准快捷表单抽屉 `560px` / `lg 34px`；仅含明细子表、多行定价或批量勾选的宽表单抽屉可使用 `720px–960px` / `md 32px`）——统一 `#f3f5f8` 顶栏（`16px/600` 标题 + 编码胶囊 `subtitleBadge` + 可选一句话 `description` 副标题）+ `OmniDrawerSection`（`01`/`02` 编号与 `1px` 底线）+ 100% `Omni*` 框内前置标签控件（`clean` 白底居中细竖线 + `12px` 字号，禁止旧式外置 `<label>` 堆原生输入框/下拉框）+ 页签内挂载绝不遮挡顶部页签栏与侧边导航 + 吸底状态圆点与 `2px` 商务微圆角按钮。
    - 企业/客户主体名称统一采用 **`OmniLookupInput`**（融合右侧检索按钮 + 1:1 等宽贴底候选浮层 + 单行核验摘要条 + 等宽企业登记详情 Popover，选中后自动回填关联字段并脉冲提示）；联系人等多行明细采用 **`OmniRepeatableCardGroup`** 紧凑分组卡并支持地址智能识别；所有负责人与协作人字段必须 **`100%` 复用 `OmniOrgMemberPicker`**，严禁退回扁平下拉框选人。
    - 全页表单右侧 `204px` 锚点目录与填写规范贴士必须共同包裹在 `.oui-rail-wrap` 整体粘性固定，绝不互相遮挡；`OmniFormFloatingStack`（`OmniFormDraftBanner` 本地草稿条 + `OmniFormErrorBanner` 报错芯片条）严格收束于左主列内吸顶，点击报错芯片自动扣除吸顶条高度平滑滚动定位并脉冲聚焦目标字段。
    - 全页与抽屉底栏左显同步/脏状态圆点、右置 `2px` 商务微圆角操作按钮；有未保存修改时点取消、关闭页签或抽屉退出均拦截防误丢（可编辑抽屉支持 `maskClosable={false}` 及脏态自动锁遮罩），统一弹出限定于当前页签内的居中 **`OmniUnsavedGuardModal`**。
+
+9. **高密度平面详情页、反卡片套娃十字双域、概览全宽无右栏与内嵌穿透表铁律**：
+   - 业务实体详情固定由独立工作区页签承载；顶栏最左侧按需通过 `OmniDetailHeader` 搭载 `28×28px` **无外边框返回箭头**（`<IconArrowLeft />`、`border: 0`、向下弹出 `<Tooltip position="bottomLeft">` + `1×16px` 细竖线）；外层清零负外边距并按 `--oui-detail-pad`（`22px / 18px / 14px`）全页对齐、严禁外层横向滚动；**去重复操作红线**：右上角顶栏已有的高频动作（如编辑、年度目标、移交）严禁在概览正文重复堆放。
+   - **概览全宽无右栏 vs 子页签按需可收折右栏**：`OmniDetailPage` 默认对概览页签隐藏右侧审批与跟进栏（释放 100% 全宽平面视图），其余明细/过程型子页签按需挂载 `OmniDetailRightRail`（双槽并存时审批区限高 `40%`，双空零占位）；一级 `OmniDetailTabBar` 恒高 `42px` 且溢出时自动现左右翻页箭头，全幅概览 `fullBleed` 自动退让外层 TabPane 留白，严禁编写嵌套 `:has()`。
+   - **反卡片套娃、反块状碎片、反单列竖排**：概览正文采用 `OmniDetailOverview` 三层无卡片平面骨架——Layer 1 全宽 KPI 一体指标带（`OmniDetailKpiStrip` + `OmniDetailKpiHoverSlot` 次级诊断浮卡）→ Layer 2 全宽浅蓝焦点行动横带（`OmniDetailActionStrip`）→ Layer 3 贯穿中轴十字双域（`OmniDetailSplitCanvas`：左纯白动态推进域 `1.18fr` vs 右极淡冷灰 `#f8fafd` 静态主档风险域 `0.82fr`，容器 `<960px` 自动折单列），平面分区统一用 `OmniDetailSection`（`3px` 语义左竖标 + `1px` 通栏横线）。
+   - 档案、授信、工商等只读字段统一采用 **`OmniDetailFactsGrid`**（完整 `1px` 细网格矩阵 + `#f4f7fb` 子分组条 + 默认收起扩展组 + 浅底尾条）；概览内嵌业务子表统一采用 **`OmniDetailMiniTable`**（完整 `1px` 横竖网格线 + 整行/名称按钮点击穿透 + 划词复制防误跳）；非负数值快捷编辑开启 `OmniInput` / `OmniInputNumber` 的 **`disallowNegative`** 实时按键与变更拦截负号；同页多请求失败必须汇总为单条 **`OmniDetailErrorBanner`** + 单一重试入口；操作日志 100% 中文映射并过滤技术字段。
 
 ## 2. Skill 路由表
 
@@ -58,4 +64,5 @@
 - 框内前置标签五大选择器（`OmniSelect` / `OmniMultiSelect` / `OmniTreeSelect` / `OmniOrgMemberPicker` / `OmniCascader`）、`OmniFieldShell` / `OmniInputs` 选型、官方图标交互与正圆微头像 → 读取 **`omni-pickers-suite`**
 - 高密度经营看板五层架构、`OmniResponsiveSvg` 响应式 SVG 容器、`toLayoutPoint` 缩放逆算 Tooltip、窄屏刻度防碰撞与页签内浮层约束 → 读取 **`omni-dashboard-charts`**
 - 高密度企业列表体系（`OmniDataTable`、四段式工具栏去重、六件套与三档量级表头漏斗、紧密 `2px` 排序双箭头、真自适应与芯片内敛防孤儿省略号、方案 A 操作列、`416px` 精密图例字段抽屉、大表中间手输跳页分页器与五态品牌插槽）→ 读取 **`omni-table-suite`**
-- 双承载企业表单体系（`OmniFormPage` 去套框左轴通栏、`560px` 页签内 `OmniDrawerForm` 抽屉、`OmniLookupInput` 主体检索回填与等宽详情浮层、`OmniRepeatableCardGroup` 多行明细卡、`OmniFileUpload`/`OmniImageUpload`/`OmniImageWallUpload` 统一上传控件家族、右轨整体粘性目录+贴士、`OmniFormFloatingStack` 草稿/报错芯片定位与 `OmniUnsavedGuardModal` 脏状态守卫）→ 读取 **`omni-form-suite`**
+- 双承载企业表单体系（`OmniFormPage` 默认正常全宽去套框左轴通栏与 `wideDetail` 破栏宽表/`focusDetail` 专注模式、`560px` 页签内 `OmniDrawerForm` 抽屉、`OmniLookupInput` 主体检索回填与等宽详情浮层、`OmniRepeatableCardGroup` 多行明细卡、`OmniFileUpload`/`OmniImageUpload`/`OmniImageWallUpload` 统一上传控件家族、右轨整体粘性目录+贴士、`OmniFormFloatingStack` 草稿/报错芯片定位与 `OmniUnsavedGuardModal` 脏状态守卫）→ 读取 **`omni-form-suite`**
+- 高密度平面详情页体系（`OmniDetailPage` 无边框返回顶栏与按需可收折右栏、概览全宽无右栏三层平面与贯穿中轴十字双域、`OmniDetailKpiStrip` / `OmniDetailKpiHoverSlot`、`OmniDetailActionStrip`、`OmniDetailFactsGrid` 1px 细网格档案矩阵、`OmniDetailMiniTable` 完整网格穿透子表、`OmniDetailSubTabs`、`OmniDetailErrorBanner` 聚合重试与非负输入实时守卫）→ 读取 **`omni-detail-suite`**

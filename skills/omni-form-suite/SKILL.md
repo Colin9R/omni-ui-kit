@@ -1,6 +1,6 @@
 ---
 name: omni-form-suite
-description: 在企业级中后台落地双承载抗污染标准表单与统一上传体系（OmniFormPage、OmniDrawerForm、OmniFormFloatingStack、OmniFormDraftBanner、OmniFormErrorBanner、OmniUnsavedGuardModal、OmniLookupInput、OmniRepeatableCardGroup、OmniFileUpload、OmniImageUpload、OmniImageWallUpload），统一全页去套框左轴通栏（md 32px）与 560px 页签内快捷抽屉（lg 34px）、白底居中细竖线默认态、主体检索回填与等宽详情浮层、多行明细分组卡与地址智能识别、统一四形态抗污染上传控件、负责人 100% 复用 OmniOrgMemberPicker、右侧目录+规范贴士整体粘性固定、吸顶草稿与报错芯片跳转定位及脏状态关闭守卫。
+description: 在企业级中后台落地双承载抗污染标准表单与统一上传体系（OmniFormPage、OmniDrawerForm、OmniFormFloatingStack、OmniFormDraftBanner、OmniFormErrorBanner、OmniUnsavedGuardModal、OmniLookupInput、OmniRepeatableCardGroup、OmniFileUpload、OmniImageUpload、OmniImageWallUpload），统一全页默认正常全宽去套框左轴通栏（md 32px，严禁 1140px 居中缩窄）、含宽表明细的混合左轴破栏通栏与专注明细模式（wideDetail/fullBleed/focusDetail）、560px 页签内快捷抽屉（lg 34px）、白底居中细竖线默认态、主体检索回填与等宽详情浮层、多行明细分组卡与地址智能识别、统一四形态抗污染上传控件、负责人 100% 复用 OmniOrgMemberPicker、右侧目录+规范贴士整体粘性固定、吸顶草稿与报错芯片跳转定位及脏状态关闭守卫。
 ---
 
 # Omni UI Kit 双承载企业表单套件规范 (`omni-form-suite`)
@@ -27,8 +27,12 @@ description: 在企业级中后台落地双承载抗污染标准表单与统一�
 1. **双承载形态决策树与全站抽屉统一表单规格（全页 `md 32px` vs 标准抽屉 `560px / lg 34px` vs 宽抽屉 `720–960px / md 32px`）**：
    - 多区块主档建档/复杂编辑（字段 `> 8` 个、含复杂多区联调或需锚点目录导览）固定落全页页签 **`OmniFormPage`**（控件统一 **`size="md"` / `32px`**）；
    - **所有新建、编辑、配置与快捷业务抽屉**统一落页签内右滑抽屉 **`OmniDrawerForm`**：常规单据/主档配置（`≤ 8` 字段、1–2 分区）固定 **`560px`** 宽 + **`size="lg"`（`34px`）**；仅含明细子表/多行价格/批量勾选的宽表单抽屉可用 **`720px–960px`** + **`size="md"`（`32px`）**。抽屉内严禁退回旧式「外置 `<label>` 堆在原生 `<Input>` / `<Select>` 上方」布局，必须 100% 沿用 `OmniDrawerSection` 编号分区 + `Omni*` 框内前置标签（`clean` 白底细竖线、`12px` 字号）+ 顶栏 `description` 副标题（替代正文散乱说明）+ 吸底状态圆点与 `2px` 微圆角按钮，且严禁越界遮挡顶部工作区页签栏或左侧主导航。
-2. **全页去套框左轴通栏骨架**：
-   - `OmniFormPage` 采用纯白通栏（`max-width: 1140px`，左主列 `minmax(0, 860px)` + 右辅轨 `204px`），每个分区（`.oui-axis-row`）使用 **`140px` 左侧编号标题轴**（等宽序号 `01`/`02` + 分区标题 + 一句话说明）+ 右侧表单网格 + **`1px solid #e8eff6` 底部分隔线**，零嵌套圆角卡片套娃，纵向密度最大化且扫读路径一目了然。
+2. **全页默认正常全宽去套框左轴骨架与宽表明细破栏模式（`wideDetail` / `focusDetail`）**：
+   - **默认正常全宽铁律**：`OmniFormPage` 必须默认 **100% 铺满宿主工作区容器正常宽度**（`width: 100%; max-width: none; margin: 0; padding: 18px 24px 0;`），主体两栏采用弹性 **`minmax(0, 1fr) 204px`**（左主列弹性铺满剩余全宽 + 右辅轨 `204px`，吸底栏 `padding: 10px 24px; margin: auto -24px 0` 全宽贴底），**严禁再人为硬设 `max-width: 1140px` / 左主列 `860px` 居中缩窄**造成桌面大屏两侧大片无效留白与三栏/宽表挤压；每个常规分区（`.oui-axis-row`）使用 **`140px` 左侧编号标题轴**（等宽序号 `01`/`02` + 分区标题 + 一句话说明）+ 右侧 2/3 列自适应表单网格 + **`1px solid #eef1f6` 底部分隔线**，零嵌套圆角卡片套娃。
+   - **混合左轴 + 破栏通栏明细表 + 专注明细模式（`wideDetail`）**：凡含多列产品/物料 Excel 网格、价格矩阵或全宽实时评估区的全页业务表单（如销售方案、报价、非标项目、采购/生产单据等），在全宽容器上开启 `OmniFormPage` 的 **`wideDetail`**：
+     - 上半区表头/基础/评审分区包裹在 `.oui-wide-upper` 内，采用 `126px` 紧凑左轴 + `columns={3}` 三栏紧凑字段（容器 `≤ 960px` / 视口 `≤ 1200px` 自动降 2 列）与融合顶栏 Dropzone 附件区（支持上传前默认分类选择），右侧 `204px` `.oui-rail-wrap` 锁定于 `grid-row: 1 / 3`（`position: static`）随上半区自然滚动收起，绝不遮挡下方宽表右侧；
+     - 下方宽表明细与全宽结果分区作为 `.oui-wide-upper` 的同级兄弟节点，声明 `<OmniFormSection fullBleed ...>` 横跨 **`grid-column: 1 / -1`**（取消左侧标题轴改为顶部单行分区头），100% 释放视口全宽；明细网格优先提供「精简核心列（1440px 下零横向滚动）/ 全部列」分段切换（`.oui-grid-col-preset` / `.oui-grid-preset-btn`）；
+     - 同步支持一键**「专注明细 / 退出专注」**（`focusDetail` + `focusTarget`）：以纯 CSS 隐藏页头、上半区、右轨与非目标破栏分区（**严禁卸载 DOM，100% 保留草稿与撤销栈**），顶部吸顶单行上下文摘要条（`.oui-focus-detail-banner` 展示标题/主体/有效行数/金额汇总与「退出专注」），点击提交若上半区校验失败时自动退出专注并聚焦首个缺项字段。
 3. **白底居中细竖线默认态与 `12px` 字号统一**：
    - 全站表单默认采用 **`slotVariant="clean"`**（纯白底 + 中间 `1px × 14px` `#e2e8f0` 居中细竖线，无灰底标签槽）与 **`labelAlign="auto"`**（按字贴合，最大化输入空间）；仅在业务明确要求对齐基线时可选切换 `slotVariant="tint"`（浅灰槽 `#f6f8fb`）与 `labelAlign="fixed"`（定宽 `86px`）。
    - 前置标签、输入文本与贴底下拉选项字号统一收敛为 **`12px`**，杜绝外置标签 `12px` 与框内文字 `14px` 的割裂感。
@@ -70,7 +74,7 @@ description: 在企业级中后台落地双承载抗污染标准表单与统一�
 | **适用场景** | 客户/供应商建档、合同/报价/订单全量录入、多区块主档编辑 | 快速写跟进、品牌/分类/规格/用户/模板等编辑配置、单据改派/开票/上传凭证、含明细表的宽表单抽屉（发货/专属价） |
 | **字段规模** | `> 8` 字段、含 `≥ 2` 个业务分区，或含多行明细/复杂联动 | 标准 `560px`：`≤ 8` 字段、1–2 个轻量分区；宽抽屉 `720–960px`：含明细子表/多行价格表 |
 | **默认高度档位** | `size="md"`（**`32px`** 控件，`12px` 字号） | 标准 `560px`：`size="lg"`（**`34px`** 控件，按钮 `34px`）；宽抽屉 `720–960px`：`size="md"`（**`32px`** 控件） |
-| **容器宽度与骨架** | `max-width: 1140px` 纯白通栏；左主列 `minmax(0, 860px)` + `140px` 左轴标题 + 右轨 `204px`（严禁顶部再加重复水平分区 Tab） | 默认 **`560px`**（宽抽屉 `720–960px`，`max-width: 100%`）；顶部 `#f3f5f8` 标题栏（含 `subtitleBadge` + 可选 `description` 副标题）+ `OmniDrawerSection` 编号分区与 `Omni*` 框内前置字段 |
+| **容器宽度与骨架** | **默认正常全宽**（`width: 100%; max-width: none; padding: 18px 24px 0`，严禁 `1140px`/`860px` 居中缩窄）；常规页左主列弹性 `minmax(0, 1fr)` + `140px` 左轴 + 右轨 `204px`；含宽表明细页开启 `wideDetail`（上半区 `.oui-wide-upper` 三栏紧凑 + 右轨随滚让位 + 下方 `fullBleed` 100% 破栏通栏网格与 `focusDetail` 专注态；严禁顶部再加重复水平分区 Tab） | 默认 **`560px`**（宽抽屉 `720–960px`，`max-width: 100%`）；顶部 `#f3f5f8` 标题栏（含 `subtitleBadge` + 可选 `description` 副标题）+ `OmniDrawerSection` 编号分区与 `Omni*` 框内前置字段 |
 | **右侧锚点目录与贴士** | 支持（`.oui-rail-wrap` 整体粘性固定，目录与贴士永不互盖） | 不展示右轨，保持 `560px` 内双列最大输入宽度 |
 | **吸顶横幅（`OmniFormFloatingStack`）** | 完整支持草稿条 + 报错跳转芯片条（收束于左主列内） | 按需在抽屉滚动体顶部吸顶渲染报错汇总条 |
 | **遮罩与脏状态守卫** | 页签关闭 / 取消按钮在 `dirty` 时弹出页签内居中 `OmniUnsavedGuardModal` | 无改动点遮罩直关；`dirty` 时遮罩自动锁定，点关闭/取消/ESC 弹出页签内居中 `OmniUnsavedGuardModal` |
@@ -97,7 +101,7 @@ import "@/omni-ui-kit/styles/oui-form.css";
 | 文件路径 | 导出组件 / 类型 | 核心职责与关键 Props |
 | :--- | :--- | :--- |
 | **`kit/components/OmniForm.types.ts`** | `OmniFormSectionDef`、`OmniFormErrorItem`、`OmniFormDraftBannerProps`、`OmniFormErrorBannerProps`、`OmniLookupCandidate`、`OmniLookupDetailField`、`OmniLookupVerifiedSummary`、`OmniFormPageProps`、`OmniDrawerFormProps` | 统一声明全页/抽屉表单的分区目录项、错误跳转芯片项、草稿与报错横幅、主体检索候选项、已核验摘要条与多字段详情契约。 |
-| **`kit/components/OmniFormPage.tsx`** | `OmniFormPage`、`OmniFormSection`、`OmniRepeatableCardGroup` | 1) **`OmniFormPage`**：全页去套框左轴外壳，提供 `title`、`codeBadge`、`headerExtra`、`sections`（驱动右侧 `.oui-rail-wrap` 联动目录）、`errorSectionIds`、`tipsTitle`、`tips`、`railExtra`、`draftBanner`、`errorBanner`、`floatingExtra`、`dirty`、`dirtyText`、`cleanText`、`onCancel`、`onSaveDraft`、`onSubmit`、`submitting`、`submitLabel`、`guardOnCancel`、`slotVariant`（默认 `"clean"`）、`labelAlign`（默认 `"auto"`）、`size`（默认 `"md"`）。<br>2) **`OmniFormSection`**：左轴编号分区（`id`、`index`、`title`、`description`、`badge`、`columns?: 1 \| 2 \| 3`）。<br>3) **`OmniRepeatableCardGroup`**：多行明细分组卡容器，支持 `items`、`getItemKey`、`renderCardHeader`、`renderItem`、`isItemError`、`getItemId`、`onAdd`、`addLabel`、`hint`、`cardColumns`、`readOnly`、`disabled`。 |
+| **`kit/components/OmniFormPage.tsx`** | `OmniFormPage`、`OmniFormSection`、`OmniRepeatableCardGroup` | 1) **`OmniFormPage`**：全页默认正常全宽去套框左轴外壳（`max-width: none`，弹性 `minmax(0, 1fr) 204px`），提供 `title`、`codeBadge`、`headerExtra`、`sections`（驱动右侧 `.oui-rail-wrap` 联动目录）、`errorSectionIds`、`tipsTitle`、`tips`、`railExtra`、`draftBanner`、`errorBanner`、`floatingExtra`、`wideDetail`（混合左轴+破栏宽表模式）、`focusDetail` / `focusBadge` / `focusSummary` / `exitFocusLabel` / `onExitFocusDetail`（纯 CSS 专注明细模式与吸顶上下文摘要条）、`dirty`、`dirtyText`、`cleanText`、`onCancel`、`onSaveDraft`、`onSubmit`、`submitting`、`submitLabel`、`guardOnCancel`、`slotVariant`（默认 `"clean"`）、`labelAlign`（默认 `"auto"`）、`size`（默认 `"md"`）。<br>2) **`OmniFormSection`**：左轴编号分区（`id`、`index`、`title`、`description`、`badge`、`columns?: 1 \| 2 \| 3`、`fullBleed?: boolean` 破栏全宽、`focusTarget?: boolean` 专注目标区）。<br>3) **`OmniRepeatableCardGroup`**：多行明细分组卡容器，支持 `items`、`getItemKey`、`renderCardHeader`、`renderItem`、`isItemError`、`getItemId`、`onAdd`、`addLabel`、`hint`、`cardColumns`、`readOnly`、`disabled`。 |
 | **`kit/components/OmniDrawerForm.tsx`** | `OmniDrawerForm`、`OmniDrawerSection`、`OmniLookupInput` | 1) **`OmniDrawerForm`**：页签内 `560px` 右滑快捷表单抽屉（默认锁定 `width={560}`、`size="lg"` / `34px`），提供 `open`、`title`、`subtitleBadge`、`dirty`、`dirtyText`、`cleanText`、`floatingBanner`、`onClose`、`onSubmit`、`submitting`、`submitLabel`、`cancelLabel`、`guardOnClose`、`onMaskBlocked`、`slotVariant`、`labelAlign`；须置于当前激活页签舞台容器（`position: relative; overflow: hidden;`）内部。<br>2) **`OmniDrawerSection`**：抽屉内编号分区（`index`、`title`、`extra`、`columns?: 1 \| 2`）。<br>3) **`OmniLookupInput`**：主体检索回填复合输入，支持 `label`、`required`、`value`、`onChange`、`actionLabel`（如「检索工商」）、`loading`、`onSearch`、`candidates`（等宽贴底候选浮层，支持 `disabled` 禁选已注销主体）、`selectedCandidateId`、`onSelectCandidate`、`verifiedSummary`（含 `badgeText`/`statusText`/`codeText`/`factsText`/`detailFields`/`onRefreshDetail`/`onClearVerification`）、`unverifiedHint`、`error`、`getPopupContainer`。 |
 | **`kit/components/OmniFormBanners.tsx`** | `OmniFormFloatingStack`、`OmniFormDraftBanner`、`OmniFormErrorBanner`、`OmniUnsavedGuardModal`、`OmniFormConfigContext`、`useOmniFormConfig` | 1) **`OmniFormFloatingStack`**：左主列顶部吸顶容器（空态零占位）。<br>2) **`OmniFormDraftBanner`**：本地草稿横幅（`savedAt`、`title`、`description`、`baseChangedWarning`、`onRestore`、`onDiscard`）。<br>3) **`OmniFormErrorBanner`**：保存失败汇总横幅（`title`、`errors: OmniFormErrorItem[]`、`message`、`onJumpToField(item)`、`onClose`）。<br>4) **`OmniUnsavedGuardModal`**：页签内居中脏状态关闭守卫（`open`、`title`、`description`、`stayLabel`、`discardLabel`、`onStay`、`onDiscard`）。 |
 | **`kit/components/OmniUpload.tsx`** | `OmniFileUpload`、`OmniImageUpload`、`OmniImageWallUpload`、`OmniProgressiveImage`、`formatOmniUploadSize` | 1) **`OmniFileUpload`**：支持 `variant="dropzone"`（默认，融合浅灰顶栏 + 点击/拖拽虚线上传区 + 已传文件紧凑条含替换/清除）与 `variant="row"`（紧凑单行文档清单，支持 `previewMedia` 与链接胶囊），内置真实平滑进度条（`progress` 为空时不确定态微光轨，严禁假进度）与内联错误告警。<br>2) **`OmniImageUpload`**：单图/Logo 瓦片（默认 `96×96`、`4px` 商务圆角），支持点击与拖拽换图，内置 `OmniProgressiveImage`（`14px → 0 / 700ms` 模糊转清晰入场）。<br>3) **`OmniImageWallUpload`**：多图画廊/主图墙，首张自动标品牌色「主图」徽标，底部纯文字操作条（前移/后移/删除）+ 末尾虚线添加格 + 计数。 |
@@ -390,6 +394,7 @@ export function QuickFollowUpDrawer({
 
 ## 5. 反模式红线（严禁触碰）
 
+- **严禁全页表单人为居中缩窄限宽**：`OmniFormPage` 必须按宿主容器正常宽度 100% 铺满（`max-width: none`、主栏 `minmax(0, 1fr)`、吸底栏满宽贴底），**严禁重新施加 `max-width: 1140px` 或左主列 `860px` 固定上限**导致大屏两侧空置、三栏拥挤或宽表被迫横拖；含多列明细表的表单须启用 `wideDetail` + `fullBleed` 让右侧目录随上半区自然让位，专注模式须用纯 CSS（`.is-focus-detail`）严禁卸载表单节点导致草稿与撤销栈丢失。
 - **严禁全页表单“双目录冗余”**：启用右侧 `.oui-rail-wrap`「本页目录」的全页表单，严禁在顶部标题栏下方重复平铺水平分区 Tab / 锚点导航条；保存/返回动作统一归位吸底 `.oui-form-footer`。
 - **严禁抽屉表单偏离表单样式规格**：任何业务编辑/配置抽屉严禁退回原生 Semi `<SideSheet>` 挂载 `document.body` 盖住顶栏，亦严禁在抽屉内混用外置 `<label>` + 裸 `<Input>`/`<Select>`/`<input>`，必须统一 `OmniDrawerForm` + `OmniDrawerSection` + `Omni*` 框内前置控件与 `description` 头部副标题。
 - **严禁全页表单“卡片套娃”**：禁止在 `OmniFormPage` 中把每个分区套进带圆角阴影的 `<Card>` 盒子中，必须保持纯白通栏 + `140px` 左轴标题 + `1px` 分区底线。
@@ -409,7 +414,7 @@ export function QuickFollowUpDrawer({
 每次新增或重构企业级表单页或 `560px` 快捷抽屉后，交付前须逐项核验并通过以下门禁：
 
 - [ ] **契约单测全绿**：运行 `pnpm exec vitest run --config <target-dir>/tests/vitest.config.ts <target-dir>/tests`，双锁隔离与表单交互契约 100% 通过；
-- [ ] **双承载形态、单目录与抽屉表单规格准确**：全页建档走 `OmniFormPage`（`md 32px`、去套框 `140px` 左轴、有右轨「本页目录」时顶部零重复分区 Tab）；所有业务编辑抽屉统一走 `OmniDrawerForm`（标准 `560px / lg 34px` 或宽抽屉 `720–960px / md 32px`，正文 100% `OmniDrawerSection` + `Omni*` 框内前置字段、顶栏 `description` 副标题），且抽屉与守卫严格落于当前激活页签容器内无越界；
+- [ ] **双承载形态、正常全宽、单目录与抽屉表单规格准确**：全页建档走 `OmniFormPage`（`md 32px`、**默认正常全宽 `max-width: none` 与弹性 `minmax(0, 1fr) 204px`，严禁 `1140px`/`860px` 人为缩窄**、去套框左轴、有右轨「本页目录」时顶部零重复分区 Tab；含多列明细子表/Excel 网格页启用 `wideDetail` + `fullBleed` 破栏通栏与 `focusDetail` 纯 CSS 专注态且无右轨遮挡）；所有业务编辑抽屉统一走 `OmniDrawerForm`（标准 `560px / lg 34px` 或宽抽屉 `720–960px / md 32px`，正文 100% `OmniDrawerSection` + `Omni*` 框内前置字段、顶栏 `description` 副标题），且抽屉与守卫严格落于当前激活页签容器内无越界；
 - [ ] **默认视觉基线正确**：默认 `slotVariant="clean"`（纯白底 + `1×14px` `#e2e8f0` 细竖线）与 `labelAlign="auto"`，全表单输入与选项均为 `12px` 字号，前置标签精简在 2–5 字；
 - [ ] **复合能力闭环**：主体检索候选浮层与 19 字段企业登记详情 Popover 均 1:1 等宽贴底展示，选中后信用代码与地区联动回填并脉冲提示；多行联系人卡增删清空与地址智能识别正常；
 - [ ] **选人与控件规范无违规**：负责人与协作人 `100%` 复用 `OmniOrgMemberPicker` 双栏组织树选人；`OmniTextArea` 为浅灰顶栏 + 字数统计；`OmniSwitchField` 开关无折行变形与多余箭头；全站零原生 `<select>`；

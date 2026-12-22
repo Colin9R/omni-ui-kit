@@ -115,3 +115,25 @@ export {
   type OmniUploadFileItem,
   type OmniUploadIconKind,
 } from "./OmniUpload";
+
+export * from "./OmniDetail.types";
+
+export {
+  OmniDetailErrorBanner,
+  OmniDetailHeader,
+  OmniDetailPage,
+  OmniDetailRightRail,
+  OmniDetailSubTabs,
+  OmniDetailTabBar,
+} from "./OmniDetailPage";
+
+export {
+  OmniDetailActionStrip,
+  OmniDetailFactsGrid,
+  OmniDetailKpiHoverSlot,
+  OmniDetailKpiStrip,
+  OmniDetailMiniTable,
+  OmniDetailOverview,
+  OmniDetailSection,
+  OmniDetailSplitCanvas,
+} from "./OmniDetailOverview";

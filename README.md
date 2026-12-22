@@ -1,6 +1,6 @@
 # Omni UI Kit
 
-基于 React 19 和 Semi Design 的中后台组件库，用于搭建高密度表单、筛选工具栏和数据列表。
+基于 React 19 和 Semi Design 的中后台组件库，用于搭建高密度表单、筛选工具栏、数据列表与平面详情页。
 
 [组件](#组件与样式) · [示例](#离线示例) · [缩放](#缩放补丁与升级) · [键盘](#键盘操作) · [Skills](#agent-skills)
 
@@ -8,14 +8,14 @@
 
 项目需使用 **React 和 React DOM 19.x**，并能编译依赖中的 TS/TSX 源码。Semi UI 和 Semi Icons 均固定为 **2.105.2**。
 
-套件尚未发布到 npm。请在项目根目录用 pnpm 10 安装 Git 标签 [v1.2.0](https://github.com/Colin9R/omni-ui-kit/tree/v1.2.0)，升级前查看[变更记录](./CHANGELOG.md)。
+套件尚未发布到 npm。请在项目根目录用 pnpm 10 安装 Git 标签 [v1.3.0](https://github.com/Colin9R/omni-ui-kit/tree/v1.3.0)，升级前查看[变更记录](./CHANGELOG.md)。
 
 ```bash
 pnpm add -E \
   @douyinfe/semi-ui@2.105.2 \
   @douyinfe/semi-icons@2.105.2
 
-pnpm add '@colin9r/omni-ui-kit@github:Colin9R/omni-ui-kit#v1.2.0'
+pnpm add '@colin9r/omni-ui-kit@github:Colin9R/omni-ui-kit#v1.3.0'
 ```
 
 将以下代码放入 `src/App.tsx`，即可按城市名称搜索和选择。全局样式只需引入一次。
@@ -39,11 +39,11 @@ export default function App() {
 <details>
 <summary>按需拷贝源码到项目，代替 Git 依赖</summary>
 
-保留上述 React 和 Semi 依赖。以下命令在宿主根目录运行，先用[安装脚本](./scripts/install-into-project.mjs)预览，再去掉 `--dry-run` 执行复制。已有 v1.2.0 源码时，直接将 `kit` 指向仓库根目录，跳过克隆。
+保留上述 React 和 Semi 依赖。以下命令在宿主根目录运行，先用[安装脚本](./scripts/install-into-project.mjs)预览，再去掉 `--dry-run` 执行复制。已有 v1.3.0 源码时，直接将 `kit` 指向仓库根目录，跳过克隆。
 
 ```bash
 kit="$HOME/.local/share/omni-ui-kit"
-git clone --depth 1 --branch v1.2.0 \
+git clone --depth 1 --branch v1.3.0 \
   https://github.com/Colin9R/omni-ui-kit.git \
   "$kit"
 
@@ -76,6 +76,7 @@ pnpm exec vitest run \
 - **录入与筛选**　[基础输入与日期](./kit/components/OmniInputs.tsx) · [单选](./kit/components/OmniSelect.tsx) · [多选](./kit/components/OmniMultiSelect.tsx) · [树选](./kit/components/OmniTreeSelect.tsx) · [级联](./kit/components/OmniCascader.tsx) · [部门选人](./kit/components/OmniOrgMemberPicker.tsx)
 - **编辑与上传**　[全页表单](./kit/components/OmniFormPage.tsx) · [抽屉表单](./kit/components/OmniDrawerForm.tsx) · [草稿与报错](./kit/components/OmniFormBanners.tsx) · [文件与图片上传](./kit/components/OmniUpload.tsx)。上传请求与进度由宿主提供。
 - **数据列表**　[OmniDataTable](./kit/components/OmniDataTable.tsx) 支持筛选、排序、列设置和分页。
+- **平面详情**　[详情页壳与按需右栏](./kit/components/OmniDetailPage.tsx) · [三层平面概览、档案矩阵与穿透子表](./kit/components/OmniDetailOverview.tsx)。概览默认释放全宽无右栏，以 KPI 一体带、浅蓝焦点行动横带与贯穿中轴十字双域替代套娃卡片。
 - **绘制看板**　[OmniResponsiveSvg](./kit/components/OmniResponsiveSvg.tsx) 提供响应式画布，`toLayoutPoint` 将指针坐标转为布局坐标。图形与坐标轴由业务方绘制。
 
 [组件导出](./kit/components/index.ts) · [字段类型](./kit/components/types.ts) · [样式目录](./kit/styles/) · [设计令牌](./kit/styles/oui-tokens.css)
@@ -95,12 +96,12 @@ pnpm exec vitest run \
 
 ## 离线示例
 
-**下载 v1.2.0**　[选择器](https://github.com/Colin9R/omni-ui-kit/releases/download/v1.2.0/omni-pickers-showcase-demo.html) · [字段对照](https://github.com/Colin9R/omni-ui-kit/releases/download/v1.2.0/omni-forms-showcase-demo.html) · [全页与抽屉表单](https://github.com/Colin9R/omni-ui-kit/releases/download/v1.2.0/omni-form-showcase-demo.html) · [数据列表](https://github.com/Colin9R/omni-ui-kit/releases/download/v1.2.0/omni-table-showcase-demo.html)
+**下载 v1.3.0**　[选择器](https://github.com/Colin9R/omni-ui-kit/releases/download/v1.3.0/omni-pickers-showcase-demo.html) · [字段对照](https://github.com/Colin9R/omni-ui-kit/releases/download/v1.3.0/omni-forms-showcase-demo.html) · [全页与抽屉表单](https://github.com/Colin9R/omni-ui-kit/releases/download/v1.3.0/omni-form-showcase-demo.html) · [数据列表](https://github.com/Colin9R/omni-ui-kit/releases/download/v1.3.0/omni-table-showcase-demo.html) · [平面详情](https://github.com/Colin9R/omni-ui-kit/releases/download/v1.3.0/omni-detail-showcase-demo.html)
 
-任选一个 HTML，下载后双击即可离线使用。四个示例直接复用套件的 React 组件和[共享样式](./kit/styles/all.css)。
+任选一个 HTML，下载后双击即可离线使用。五个示例直接复用套件的 React 组件和[共享样式](./kit/styles/all.css)。
 
-- **开发预览**　在仓库根目录运行 `pnpm install --frozen-lockfile` 和 `pnpm demo`，打开终端显示的地址，默认进入选择器页。
-- **离线构建**　运行 `pnpm build:demos`，在 `dist/demos/` 获取四份单文件 HTML。构建产物不提交到 Git。[源码目录](./demos/) 中的同名 HTML 仅用于开发，不能单独下载运行。
+- **开发预览**　在仓库根目录运行 `pnpm install --frozen-lockfile` 和 `pnpm demo`，打开终端显示的地址，默认进入选择器页，顶部导航可切换至字段对照、客户表单、客户列表与客户详情。
+- **离线构建**　运行 `pnpm build:demos`，在 `dist/demos/` 获取五份单文件 HTML（含 `omni-detail-showcase-demo.html`）。构建产物不提交到 Git。[源码目录](./demos/) 中的同名 HTML 仅用于开发，不能单独下载运行。
 
 ## 缩放补丁与升级
 
@@ -159,7 +160,7 @@ pnpm test kit/tests --maxWorkers=1
 
 ## Agent Skills
 
-[接入与样式](./skills/omni-ui-kit-core/SKILL.md) · [选择器](./skills/omni-pickers-suite/SKILL.md) · [表单](./skills/omni-form-suite/SKILL.md) · [列表](./skills/omni-table-suite/SKILL.md) · [看板](./skills/omni-dashboard-charts/SKILL.md)
+[接入与样式](./skills/omni-ui-kit-core/SKILL.md) · [选择器](./skills/omni-pickers-suite/SKILL.md) · [表单](./skills/omni-form-suite/SKILL.md) · [列表](./skills/omni-table-suite/SKILL.md) · [详情](./skills/omni-detail-suite/SKILL.md) · [看板](./skills/omni-dashboard-charts/SKILL.md)
 
 - **项目安装**　将仓库中 [skills](./skills/) 下所需的目录复制到项目的 `.agents/skills/`，按需将[协作规则](./rules/AGENTS.md)合并到项目根目录的 `AGENTS.md`。
 - **Gemini 全局安装**　将包含 [plugin.json](./plugin.json) 的整个仓库复制或软链接到 `~/.gemini/config/plugins/omni-ui-kit/`。

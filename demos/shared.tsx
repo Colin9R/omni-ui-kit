@@ -66,6 +66,7 @@ const pages = {
   forms: "字段对照",
   form: "客户表单",
   table: "客户列表",
+  detail: "客户详情",
 };
 
 const brands = [

@@ -298,6 +298,7 @@ omni-ui-kit · 3 步快速接入指南
     import "${targetDisplay}/styles/oui-pickers.css";
     import "${targetDisplay}/styles/oui-table.css";
     import "${targetDisplay}/styles/oui-form.css";
+    import "${targetDisplay}/styles/oui-detail.css";
 
   随后直接按需使用 Omni* 组件：
 
@@ -311,6 +312,8 @@ omni-ui-kit · 3 步快速接入指南
       OmniDataTable,
       OmniFormPage,
       OmniDrawerForm,
+      OmniDetailPage,
+      OmniDetailOverview,
       OmniLookupInput,
       OmniResponsiveSvg,
     } from "${targetDisplay}/components";

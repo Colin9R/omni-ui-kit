@@ -1,7 +1,7 @@
 {
   "name": "@colin9r/omni-ui-kit",
-  "version": "1.2.0",
-  "description": "High-density React + Semi Design components for forms, pickers, tables and uploads, a responsive SVG container, and coordinate conversion. The repository includes 5 Agent Skills.",
+  "version": "1.3.0",
+  "description": "High-density React + Semi Design components for forms, pickers, tables, details and uploads, a responsive SVG container, and coordinate conversion. The repository includes 6 Agent Skills.",
   "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "repository": {
@@ -44,6 +44,7 @@
     "./styles/oui-pickers.css": "./kit/styles/oui-pickers.css",
     "./styles/oui-table.css": "./kit/styles/oui-table.css",
     "./styles/oui-form.css": "./kit/styles/oui-form.css",
+    "./styles/oui-detail.css": "./kit/styles/oui-detail.css",
     "./styles/*": "./kit/styles/*",
     "./package.json": "./package.json"
   },

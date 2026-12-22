@@ -1,0 +1,565 @@
+.demo-frame[data-page="detail"] {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto auto minmax(420px, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.demo-frame[data-page="detail"] .demo-container {
+  max-width: 1440px;
+}
+
+.demo-frame[data-page="detail"] .demo-main {
+  min-height: 0;
+  padding-block: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.detail-stage-hint {
+  margin-inline-start: auto;
+  font-size: 12px;
+  color: #5c6b7f;
+}
+
+.detail-stage {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  transition: max-width 0.18s ease;
+}
+
+.detail-stage.is-narrow {
+  max-width: 820px;
+}
+
+.detail-stage > .oui-detail-page {
+  height: 100% !important;
+  flex: 1 1 auto !important;
+}
+
+/* ---------- KPI 格内扩展视觉（双指标穿透 / 满意度提示 / 健康态芯片） ---------- */
+.oui-root[data-oui="1"] .detail-kpi-custom-pad {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  min-height: 92px !important;
+  padding: 13px var(--oui-detail-pad) !important;
+}
+
+.oui-root[data-oui="1"] .detail-kpi-head-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  min-width: 0 !important;
+}
+
+.oui-root[data-oui="1"] .detail-kpi-hint {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 3px !important;
+  color: var(--oui-brand) !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  line-height: 16px !important;
+  white-space: nowrap !important;
+}
+
+.oui-root[data-oui="1"] .detail-kpi-inline-val {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  flex-wrap: wrap !important;
+}
+
+.oui-root[data-oui="1"] .detail-kpi-pair {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  margin-top: 2px !important;
+}
+
+.oui-root[data-oui="1"] .detail-kpi-pair-btn {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 1px !important;
+  min-width: 0 !important;
+  padding: 4px 8px !important;
+  border: 1px solid var(--oui-detail-line) !important;
+  border-radius: 2px !important;
+  background: var(--oui-surface-soft) !important;
+  color: var(--oui-text) !important;
+  font-size: 12px !important;
+  line-height: 1.35 !important;
+  text-align: left !important;
+  cursor: pointer !important;
+  transition: border-color 0.14s ease, background-color 0.14s ease !important;
+}
+
+.oui-root[data-oui="1"] .detail-kpi-pair-btn:hover,
+.oui-root[data-oui="1"] .detail-kpi-pair-btn:focus-visible {
+  border-color: var(--oui-brand) !important;
+  background: var(--oui-brand-soft) !important;
+  outline: none !important;
+}
+
+.oui-root[data-oui="1"] .detail-kpi-pair-title {
+  color: var(--oui-detail-muted) !important;
+  font-size: 11px !important;
+  line-height: 15px !important;
+}
+
+.oui-root[data-oui="1"] .detail-kpi-pair-num {
+  color: var(--oui-brand) !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  line-height: 20px !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+.oui-root[data-oui="1"] .detail-kpi-pair-meta {
+  color: var(--oui-detail-muted) !important;
+  font-size: 10.5px !important;
+  line-height: 14px !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+/* ---------- 满意度诊断 Hover 浮卡内容（Portal 防污染作用域） ---------- */
+.oui-portal[data-oui-portal="1"] .detail-hover-link {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 2px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--oui-brand) !important;
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+  line-height: 18px !important;
+  cursor: pointer !important;
+}
+
+.oui-portal[data-oui-portal="1"] .detail-hover-link:hover {
+  text-decoration: underline !important;
+}
+
+.oui-portal[data-oui-portal="1"] .detail-sat-dims {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 7px !important;
+}
+
+.oui-portal[data-oui-portal="1"] .detail-sat-row {
+  display: grid !important;
+  grid-template-columns: 78px minmax(0, 1fr) 42px !important;
+  align-items: center !important;
+  gap: 10px !important;
+  font-size: 11.5px !important;
+  line-height: 16px !important;
+}
+
+.oui-portal[data-oui-portal="1"] .detail-sat-name {
+  color: var(--oui-muted) !important;
+}
+
+.oui-portal[data-oui-portal="1"] .detail-sat-track {
+  height: 6px !important;
+  border-radius: 999px !important;
+  background: #edf2f7 !important;
+  overflow: hidden !important;
+}
+
+.oui-portal[data-oui-portal="1"] .detail-sat-fill {
+  height: 100% !important;
+  border-radius: 999px !important;
+  background: var(--oui-brand) !important;
+}
+
+.oui-portal[data-oui-portal="1"] .detail-sat-score {
+  text-align: right !important;
+  font-weight: 600 !important;
+  color: var(--oui-text) !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+.oui-portal[data-oui-portal="1"] .detail-sat-stats {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 0 !important;
+  margin-top: 10px !important;
+  border: 1px solid var(--oui-panel-border) !important;
+  background: var(--oui-surface-soft) !important;
+}
+
+.oui-portal[data-oui-portal="1"] .detail-sat-stat {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  padding: 7px 9px !important;
+}
+
+.oui-portal[data-oui-portal="1"] .detail-sat-stat + .detail-sat-stat {
+  border-left: 1px solid var(--oui-panel-border) !important;
+}
+
+.oui-portal[data-oui-portal="1"] .detail-sat-stat span {
+  font-size: 10.5px !important;
+  color: var(--oui-muted) !important;
+}
+
+.oui-portal[data-oui-portal="1"] .detail-sat-stat strong {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: var(--oui-text) !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+.oui-portal[data-oui-portal="1"] .detail-sat-quote {
+  margin-top: 10px !important;
+  padding: 7px 9px !important;
+  border-left: 2.5px solid var(--oui-brand) !important;
+  background: color-mix(in srgb, var(--oui-brand) 4%, #ffffff) !important;
+  color: var(--oui-muted) !important;
+  font-size: 11.5px !important;
+  line-height: 1.5 !important;
+}
+
+/* ---------- 在办商机汇总横条 & 年度目标进度 ---------- */
+.oui-root[data-oui="1"] .detail-summary-bar {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  border: 1px solid var(--oui-detail-line) !important;
+  background: var(--oui-surface-soft) !important;
+}
+
+.oui-root[data-oui="1"] .detail-summary-item {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  padding: 7px 10px !important;
+  min-width: 0 !important;
+}
+
+.oui-root[data-oui="1"] .detail-summary-item + .detail-summary-item {
+  border-left: 1px solid var(--oui-detail-line) !important;
+}
+
+.oui-root[data-oui="1"] .detail-summary-label {
+  color: var(--oui-detail-muted) !important;
+  font-size: 11px !important;
+  line-height: 15px !important;
+}
+
+.oui-root[data-oui="1"] .detail-summary-val {
+  color: var(--oui-text) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 18px !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+.oui-root[data-oui="1"] .detail-target-progress {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  padding: 12px 14px !important;
+  border: 1px solid var(--oui-detail-line) !important;
+  background: var(--oui-surface-soft) !important;
+}
+
+.oui-root[data-oui="1"] .detail-target-meta {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: baseline !important;
+  justify-content: space-between !important;
+  gap: 6px 14px !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+.oui-root[data-oui="1"] .detail-target-numbers {
+  display: inline-flex !important;
+  flex-wrap: wrap !important;
+  align-items: baseline !important;
+  gap: 4px 12px !important;
+  color: var(--oui-detail-muted) !important;
+  font-size: 12px !important;
+}
+
+.oui-root[data-oui="1"] .detail-target-numbers strong {
+  color: var(--oui-text) !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+}
+
+.oui-root[data-oui="1"] .detail-target-rate {
+  color: var(--oui-brand) !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+}
+
+.oui-root[data-oui="1"] .detail-progress-track {
+  height: 8px !important;
+  border-radius: 999px !important;
+  background: #e6ecf4 !important;
+  overflow: hidden !important;
+}
+
+.oui-root[data-oui="1"] .detail-progress-fill {
+  height: 100% !important;
+  border-radius: 999px !important;
+  background: linear-gradient(90deg, var(--oui-brand) 0%, #15803d 100%) !important;
+  transition: width 0.24s ease !important;
+}
+
+.oui-root[data-oui="1"] .detail-quarter-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  border-top: 1px solid var(--oui-detail-line) !important;
+  border-left: 1px solid var(--oui-detail-line) !important;
+  background: var(--oui-surface) !important;
+}
+
+.oui-root[data-oui="1"] .detail-quarter-cell {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  padding: 7px 10px !important;
+  border-right: 1px solid var(--oui-detail-line) !important;
+  border-bottom: 1px solid var(--oui-detail-line) !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+.oui-root[data-oui="1"] .detail-quarter-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+  font-size: 11px !important;
+  color: var(--oui-detail-muted) !important;
+}
+
+.oui-root[data-oui="1"] .detail-quarter-val {
+  color: var(--oui-text) !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+}
+
+.oui-root[data-oui="1"] .detail-quarter-sub {
+  color: var(--oui-detail-muted) !important;
+  font-size: 11px !important;
+}
+
+.oui-root[data-oui="1"] .detail-facts-footer-row {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px 12px !important;
+  font-size: 11.5px !important;
+  color: var(--oui-detail-muted) !important;
+}
+
+/* ---------- 右侧辅助栏（审批记录 + 跟进时间轴） ---------- */
+.oui-root[data-oui="1"] .detail-rail-panel {
+  display: flex !important;
+  flex-direction: column !important;
+  min-width: 0 !important;
+}
+
+.oui-root[data-oui="1"] .detail-rail-head {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 1 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  padding: 10px 14px !important;
+  border-bottom: 1px solid var(--oui-detail-line) !important;
+  background: var(--oui-surface-soft) !important;
+}
+
+.oui-root[data-oui="1"] .detail-rail-title {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  margin: 0 !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  color: var(--oui-text) !important;
+}
+
+.oui-root[data-oui="1"] .detail-approval-list {
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.oui-root[data-oui="1"] .detail-approval-item {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  padding: 10px 14px !important;
+  border-bottom: 1px solid var(--oui-line) !important;
+}
+
+.oui-root[data-oui="1"] .detail-approval-top {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+}
+
+.oui-root[data-oui="1"] .detail-approval-name {
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: var(--oui-text) !important;
+}
+
+.oui-root[data-oui="1"] .detail-approval-meta {
+  color: var(--oui-detail-muted) !important;
+  font-size: 11px !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+.oui-root[data-oui="1"] .detail-timeline {
+  display: flex !important;
+  flex-direction: column !important;
+  padding: 12px 14px 16px !important;
+}
+
+.oui-root[data-oui="1"] .detail-timeline-item {
+  position: relative !important;
+  padding: 0 0 14px 16px !important;
+  border-left: 1px solid var(--oui-detail-line) !important;
+}
+
+.oui-root[data-oui="1"] .detail-timeline-item:last-child {
+  padding-bottom: 0 !important;
+  border-left-color: transparent !important;
+}
+
+.oui-root[data-oui="1"] .detail-timeline-dot {
+  position: absolute !important;
+  left: -4.5px !important;
+  top: 4px !important;
+  width: 8px !important;
+  height: 8px !important;
+  border-radius: 999px !important;
+  background: var(--oui-brand) !important;
+  border: 2px solid var(--oui-surface) !important;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--oui-brand) 40%, transparent) !important;
+}
+
+.oui-root[data-oui="1"] .detail-timeline-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+  margin-bottom: 3px !important;
+}
+
+.oui-root[data-oui="1"] .detail-timeline-time {
+  color: var(--oui-detail-muted) !important;
+  font-size: 11px !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+.oui-root[data-oui="1"] .detail-timeline-body {
+  color: var(--oui-text) !important;
+  font-size: 12px !important;
+  line-height: 1.5 !important;
+}
+
+.oui-root[data-oui="1"] .detail-timeline-foot {
+  margin-top: 3px !important;
+  color: var(--oui-detail-muted) !important;
+  font-size: 11px !important;
+}
+
+/* ---------- 子页签工具行 / 定位高亮条 / 日志规范说明 ---------- */
+.oui-root[data-oui="1"] .detail-subpane-bar {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px 12px !important;
+  margin-bottom: 10px !important;
+}
+
+.oui-root[data-oui="1"] .detail-subpane-note {
+  color: var(--oui-detail-muted) !important;
+  font-size: 11.5px !important;
+}
+
+.oui-root[data-oui="1"] .detail-focus-chip {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 4px 10px !important;
+  border: 1px solid color-mix(in srgb, var(--oui-brand) 30%, var(--oui-detail-line)) !important;
+  border-radius: 2px !important;
+  background: var(--oui-brand-soft) !important;
+  color: var(--oui-brand) !important;
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+}
+
+.oui-root[data-oui="1"] .detail-log-guide {
+  margin-bottom: 12px !important;
+  padding: 8px 12px !important;
+  border: 1px solid var(--oui-detail-line) !important;
+  border-left: 3px solid var(--oui-brand) !important;
+  background: var(--oui-surface-soft) !important;
+  color: var(--oui-detail-muted) !important;
+  font-size: 11.5px !important;
+  line-height: 1.55 !important;
+}
+
+/* ---------- 年度目标抽屉：负号拦阻即时反馈条 ---------- */
+.oui-root[data-oui="1"] .detail-neg-alert {
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 8px !important;
+  padding: 8px 10px !important;
+  border: 1px solid #fcd34d !important;
+  border-left: 3px solid #d97706 !important;
+  border-radius: 2px !important;
+  background: #fffbeb !important;
+  color: #92400e !important;
+  font-size: 12px !important;
+  line-height: 1.5 !important;
+}
+
+.oui-root[data-oui="1"] .detail-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+  font-size: 11.5px !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+@container oui-detail-overview (width < 700px) {
+  .oui-root[data-oui="1"] .detail-summary-bar,
+  .oui-root[data-oui="1"] .detail-quarter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .oui-root[data-oui="1"] .detail-summary-item:nth-child(odd) {
+    border-left: 0 !important;
+  }
+
+  .oui-root[data-oui="1"] .detail-summary-item:nth-child(n + 3) {
+    border-top: 1px solid var(--oui-detail-line) !important;
+  }
+}

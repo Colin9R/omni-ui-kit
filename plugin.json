@@ -1,13 +1,14 @@
 {
   "name": "omni-ui-kit",
   "displayName": "Omni UI Kit · 企业级高密度抗污染前端组件与设计系统套件",
-  "version": "1.2.0",
-  "description": "面向 React 19 + Semi Design 2.105.2 企业级中后台（CRM / ERP / SCM / 经营看板）的独立前端组件与设计规范套件（5 个 Agent Skills），内置四层 CSS 防污染装甲（.oui-root[data-oui=\"1\"]）、框内前置标签一体化表单与双承载企业表单体系（OmniFormPage 全页左轴、560px 页签内 OmniDrawerForm 抽屉、主体检索回填、多行明细卡、吸顶草稿报错与脏状态关闭守卫）、五大高密度选择器（含部门+员工双栏联动选人、多列等宽级联）、高密度企业列表套件（OmniDataTable、三档量级表头漏斗、416px 精密图例字段抽屉与大表手输跳页分页器）、Semi html{zoom} 补丁、响应式 SVG 容器、坐标换算工具与零依赖一键接入脚本。",
+  "version": "1.3.0",
+  "description": "面向 React 19 + Semi Design 2.105.2 企业级中后台（CRM / ERP / SCM / 经营看板）的独立前端组件与设计规范套件（6 个 Agent Skills），内置四层 CSS 防污染装甲（.oui-root[data-oui=\"1\"]）、框内前置标签一体化表单与双承载企业表单体系（OmniFormPage 默认正常全宽左轴通栏、wideDetail 破栏宽表与 focusDetail 专注明细模式、560px 页签内 OmniDrawerForm 抽屉、主体检索回填、多行明细卡、吸顶草稿报错与脏状态关闭守卫）、高密度平面详情页套件（OmniDetailPage、概览全宽无右栏三层平面与贯穿中轴十字双域、1px 细网格只读档案矩阵、内嵌穿透子表与按需可收折右栏）、五大高密度选择器（含部门+员工双栏联动选人、多列等宽级联）、高密度企业列表套件（OmniDataTable、三档量级表头漏斗、416px 精密图例字段抽屉与大表手输跳页分页器）、Semi html{zoom} 补丁、响应式 SVG 容器、坐标换算工具与零依赖一键接入脚本。",
   "suggestedPrompts": [
     "使用 install-into-project.mjs 将 omni-ui-kit 接入当前 React + Semi 项目并桥接品牌主色",
     "基于 omni-pickers-suite 为当前高密度表单重构单选、多选、树选、部门员工联动选人与省市区级联控件",
     "按 omni-dashboard-charts 规范重构当前经营看板的 SVG 趋势图、缩放 Tooltip 与多页签内浮层边界",
     "按 omni-table-suite 规范落地高密度企业列表，统一四段式 28px 工具栏去重、三档表头漏斗、防孤儿省略号状态芯片与 416px 字段设置抽屉",
-    "按 omni-form-suite 规范重构当前新建/编辑全页表单与 560px 页签内快捷抽屉，落地去套框左轴骨架、主体检索回填、多行明细分组卡、右侧粘性目录与脏状态关闭守卫"
+    "按 omni-form-suite 规范重构当前新建/编辑全页表单与 560px 页签内快捷抽屉，落地去套框左轴骨架、主体检索回填、多行明细分组卡、右侧粘性目录与脏状态关闭守卫",
+    "按 omni-detail-suite 规范重构当前业务实体详情页，落地独立页签与无边框返回顶栏、概览全宽无右栏三层平面与贯穿中轴十字双域、1px 细网格档案矩阵、内嵌穿透子表与非概览可收折右栏"
   ]
 }

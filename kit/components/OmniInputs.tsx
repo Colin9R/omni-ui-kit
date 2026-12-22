@@ -34,6 +34,19 @@ import { OmniFieldShell } from "./OmniFieldShell";
 import { useOmniFormConfig } from "./OmniFormBanners";
 import type { OmniFieldBaseProps } from "./types";
 
+const NEGATIVE_SIGN_RE = /[-\u2212\uFF0D]/;
+const NEGATIVE_SIGN_GLOBAL_RE = /[-\u2212\uFF0D]/g;
+
+function isNegativeKeyEvent(e: KeyboardEvent<Element>): boolean {
+  return (
+    e.key === "-" ||
+    e.key === "\u2212" ||
+    e.key === "\uFF0D" ||
+    e.code === "Minus" ||
+    e.code === "NumpadSubtract"
+  );
+}
+
 /* ============================================================================
  * 1. OmniInput — 框内前置标签单行文本输入（支持后缀单位与内嵌动作按钮）
  * ============================================================================ */
@@ -55,6 +68,10 @@ export interface OmniInputProps extends OmniFieldBaseProps {
   suffixUnit?: ReactNode;
   /** 右侧内嵌按钮或自定义节点 */
   suffix?: ReactNode;
+  /** 实时监听输入并禁止录入负号（拦截减号键并在粘贴/变更时自动剥离） */
+  disallowNegative?: boolean;
+  /** 启用 disallowNegative 时，用户尝试键入或粘贴负号触发的实时提示回调 */
+  onNegativeAttempt?: () => void;
   autoFocus?: boolean;
   autoComplete?: string;
   name?: string;
@@ -91,6 +108,8 @@ export function OmniInput(props: OmniInputProps) {
     maxLength,
     suffixUnit,
     suffix,
+    disallowNegative = false,
+    onNegativeAttempt,
     autoFocus,
     autoComplete,
     name,
@@ -101,6 +120,25 @@ export function OmniInput(props: OmniInputProps) {
     onKeyDown,
     onClear,
   } = props;
+
+  const handleInputKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (disallowNegative && isNegativeKeyEvent(e)) {
+      e.preventDefault();
+      onNegativeAttempt?.();
+      return;
+    }
+    onKeyDown?.(e);
+  };
+
+  const handleInputChange = (nextVal: string, e: ChangeEvent<HTMLInputElement>) => {
+    if (disallowNegative && NEGATIVE_SIGN_RE.test(nextVal)) {
+      const cleaned = nextVal.replace(NEGATIVE_SIGN_GLOBAL_RE, "");
+      onNegativeAttempt?.();
+      onChange?.(cleaned, e);
+      return;
+    }
+    onChange?.(nextVal, e);
+  };
 
   const isControlled = "value" in props;
   const valueProps: Partial<InputProps> = isControlled
@@ -142,11 +180,11 @@ export function OmniInput(props: OmniInputProps) {
           clearIcon={<IconClear size="small" />}
           aria-label={ariaLabel ?? (typeof label === "string" ? label : undefined)}
           aria-invalid={error ? true : undefined}
-          onChange={onChange}
+          onChange={handleInputChange}
           onFocus={onFocus}
           onBlur={onBlur}
           onEnterPress={onEnterPress}
-          onKeyDown={onKeyDown}
+          onKeyDown={handleInputKeyDown}
           onClear={onClear}
         />
       </div>
@@ -180,6 +218,10 @@ export interface OmniInputNumberProps extends OmniFieldBaseProps {
   suffixUnit?: ReactNode;
   /** 右侧内嵌动作槽位 */
   suffix?: ReactNode;
+  /** 实时监听输入并禁止录入负号（拦截减号键并在粘贴/变更时自动剥离并回调提示） */
+  disallowNegative?: boolean;
+  /** 启用 disallowNegative 时，用户尝试键入或粘贴负号触发的实时提示回调 */
+  onNegativeAttempt?: () => void;
   autoFocus?: boolean;
   name?: string;
   id?: string;
@@ -219,6 +261,8 @@ export function OmniInputNumber(props: OmniInputNumberProps) {
     parser,
     suffixUnit,
     suffix,
+    disallowNegative = false,
+    onNegativeAttempt,
     autoFocus,
     name,
     id,
@@ -226,6 +270,42 @@ export function OmniInputNumber(props: OmniInputNumberProps) {
     onBlur,
     onKeyDown,
   } = props;
+
+  const effectiveMin = disallowNegative ? Math.max(0, min ?? 0) : min;
+
+  const handleNumberKeyDown: InputNumberProps["onKeyDown"] = (e) => {
+    if (disallowNegative && isNegativeKeyEvent(e)) {
+      e.preventDefault();
+      onNegativeAttempt?.();
+      return;
+    }
+    onKeyDown?.(e);
+  };
+
+  const handleNumberChange: OmniInputNumberProps["onChange"] = (nextVal, e) => {
+    if (disallowNegative) {
+      if (typeof nextVal === "number" && nextVal < 0) {
+        onNegativeAttempt?.();
+        onChange?.(Math.abs(nextVal), e);
+        return;
+      }
+      if (typeof nextVal === "string" && NEGATIVE_SIGN_RE.test(nextVal)) {
+        onNegativeAttempt?.();
+        onChange?.(nextVal.replace(NEGATIVE_SIGN_GLOBAL_RE, ""), e);
+        return;
+      }
+    }
+    onChange?.(nextVal, e);
+  };
+
+  const handleStrictNumberChange: OmniInputNumberProps["onNumberChange"] = (nextNum, e) => {
+    if (disallowNegative && nextNum < 0) {
+      onNegativeAttempt?.();
+      onNumberChange?.(Math.abs(nextNum), e);
+      return;
+    }
+    onNumberChange?.(nextNum, e);
+  };
 
   const isControlled = "value" in props;
   const valueProps: Partial<InputNumberProps> = isControlled
@@ -259,7 +339,7 @@ export function OmniInputNumber(props: OmniInputNumberProps) {
           id={id}
           name={name}
           placeholder={placeholder}
-          min={min}
+          min={effectiveMin}
           max={max}
           step={step}
           precision={precision}
@@ -279,11 +359,11 @@ export function OmniInputNumber(props: OmniInputNumberProps) {
           parser={parser}
           aria-label={ariaLabel ?? (typeof label === "string" ? label : undefined)}
           aria-invalid={error ? true : undefined}
-          onChange={onChange}
-          onNumberChange={onNumberChange}
+          onChange={handleNumberChange}
+          onNumberChange={onNumberChange ? handleStrictNumberChange : undefined}
           onFocus={onFocus}
           onBlur={onBlur}
-          onKeyDown={onKeyDown}
+          onKeyDown={handleNumberKeyDown}
         />
       </div>
     </OmniFieldShell>

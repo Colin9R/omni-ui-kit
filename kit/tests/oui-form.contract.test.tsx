@@ -318,10 +318,16 @@ describe("omni-form-suite 四层防污染装甲与交互契约测试", () => {
     expect(pageRoot!.getAttribute("data-oui-align")).toBe("auto");
 
     const pageStyle = getComputedStyle(pageRoot!);
-    expect(pageStyle.maxWidth).toBe("1140px");
+    expect(pageStyle.maxWidth).toBe("none");
     expect(pageStyle.fontStyle).toBe("normal");
     expect(["0", "0px"]).toContain(pageStyle.letterSpacing);
     expect(resolveCssValue(pageRoot!, "font-size")).toBe("12px");
+
+    const layoutEl = pageRoot!.querySelector(".oui-form-layout");
+    expect(layoutEl).not.toBeNull();
+    expect(getComputedStyle(layoutEl!).gridTemplateColumns).toBe(
+      "minmax(0, 1fr) 204px",
+    );
 
     // 吸顶堆叠容器位于 .oui-form-main 左主列顶部，且 sticky top: 10px
     const mainCol = pageRoot!.querySelector(".oui-form-main");
@@ -361,6 +367,79 @@ describe("omni-form-suite 四层防污染装甲与交互契约测试", () => {
     expect(hostBtn).not.toBeNull();
     expect(getComputedStyle(hostBtn!).borderRadius).toBe("22px");
     expect(getComputedStyle(hostBtn!).paddingTop).toBe("14px");
+  });
+
+  it("OmniFormPage wideDetail 破栏宽表与 focusDetail 纯 CSS 专注态不卸载节点且支持退出", () => {
+    function WideFormDemo() {
+      const [focus, setFocus] = useState(false);
+      return (
+        <OmniFormPage
+          title="新建宽表业务单"
+          wideDetail
+          focusDetail={focus}
+          focusBadge="专注明细模式"
+          focusSummary={<span>单据：<strong>测试宽单</strong></span>}
+          onExitFocusDetail={() => setFocus(false)}
+          sections={[
+            { id: "sec-head", index: "01", title: "基础资料" },
+            { id: "sec-lines", index: "02", title: "产品明细" },
+            { id: "sec-eval", index: "03", title: "综合评估" },
+          ]}
+        >
+          <div className="oui-wide-upper">
+            <OmniFormSection id="sec-head" index="01" title="基础资料" columns={3}>
+              <OmniInput label="单据标题" defaultValue="初始标题" />
+            </OmniFormSection>
+          </div>
+          <OmniFormSection
+            id="sec-lines"
+            index="02"
+            title="产品明细"
+            badge="宽表模式"
+            columns={1}
+            fullBleed
+            focusTarget
+          >
+            <button type="button" onClick={() => setFocus(true)}>
+              进入专注
+            </button>
+          </OmniFormSection>
+          <OmniFormSection id="sec-eval" index="03" title="综合评估" columns={1} fullBleed>
+            <div>评估摘要</div>
+          </OmniFormSection>
+        </OmniFormPage>
+      );
+    }
+
+    const { container } = render(<WideFormDemo />);
+    const pageRoot = container.querySelector(".oui-root.oui-form-page")!;
+    expect(pageRoot.classList.contains("is-wide-detail")).toBe(true);
+    expect(pageRoot.classList.contains("is-focus-detail")).toBe(false);
+
+    const railWrap = pageRoot.querySelector(".oui-rail-wrap")!;
+    expect(getComputedStyle(railWrap).position).toBe("static");
+
+    const linesSec = pageRoot.querySelector("#sec-lines")!;
+    const evalSec = pageRoot.querySelector("#sec-eval")!;
+    expect(linesSec.classList.contains("is-full-bleed")).toBe(true);
+    expect(linesSec.classList.contains("is-focus-target")).toBe(true);
+    expect(evalSec.classList.contains("is-full-bleed")).toBe(true);
+    expect(getComputedStyle(linesSec).gridColumn).toBe("1 / -1");
+
+    // 切换专注态：顶部渲染摘要条，上半区与非目标破栏区通过 CSS 隐藏但不卸载 DOM 输入值
+    fireEvent.click(screen.getByRole("button", { name: "进入专注" }));
+    expect(pageRoot.classList.contains("is-focus-detail")).toBe(true);
+    expect(
+      screen.getByRole("region", { name: "专注明细模式上下文" }).textContent,
+    ).toContain("测试宽单");
+    expect(getComputedStyle(pageRoot.querySelector(".oui-wide-upper")!).display).toBe("none");
+    expect(getComputedStyle(evalSec).display).toBe("none");
+    expect((screen.getByDisplayValue("初始标题") as HTMLInputElement).value).toBe("初始标题");
+
+    // 点击「退出专注」恢复常规宽表视图
+    fireEvent.click(screen.getByRole("button", { name: "退出专注" }));
+    expect(pageRoot.classList.contains("is-focus-detail")).toBe(false);
+    expect(screen.queryByRole("region", { name: "专注明细模式上下文" })).toBeNull();
   });
 
   it("OmniFormPage 滚动到底保留点击的分区，手动滚动恢复联动，错误定位扣除吸顶条", () => {

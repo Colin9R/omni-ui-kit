@@ -1,4 +1,4 @@
-import { IconLoading, IconPlus } from "@douyinfe/semi-icons";
+import { IconLoading, IconMinimize, IconPlus } from "@douyinfe/semi-icons";
 import {
   Fragment,
   useCallback,
@@ -118,6 +118,12 @@ export function OmniFormPage({
   footerExtra,
   hideHeader = false,
   hideFooter = false,
+  wideDetail = false,
+  focusDetail = false,
+  focusBadge = "专注明细模式",
+  focusSummary,
+  exitFocusLabel = "退出专注",
+  onExitFocusDetail,
   slotVariant = "clean",
   labelAlign = "auto",
   size = "md",
@@ -316,6 +322,17 @@ export function OmniFormPage({
     onCancel?.();
   }, [onCancel]);
 
+  const isFocusActive = Boolean(wideDetail && focusDetail);
+  const prevFocusRef = useRef(false);
+
+  useEffect(() => {
+    if (isFocusActive && !prevFocusRef.current) {
+      const scrollHost = findScrollHost(pageRef.current);
+      if (scrollHost) scrollHost.scrollTop = 0;
+    }
+    prevFocusRef.current = isFocusActive;
+  }, [isFocusActive]);
+
   const hasToc = sections.length > 0;
   const hasTips = Boolean(tips && tips.length > 0);
   const hasRail = hasToc || hasTips || Boolean(railExtra);
@@ -326,7 +343,8 @@ export function OmniFormPage({
   );
 
   const hasFloatingContent = Boolean(
-    draftBanner ||
+    isFocusActive ||
+      draftBanner ||
       (errorBanner &&
         ((errorBanner.errors && errorBanner.errors.length > 0) ||
           (errorBanner.message !== undefined &&
@@ -339,7 +357,13 @@ export function OmniFormPage({
     <OmniFormConfigContext.Provider value={formConfig}>
       <div
         ref={pageRef}
-        className={["oui-root", "oui-form-page", className ?? ""]
+        className={[
+          "oui-root",
+          "oui-form-page",
+          wideDetail ? "is-wide-detail" : "",
+          isFocusActive ? "is-focus-detail" : "",
+          className ?? "",
+        ]
           .filter(Boolean)
           .join(" ")}
         style={style}
@@ -368,6 +392,30 @@ export function OmniFormPage({
           <div className="oui-form-main">
             {hasFloatingContent && (
               <OmniFormFloatingStack>
+                {isFocusActive && (
+                  <div
+                    className="oui-focus-detail-banner"
+                    role="region"
+                    aria-label="专注明细模式上下文"
+                  >
+                    <div className="oui-focus-detail-left">
+                      <span className="oui-focus-detail-badge">{focusBadge}</span>
+                      {focusSummary && (
+                        <div className="oui-focus-detail-meta">{focusSummary}</div>
+                      )}
+                    </div>
+                    {onExitFocusDetail && (
+                      <button
+                        type="button"
+                        className="oui-grid-preset-btn is-active oui-focus-toggle-btn"
+                        onClick={onExitFocusDetail}
+                      >
+                        <IconMinimize size="small" aria-hidden="true" />
+                        <span>{exitFocusLabel}</span>
+                      </button>
+                    )}
+                  </div>
+                )}
                 {errorBanner && (
                   <OmniFormErrorBanner
                     {...errorBanner}
@@ -514,6 +562,8 @@ export function OmniFormSection({
   description,
   badge,
   columns = 2,
+  fullBleed = false,
+  focusTarget = false,
   children,
   className,
   style,
@@ -529,7 +579,14 @@ export function OmniFormSection({
     <section
       id={id}
       data-sec={id}
-      className={["oui-axis-row", className ?? ""].filter(Boolean).join(" ")}
+      className={[
+        "oui-axis-row",
+        fullBleed ? "is-full-bleed" : "",
+        focusTarget ? "is-focus-target" : "",
+        className ?? "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
       style={style}
     >
       <div className="oui-axis-meta">

@@ -1,6 +1,6 @@
 {
   "name": "@colin9r/omni-ui-kit",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "High-density React + Semi Design components for forms, pickers, tables and uploads, a responsive SVG container, and coordinate conversion. The repository includes 5 Agent Skills.",
   "license": "SEE LICENSE IN LICENSE",
   "type": "module",
@@ -10,6 +10,8 @@
   },
   "homepage": "https://github.com/Colin9R/omni-ui-kit#readme",
   "scripts": {
+    "demo": "vite --config demos/vite.config.mjs",
+    "build:demos": "node scripts/build-demos.mjs",
     "check:privacy": "node scripts/check-privacy.mjs",
     "test": "vitest run --config kit/tests/vitest.config.ts",
     "typecheck": "tsc"

@@ -1,6 +1,6 @@
 diff --git a/lib/cjs/_utils/dropdownWidth.js b/lib/cjs/_utils/dropdownWidth.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..31dc45be7f953574e86dcd6da45627d8f24e1059
+index 0000000000000000000000000000000000000000..6aa65b22959c5e24afc698fa267eeb576d3ad206
 --- /dev/null
 +++ b/lib/cjs/_utils/dropdownWidth.js
 @@ -0,0 +1,12 @@
@@ -10,7 +10,7 @@ index 0000000000000000000000000000000000000000..31dc45be7f953574e86dcd6da45627d8
 +
 +function getPopupTriggerWidth(trigger, getPopupContainer) {
 +  if (trigger) {
-+    const container = getPopupContainer ? getPopupContainer() : trigger.ownerDocument.body;
++    const container = getPopupContainer?.() ?? trigger.ownerDocument.body;
 +    // Older engines expose the root zoom only through computed style.
 +    const zoom = container.currentCSSZoom || parseFloat(getComputedStyle(container.ownerDocument.documentElement).zoom) || 1;
 +    return trigger.getBoundingClientRect().width / zoom;
@@ -171,13 +171,13 @@ index 6c3f3f9a3c4f803bff7779ce4707e367881859f3..bc7e624483558600c4723b7cdc401ddb
            dropdownMinWidth: width
 diff --git a/lib/es/_utils/dropdownWidth.js b/lib/es/_utils/dropdownWidth.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..009e8dc2480db6a797363e66afcc726f89647bbc
+index 0000000000000000000000000000000000000000..ae1f820b861431d9985c1bb7bdea0ebc012ae1e0
 --- /dev/null
 +++ b/lib/es/_utils/dropdownWidth.js
 @@ -0,0 +1,8 @@
 +export function getPopupTriggerWidth(trigger, getPopupContainer) {
 +  if (trigger) {
-+    const container = getPopupContainer ? getPopupContainer() : trigger.ownerDocument.body;
++    const container = getPopupContainer?.() ?? trigger.ownerDocument.body;
 +    // Older engines expose the root zoom only through computed style.
 +    const zoom = container.currentCSSZoom || parseFloat(getComputedStyle(container.ownerDocument.documentElement).zoom) || 1;
 +    return trigger.getBoundingClientRect().width / zoom;

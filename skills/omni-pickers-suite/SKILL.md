@@ -8,8 +8,7 @@ description: 在企业级高密度表单、顶部筛选工具栏与窄抽屉中�
 本 Skill 聚焦 `omni-ui-kit` 中最核心的交互组件层：**统一表单外壳 (`OmniFieldShell`) + 基础输入套件 (`OmniInputs`) + 五大高密度选择器 (`OmniSelect` / `OmniMultiSelect` / `OmniTreeSelect` / `OmniOrgMemberPicker` / `OmniCascader`)**。用于指导前端工程师与 AI 编码代理按业务场景正确选型、传参、保持官方图标与微头像视觉一致性。
 
 配套资产：
-- 五大选择器离线演示：[omni-pickers-showcase-demo.html](../../demos/omni-pickers-showcase-demo.html)
-- 高密度表单离线演示：[omni-forms-showcase-demo.html](../../demos/omni-forms-showcase-demo.html)
+- [选择器源码](../../demos/pickers.tsx) · [字段对照源码](../../demos/forms.tsx) · [离线下载与开发预览](../../README.md#离线示例)
 - 权威类型定义：[types.ts](../../kit/components/types.ts)
 - 选择器专属样式：[oui-pickers.css](../../kit/styles/oui-pickers.css)
 

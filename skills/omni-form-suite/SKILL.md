@@ -8,8 +8,7 @@ description: 在企业级中后台落地双承载抗污染标准表单与统一�
 本 Skill 沉淀 `omni-ui-kit` 的**企业级双承载抗污染标准表单体系（`OmniFormPage` + `OmniDrawerForm` + 12 条全局表单硬规范）**，用于指导前端工程师与 AI 编码代理在任意 React 19 + Semi Design 中后台（CRM / ERP / SCM / 运营管理台）中统一落地高密度全页建档表单与 `560px` 页签内快捷抽屉，彻底消除“全页套多层圆角卡片、标签字号割裂、抽屉穿透顶部页签栏、长表单报错定位困难、目录与贴士滚动重叠、负责人退回扁平下拉、误点遮罩丢失已填内容”等高频中后台表单顽疾。
 
 配套资产：
-- 全局表单全特性离线交互演示：[omni-form-showcase-demo.html](../../demos/omni-form-showcase-demo.html)
-- 框内前置标签 10 类控件边界演示：[omni-forms-showcase-demo.html](../../demos/omni-forms-showcase-demo.html)
+- [全页与抽屉表单源码](../../demos/form.tsx) · [字段对照源码](../../demos/forms.tsx) · [离线下载与开发预览](../../README.md#离线示例)
 - 权威类型与 Props 契约：[OmniForm.types.ts](../../kit/components/OmniForm.types.ts)
 - 全页表单与多行分组卡：[OmniFormPage.tsx](../../kit/components/OmniFormPage.tsx)
 - 页签内 `560px` 抽屉与主体检索回填：[OmniDrawerForm.tsx](../../kit/components/OmniDrawerForm.tsx)

@@ -26,9 +26,12 @@ import {
   type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
+  type RefObject,
   type UIEvent,
 } from "react";
 import { renderHighlightedText } from "./OmniFieldShell";
+import { useDialogFocus } from "./useDialogFocus";
+import { focusPickerItem, usePickerKeyboard } from "./usePickerKeyboard";
 import type {
   OmniColumnPref,
   OmniRowAction,
@@ -518,26 +521,24 @@ export function OmniColumnSettingsDrawer<Row extends object>({
   const [dragOverId, setDragOverId] = useState<string | null>(null);
   const [editingWidthId, setEditingWidthId] = useState<string | null>(null);
   const [widthDraft, setWidthDraft] = useState("");
+  const widthTrigger = useRef<HTMLButtonElement>(null);
+  const closeWidthEditor = useCallback(() => {
+    setEditingWidthId(null);
+    widthTrigger.current?.focus({ preventScroll: true });
+  }, []);
+  const dialog = useDialogFocus(
+    open,
+    editingWidthId !== null ? closeWidthEditor : onClose,
+    ".oui-col-toolbar input",
+  );
 
   useEffect(() => {
     if (!open) {
       setEditingWidthId(null);
       setDragFromId(null);
       setDragOverId(null);
-      return;
     }
-    const handleKeyDown = (e: globalThis.KeyboardEvent) => {
-      if (e.key === "Escape") {
-        if (editingWidthId) {
-          setEditingWidthId(null);
-        } else {
-          onClose();
-        }
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [editingWidthId, onClose, open]);
+  }, [open]);
 
   const colMap = useMemo(() => {
     const map = new Map<string, OmniTableColumn<Row>>();
@@ -589,9 +590,9 @@ export function OmniColumnSettingsDrawer<Row extends object>({
         ? Math.max(64, Math.min(480, parsed))
         : fallbackWidth;
       updatePref(id, { customWidth: nextW });
-      setEditingWidthId(null);
+      closeWidthEditor();
     },
-    [updatePref, widthDraft],
+    [closeWidthEditor, updatePref, widthDraft],
   );
 
   if (!open) return null;
@@ -614,7 +615,7 @@ export function OmniColumnSettingsDrawer<Row extends object>({
         }
       }}
     >
-      <aside className="oui-drawer" role="dialog" aria-label="字段设置">
+      <aside {...dialog} className="oui-drawer" role="dialog" aria-modal="true" aria-label="字段设置">
         <div className="oui-drawer-head">
           <strong>字段设置</strong>
           <button
@@ -702,7 +703,11 @@ export function OmniColumnSettingsDrawer<Row extends object>({
                   const canHide =
                     col.hideable !== false && !(pref.visible && visibleCount <= 1);
                   const isDragOver = dragOverId === pref.id && !pref.locked;
-                  const fallbackW = col.width ?? 140;
+                  const fallbackW = col.width ?? col.minWidth ?? 140;
+                  const openWidthEditor = () => {
+                    setWidthDraft(String(pref.customWidth ?? fallbackW));
+                    setEditingWidthId(pref.id);
+                  };
 
                   return (
                     <div
@@ -858,13 +863,13 @@ export function OmniColumnSettingsDrawer<Row extends object>({
                         trigger="custom"
                         visible={editingWidthId === pref.id}
                         onClickOutSide={() => setEditingWidthId(null)}
-                        onEscKeyDown={() => setEditingWidthId(null)}
+                        onEscKeyDown={closeWidthEditor}
                         position="bottomRight"
                         spacing={4}
                         autoAdjustOverflow
                         getPopupContainer={getPopupContainer}
                         style={CLEAN_POPOVER_STYLE}
-                        content={
+                        content={({ initialFocusRef }) => (
                           <div
                             className="oui-portal"
                             data-oui-portal="1"
@@ -878,6 +883,7 @@ export function OmniColumnSettingsDrawer<Row extends object>({
                                 </div>
                                 <div className="oui-search-box">
                                   <input
+                                    ref={initialFocusRef as RefObject<HTMLInputElement>}
                                     type="number"
                                     min={64}
                                     max={480}
@@ -899,7 +905,7 @@ export function OmniColumnSettingsDrawer<Row extends object>({
                                     className="oui-btn oui-btn-soft"
                                     onClick={() => {
                                       updatePref(pref.id, { customWidth: null });
-                                      setEditingWidthId(null);
+                                      closeWidthEditor();
                                     }}
                                   >
                                     恢复自适应
@@ -917,19 +923,24 @@ export function OmniColumnSettingsDrawer<Row extends object>({
                               </div>
                             </div>
                           </div>
-                        }
+                        )}
                       >
                         <button
                           type="button"
+                          ref={editingWidthId === pref.id ? widthTrigger : undefined}
+                          aria-expanded={editingWidthId === pref.id}
                           className={`oui-col-width-btn${pref.customWidth !== null ? " is-custom" : ""}`}
                           aria-label={`调整 ${col.title} 列宽`}
-                          title="双击自定义像素宽度或恢复自适应"
+                          title="双击、回车或空格调整列宽"
+                          onKeyDown={(e) => {
+                            if (e.key !== "Enter" && e.key !== " ") return;
+                            e.preventDefault();
+                            e.stopPropagation();
+                            openWidthEditor();
+                          }}
                           onDoubleClick={(e) => {
                             e.stopPropagation();
-                            setWidthDraft(
-                              String(pref.customWidth ?? fallbackW),
-                            );
-                            setEditingWidthId(pref.id);
+                            openWidthEditor();
                           }}
                         >
                           {pref.customWidth !== null
@@ -1116,6 +1127,8 @@ export function OmniHeaderFilterPopover({
   );
 
   // Org-member dual-column states
+  const departmentsRef = useRef<HTMLDivElement>(null);
+  const membersRef = useRef<HTMLDivElement>(null);
   const [activeDeptId, setActiveDeptId] = useState<string>(ALL_DEPT_KEY);
   const [expandedDeptIds, setExpandedDeptIds] = useState<Set<string>>(
     () => new Set(),
@@ -1255,6 +1268,16 @@ export function OmniHeaderFilterPopover({
     setOpen(false);
   }, []);
 
+  const isPicker = filter.type === "enum" || filter.type === "org-member";
+  const triggerRef = useRef<HTMLElement>(null);
+  const keyboard = usePickerKeyboard(triggerRef, open && isPicker, false, openPopover, closePopover);
+  const { dismiss } = keyboard;
+  const pickerTrigger = isPicker ? {
+    ref: (node: HTMLElement | null) => { triggerRef.current = node; },
+    "aria-controls": keyboard.panelId,
+    onKeyDown: keyboard.onTriggerKeyDown,
+  } : undefined;
+
   const hasActiveValue = Boolean(
     value &&
       (Array.isArray(value.value)
@@ -1320,7 +1343,7 @@ export function OmniHeaderFilterPopover({
   const handleEnumConfirm = useCallback(() => {
     if (enumDraft.length === 0) {
       onApply(undefined);
-      closePopover();
+      dismiss();
       return;
     }
     const labels = enumDraft.map((v) => {
@@ -1335,8 +1358,8 @@ export function OmniHeaderFilterPopover({
       value: [...enumDraft],
       displayLabel: labels.join(" / "),
     });
-    closePopover();
-  }, [closePopover, columnId, enumDraft, isRemote, localOptionMap, onApply]);
+    dismiss();
+  }, [dismiss, columnId, enumDraft, isRemote, localOptionMap, onApply]);
 
   const handleRemoteScroll = useCallback(
     (e: UIEvent<HTMLDivElement>) => {
@@ -1396,7 +1419,7 @@ export function OmniHeaderFilterPopover({
     });
   }, []);
 
-  const toggleDraftDept = useCallback((e: MouseEvent, deptId: string) => {
+  const toggleDraftDept = useCallback((e: MouseEvent | KeyboardEvent, deptId: string) => {
     e.stopPropagation();
     setDraftDeptIds((prev) =>
       prev.includes(deptId)
@@ -1426,7 +1449,7 @@ export function OmniHeaderFilterPopover({
     const combined = Array.from(new Set([...deptPart, ...draftMemberIds]));
     if (combined.length === 0) {
       onApply(undefined);
-      closePopover();
+      dismiss();
       return;
     }
     const labels: string[] = [];
@@ -1444,9 +1467,9 @@ export function OmniHeaderFilterPopover({
       value: combined,
       displayLabel: labels.join(" / "),
     });
-    closePopover();
+    dismiss();
   }, [
-    closePopover,
+    dismiss,
     columnId,
     draftDeptIds,
     draftMemberIds,
@@ -1471,6 +1494,20 @@ export function OmniHeaderFilterPopover({
       result.push(
         <div
           key={dept.id}
+          role="treeitem"
+          tabIndex={-1}
+          aria-label={dept.name}
+          aria-level={depth + 1}
+          aria-expanded={hasChildren ? isExpanded : undefined}
+          aria-selected={isActive}
+          aria-checked={orgSelectionMode === "dept-and-user" ? isChecked : undefined}
+          aria-controls={keyboard.listId}
+          onKeyDown={(e) => {
+            if (e.key === " " && orgSelectionMode === "dept-and-user") {
+              e.preventDefault();
+              toggleDraftDept(e, dept.id);
+            }
+          }}
           className={`oui-tree-row${isActive ? " is-selected" : ""}`}
           style={{ paddingLeft: 8 + depth * 15 }}
           onClick={() => {
@@ -1582,6 +1619,7 @@ export function OmniHeaderFilterPopover({
                 style={{ fontSize: 12, color: "#94a3b8", flexShrink: 0 }}
               />
               <input
+                {...keyboard.searchProps}
                 type="text"
                 className="oui-search-input"
                 value={keyword}
@@ -1609,8 +1647,28 @@ export function OmniHeaderFilterPopover({
           </div>
 
           <div className="oui-org-split">
-            <div className="oui-org-left">
+            <div
+              ref={departmentsRef}
+              className="oui-org-left"
+              role="tree"
+              aria-label="组织部门"
+              onKeyDown={(e) => {
+                const row = e.target as HTMLElement;
+                if (row.getAttribute("aria-selected") !== "true") return;
+                if (e.key === "Enter" || (e.key === "ArrowRight" && !row.hasAttribute("aria-expanded"))) {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  focusPickerItem(membersRef.current?.querySelector<HTMLElement>('[tabindex="0"]'));
+                }
+              }}
+            >
               <div
+                role="treeitem"
+                tabIndex={-1}
+                aria-label="全部部门"
+                aria-level={1}
+                aria-selected={!trimmedKw && activeDeptId === ALL_DEPT_KEY}
+                aria-controls={keyboard.listId}
                 className={`oui-tree-row${!trimmedKw && activeDeptId === ALL_DEPT_KEY ? " is-selected" : ""}`}
                 style={{ paddingLeft: 10 }}
                 onClick={() => {
@@ -1671,6 +1729,17 @@ export function OmniHeaderFilterPopover({
 
               <div
                 className="oui-org-member-list"
+                ref={membersRef}
+                id={keyboard.listId}
+                role="listbox"
+                aria-label={columnTitle}
+                aria-multiselectable={orgSelectionMode !== "single-user"}
+                onKeyDown={(e) => {
+                  if (e.key !== "ArrowLeft") return;
+                  e.preventDefault();
+                  e.stopPropagation();
+                  focusPickerItem(departmentsRef.current?.querySelector<HTMLElement>('[tabindex="0"]'));
+                }}
                 onScroll={(e) => {
                   const el = e.currentTarget;
                   if (
@@ -1694,6 +1763,9 @@ export function OmniHeaderFilterPopover({
                       return (
                         <div
                           key={member.id}
+                          role="option"
+                          tabIndex={-1}
+                          aria-selected={isChecked}
                           className={`oui-member-row${isChecked ? " is-selected" : ""}`}
                           onClick={() => toggleDraftMember(member.id)}
                         >
@@ -1821,7 +1893,7 @@ export function OmniHeaderFilterPopover({
                   className="oui-btn oui-btn-soft"
                   onClick={() => {
                     onApply(undefined);
-                    closePopover();
+                    dismiss();
                   }}
                 >
                   重置
@@ -1869,6 +1941,7 @@ export function OmniHeaderFilterPopover({
                   style={{ fontSize: 12, color: "#94a3b8", flexShrink: 0 }}
                 />
                 <input
+                  {...keyboard.searchProps}
                   type="text"
                   className="oui-search-input"
                   value={keyword}
@@ -1935,7 +2008,15 @@ export function OmniHeaderFilterPopover({
             </>
           )}
 
-          <div className="oui-hf-list" onScroll={handleRemoteScroll}>
+          <div
+            id={keyboard.listId}
+            role="listbox"
+            aria-label={columnTitle}
+            aria-multiselectable="true"
+            className="oui-hf-list"
+            style={{ position: "relative" }}
+            onScroll={handleRemoteScroll}
+          >
             {remoteLoading && displayedEnumItems.length === 0 ? (
               <div className="oui-empty">正在检索...</div>
             ) : displayedEnumItems.length === 0 ? (
@@ -1949,6 +2030,8 @@ export function OmniHeaderFilterPopover({
                       key={opt.value}
                       className="oui-hf-item"
                       role="option"
+                      tabIndex={opt.disabled ? undefined : -1}
+                      aria-disabled={opt.disabled}
                       aria-selected={checked}
                       onClick={() => {
                         if (!opt.disabled) toggleEnumValue(opt.value);
@@ -2016,7 +2099,7 @@ export function OmniHeaderFilterPopover({
               className="oui-btn oui-btn-soft"
               onClick={() => {
                 onApply(undefined);
-                closePopover();
+                dismiss();
               }}
             >
               重置
@@ -2145,6 +2228,7 @@ export function OmniHeaderFilterPopover({
       visible={open}
       onClickOutSide={closePopover}
       onEscKeyDown={closePopover}
+      {...(isPicker && keyboard.popoverProps)}
       position="bottomLeft"
       spacing={4}
       motion={false}
@@ -2153,6 +2237,8 @@ export function OmniHeaderFilterPopover({
       style={CLEAN_POPOVER_STYLE}
       content={
         <div
+          {...(isPicker && keyboard.panelProps)}
+          aria-label={isPicker ? `筛选 ${columnTitle}` : undefined}
           className="oui-portal"
           data-oui-portal="1"
           data-oui-filter-col={columnId}
@@ -2165,6 +2251,7 @@ export function OmniHeaderFilterPopover({
     >
       {children ? (
         <span
+          {...pickerTrigger}
           style={{ display: "inline-flex" }}
           onClick={(e) => {
             e.stopPropagation();
@@ -2176,6 +2263,7 @@ export function OmniHeaderFilterPopover({
         </span>
       ) : (
         <button
+          {...pickerTrigger}
           type="button"
           className={`oui-th-filter-btn${hasActiveValue ? " is-active" : ""}`}
           aria-label={`筛选 ${columnTitle}`}

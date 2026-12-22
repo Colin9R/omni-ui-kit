@@ -8,5 +8,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["kit/components", "kit/tests"]
+  "include": ["kit/components", "kit/tests", "demos"]
 }

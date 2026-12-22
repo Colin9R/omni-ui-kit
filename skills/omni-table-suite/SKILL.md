@@ -8,7 +8,7 @@ description: 在企业级中后台落地高密度抗污染标准列表与数据�
 本 Skill 沉淀 `omni-ui-kit` 的**企业级高密度标准数据列表体系（`OmniDataTable` + 12 条全局列表硬规范）**，用于指导前端工程师与 AI 编码代理在任意 React 19 + Semi Design 中后台（CRM / ERP / SCM / 运营管理台）中统一落地高密度业务列表，彻底消除“顶部筛选项与表头筛选重复堆砌、标签边框外冒出孤儿省略号、排序箭头松散漂移、十万级大表分页难以直达、字段抽屉穿透页签栏”等常见中后台列表顽疾。
 
 配套资产：
-- 高密度企业列表离线交互演示：[omni-table-showcase-demo.html](../../demos/omni-table-showcase-demo.html)
+- [数据列表示例源码](../../demos/table.tsx) · [离线下载与开发预览](../../README.md#离线示例)
 - 权威类型与 Props 契约：[OmniDataTable.types.ts](../../kit/components/OmniDataTable.types.ts)
 - 列表专属防污染样式：[oui-table.css](../../kit/styles/oui-table.css)
 - 列表抗污染与交互契约单测：[oui-table.contract.test.tsx](../../kit/tests/oui-table.contract.test.tsx)

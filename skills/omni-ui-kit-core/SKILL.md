@@ -9,7 +9,7 @@ description: 将 omni-ui-kit 接入 React 19 + Semi Design 2.105.2 中后台项�
 
 配套资产：
 - 一键接入脚本：[install-into-project.mjs](../../scripts/install-into-project.mjs)
-- 离线高密度表单 Demo：[omni-forms-showcase-demo.html](../../demos/omni-forms-showcase-demo.html)
+- [字段对照源码](../../demos/forms.tsx) · [离线下载与开发预览](../../README.md#离线示例)
 - 独立令牌与护盾样式：[oui-tokens.css](../../kit/styles/oui-tokens.css) · [oui-shield.css](../../kit/styles/oui-shield.css)
 - Semi `html { zoom }` 补丁：[@douyinfe__semi-ui@2.105.2.patch](../../kit/patches/@douyinfe__semi-ui@2.105.2.patch)
 - 抗污染契约单测：[oui-shield.contract.test.tsx](../../kit/tests/oui-shield.contract.test.tsx)
@@ -138,7 +138,7 @@ import "./omni-ui-kit/styles/oui-pickers.css";
      }
    }
    ```
-3. 将 `@douyinfe/semi-ui` 和 `@douyinfe/semi-icons` 固定在 `2.105.2`，删除旧映射，用 pnpm 10 执行 `pnpm install`。Git 依赖不会将补丁映射传给宿主，详见 [升级步骤](../../README.md#缩放补丁与升级)。其他版本需核对 ES 和 CJS 两条路径，迁移补丁并复测。
+3. 将 `@douyinfe/semi-ui` 和 `@douyinfe/semi-icons` 固定在 `2.105.2`，用 pnpm 10 执行 `pnpm install`。从 v1.1.0 升级到 v1.2.0 时，保留 2.105.2 的映射，覆盖旧同名补丁后重新安装。Git 依赖不会将补丁映射传给宿主，详见[升级步骤](../../README.md#缩放补丁与升级)。其他版本需核对 ES 和 CJS 两条路径，迁移补丁并复测。
 
 ---
 

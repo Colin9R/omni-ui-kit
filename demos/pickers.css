@@ -1,0 +1,41 @@
+.picker-stage {
+  position: relative;
+  counter-reset: picker;
+}
+
+.picker-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: -16px -18px 14px;
+  padding: 11px 18px;
+  border-radius: 8px 8px 0 0;
+  border-bottom: 1px solid #edf1f7;
+  background: #f9fbfd;
+  font-size: 12px;
+  color: #536b84;
+}
+
+.picker-heading h2 {
+  margin: 0;
+  font-size: 14px;
+  color: #19334c;
+}
+
+.picker-heading h2::before {
+  counter-increment: picker;
+  content: counter(picker, decimal-leading-zero);
+  margin-right: 10px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--brand-primary);
+}
+
+.picker-sample {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  gap: 10px;
+}

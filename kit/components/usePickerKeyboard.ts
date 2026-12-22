@@ -49,7 +49,7 @@ function consume(event: KeyboardEvent) {
 }
 
 export function usePickerKeyboard(
-  triggerRef: RefObject<HTMLDivElement | null>,
+  triggerRef: RefObject<HTMLElement | null>,
   open: boolean,
   disabled: boolean,
   show: () => void,
@@ -127,7 +127,7 @@ export function usePickerKeyboard(
     reveal(row, list);
   };
 
-  const onTriggerKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+  const onTriggerKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     if (disabled || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
     if (event.key === "Escape" && open) {
       consume(event);

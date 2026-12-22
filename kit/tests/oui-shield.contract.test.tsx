@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { createRef } from "react";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   OmniCascader,
@@ -612,6 +613,18 @@ describe("omni-ui-kit 四层防污染装甲与交互契约测试", () => {
     expect(handleChange).toHaveBeenCalledTimes(1);
     expect(handleChange.mock.calls[0][0]).toBe(false);
     expect(statusLabels[0]?.textContent).toBe("停用");
+  });
+
+  it("OmniSelect 在父容器 ref 就绪前可初始化，展开后选项挂载到该容器", () => {
+    const stage = createRef<HTMLDivElement>();
+    render(
+      <div ref={stage}>
+        <OmniSelect label="销货组织" options={SELECT_OPTIONS} getPopupContainer={() => stage.current!} />
+      </div>,
+    );
+
+    fireEvent.click(screen.getByRole("combobox", { name: "销货组织" }));
+    expect(within(stage.current!).getAllByRole("option")).toHaveLength(SELECT_OPTIONS.length);
   });
 
   it("实战防回退契约：OmniSelect 未选隐藏蓝勾、OmniInputNumber 单位左置 22px 步进微格、OmniTextArea 单顶栏计数", () => {

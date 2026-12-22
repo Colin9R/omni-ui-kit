@@ -1,0 +1,29 @@
+.demo-frame[data-page="form"] {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto auto minmax(380px, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.demo-frame[data-page="form"] .demo-main {
+  min-height: 0;
+  padding-block: 12px;
+}
+
+.customer-stage {
+  position: relative;
+  height: 100%;
+  padding: 0;
+  isolation: isolate;
+}
+
+.customer-scroll {
+  height: 100%;
+  overflow: auto;
+  border-radius: inherit;
+}
+
+.customer-business {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 208px), 1fr));
+}

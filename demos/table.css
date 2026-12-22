@@ -1,0 +1,23 @@
+.customer-list-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: auto;
+  padding: 20px 16px;
+}
+
+.customer-cell {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.customer-cell > :first-child {
+  min-width: 0;
+}
+
+.customer-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

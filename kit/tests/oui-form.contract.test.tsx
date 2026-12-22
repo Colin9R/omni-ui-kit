@@ -363,6 +363,51 @@ describe("omni-form-suite 四层防污染装甲与交互契约测试", () => {
     expect(getComputedStyle(hostBtn!).paddingTop).toBe("14px");
   });
 
+  it("OmniFormPage 滚动到底保留点击的分区，手动滚动恢复联动，错误定位扣除吸顶条", () => {
+    const { container } = render(
+      <div style={{ overflowY: "auto" }}>
+        <OmniFormPage title="新建客户" sections={SAMPLE_SECTIONS} errorBanner={{ errors: [
+          { label: "手机号", message: "格式错误", fieldId: "phone", sectionId: "sec-contacts" },
+        ] }}>
+          <OmniFormSection {...SAMPLE_SECTIONS[0]} />
+          <OmniFormSection {...SAMPLE_SECTIONS[1]}>
+            <div id="phone"><OmniInput label="手机号" /></div>
+          </OmniFormSection>
+          <OmniFormSection {...SAMPLE_SECTIONS[2]} />
+        </OmniFormPage>
+      </div>,
+    );
+    const host = container.firstElementChild as HTMLElement;
+    const scrollTo = vi.fn();
+    host.scrollTo = scrollTo;
+    Object.defineProperties(host, { clientHeight: { value: 400 }, scrollHeight: { value: 1000 } });
+    Object.defineProperty(host.querySelector(".oui-form-page")!, "currentCSSZoom", { value: 1.28 });
+    Object.defineProperty(host.querySelector(".oui-floating-stack")!, "offsetHeight", { value: 72 });
+    for (const [id, top] of Object.entries({ "sec-identity": 0, "sec-contacts": 500, phone: 550, "sec-business": 840 })) {
+      host.querySelector(`#${id}`)!.getBoundingClientRect = () => new DOMRect(0, (top - host.scrollTop) * 1.28);
+    }
+
+    const business = host.querySelector('[data-target="sec-business"]')!;
+    fireEvent.click(business);
+    expect(scrollTo).toHaveBeenCalledWith({ top: 600, behavior: "smooth" });
+    host.scrollTop = 300;
+    fireEvent.scroll(host);
+    expect(business.getAttribute("aria-current")).toBe("location");
+    host.scrollTop = 600;
+    fireEvent.scroll(host);
+    fireEvent(host, new Event("scrollend"));
+    expect(business.getAttribute("aria-current")).toBe("location");
+
+    host.scrollTop = 480;
+    fireEvent.scroll(host);
+    expect(host.querySelector('[aria-current="location"]')?.getAttribute("data-target")).toBe("sec-contacts");
+
+    const focus = vi.spyOn(screen.getByRole("textbox", { name: "手机号" }), "focus");
+    fireEvent.click(screen.getByRole("button", { name: "手机号：格式错误" }));
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 450, behavior: "smooth" });
+  });
+
   it("OmniFormPage 目录切换、草稿恢复/丢弃、报错芯片跳转脉冲、多行明细卡与脏状态未保存守卫闭环", () => {
     const onRestore = vi.fn();
     const onDiscard = vi.fn();

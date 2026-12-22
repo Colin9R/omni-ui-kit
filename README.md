@@ -8,14 +8,14 @@
 
 项目需使用 **React 和 React DOM 19.x**，并能编译依赖中的 TS/TSX 源码。Semi UI 和 Semi Icons 均固定为 **2.105.2**。
 
-套件尚未发布到 npm。请在项目根目录用 pnpm 10 安装 Git 标签 [v1.1.0](https://github.com/Colin9R/omni-ui-kit/tree/v1.1.0)，升级前查看[变更记录](./CHANGELOG.md)。
+套件尚未发布到 npm。请在项目根目录用 pnpm 10 安装 Git 标签 [v1.2.0](https://github.com/Colin9R/omni-ui-kit/tree/v1.2.0)，升级前查看[变更记录](./CHANGELOG.md)。
 
 ```bash
 pnpm add -E \
   @douyinfe/semi-ui@2.105.2 \
   @douyinfe/semi-icons@2.105.2
 
-pnpm add '@colin9r/omni-ui-kit@github:Colin9R/omni-ui-kit#v1.1.0'
+pnpm add '@colin9r/omni-ui-kit@github:Colin9R/omni-ui-kit#v1.2.0'
 ```
 
 将以下代码放入 `src/App.tsx`，即可按城市名称搜索和选择。全局样式只需引入一次。
@@ -39,11 +39,11 @@ export default function App() {
 <details>
 <summary>按需拷贝源码到项目，代替 Git 依赖</summary>
 
-保留上述 React 和 Semi 依赖。以下命令在宿主根目录运行，先用[安装脚本](./scripts/install-into-project.mjs)预览，再去掉 `--dry-run` 执行复制。已有 v1.1.0 源码时，直接将 `kit` 指向仓库根目录，跳过克隆。
+保留上述 React 和 Semi 依赖。以下命令在宿主根目录运行，先用[安装脚本](./scripts/install-into-project.mjs)预览，再去掉 `--dry-run` 执行复制。已有 v1.2.0 源码时，直接将 `kit` 指向仓库根目录，跳过克隆。
 
 ```bash
 kit="$HOME/.local/share/omni-ui-kit"
-git clone --depth 1 --branch v1.1.0 \
+git clone --depth 1 --branch v1.2.0 \
   https://github.com/Colin9R/omni-ui-kit.git \
   "$kit"
 
@@ -95,15 +95,20 @@ pnpm exec vitest run \
 
 ## 离线示例
 
-[选择器](./demos/omni-pickers-showcase-demo.html) · [字段对照](./demos/omni-forms-showcase-demo.html) · [全页与抽屉表单](./demos/omni-form-showcase-demo.html) · [数据列表](./demos/omni-table-showcase-demo.html)
+**下载 v1.2.0**　[选择器](https://github.com/Colin9R/omni-ui-kit/releases/download/v1.2.0/omni-pickers-showcase-demo.html) · [字段对照](https://github.com/Colin9R/omni-ui-kit/releases/download/v1.2.0/omni-forms-showcase-demo.html) · [全页与抽屉表单](https://github.com/Colin9R/omni-ui-kit/releases/download/v1.2.0/omni-form-showcase-demo.html) · [数据列表](https://github.com/Colin9R/omni-ui-kit/releases/download/v1.2.0/omni-table-showcase-demo.html)
 
-下载 HTML 后在本地打开。四个示例使用独立的样式和脚本，仅供设计参考。键盘和缩放效果请在实际挂载 React 组件的页面上验证。
+任选一个 HTML，下载后双击即可离线使用。四个示例直接复用套件的 React 组件和[共享样式](./kit/styles/all.css)。
+
+- **开发预览**　在仓库根目录运行 `pnpm install --frozen-lockfile` 和 `pnpm demo`，打开终端显示的地址，默认进入选择器页。
+- **离线构建**　运行 `pnpm build:demos`，在 `dist/demos/` 获取四份单文件 HTML。构建产物不提交到 Git。[源码目录](./demos/) 中的同名 HTML 仅用于开发，不能单独下载运行。
 
 ## 缩放补丁与升级
 
-使用 `html { zoom }` 时，**宿主必须自行登记补丁**。Git 依赖不会传递 pnpm 的补丁配置。升级时先核对[依赖版本](./package.json)，移除旧版 Semi 的映射和补丁文件。
+使用 `html { zoom }` 时，**宿主必须自行登记补丁**。Git 依赖不会传递 pnpm 的补丁配置。
 
-**复制补丁**　在宿主的 pnpm 根目录执行。若已通过 `--with-patch ./patches` 复制，可跳过这一步。
+**从 v1.1.0 升级**　Semi 仍为 2.105.2，补丁路径不变。请用 v1.2.0 的补丁覆盖旧同名文件，保留现有映射并重新运行 `pnpm install`。新版修复了父容器尚未挂载时读取 `currentCSSZoom` 可能导致页面白屏的问题。
+
+**复制补丁**　在宿主的 pnpm 根目录执行。若已通过 `--with-patch ./patches` 复制了 v1.2.0 的补丁，可跳过这一步。
 
 ```bash
 pkg=node_modules/@colin9r/omni-ui-kit
@@ -125,7 +130,7 @@ cp "$pkg/kit/patches/$file" patches/
 }
 ```
 
-[补丁](./kit/patches/@douyinfe__semi-ui@2.105.2.patch)修正 Semi 2.105.2 的下拉宽度换算，同时影响 ES 和 CJS 入口的原生 Select、AutoComplete、Cascader 和 TreeSelect。Select 保留 `dropdownStyle` 指定的宽度限制。更换 Semi 版本时需重新核对内部路径和样式。
+[补丁](./kit/patches/@douyinfe__semi-ui@2.105.2.patch)修正 Semi 2.105.2 的下拉宽度换算，同时影响 ES 和 CJS 入口的原生 Select、AutoComplete、Cascader 和 TreeSelect。Select 保留 `dropdownStyle` 指定的宽度限制。更换 Semi 版本时，先核对[依赖版本](./package.json)、内部路径和样式，再移除旧版 Semi 的映射和补丁文件。
 
 ## 键盘操作
 
@@ -135,6 +140,7 @@ cp "$pkg/kit/patches/$file" patches/
 - **部门选人**　在部门上按 `Enter` 进入成员列表，按 `←` 返回部门。多选后按「确定」提交。
 - **日期**　`Alt + ↓` 打开日历，`Esc` 收起并返回输入框。`Tab` 切换起止日期，焦点离开控件时日历收起。
 - **表单抽屉**　`Tab` 和 `Shift + Tab` 在当前层循环。`Esc` 先收起选择器，再按一次请求关闭抽屉。未保存时默认聚焦「继续编辑」，`Esc` 返回原控件。关闭抽屉后焦点回到触发按钮。
+- **数据列表**　表头筛选枚举或成员时，用方向键移动，按 `Enter` 选择，再按「确定」应用。在「字段设置」的列宽按钮上按 `Enter` 或空格编辑数值，按 `Esc` 逐层退出。
 
 ## 本地验证
 

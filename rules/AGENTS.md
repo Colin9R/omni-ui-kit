@@ -22,7 +22,7 @@
 4. **原生贴底浮层、等宽多列与 `html { zoom }` 补丁铁律**：
    - 所有选择器必须基于 Semi 原生贴底浮层展开，**严禁使用浏览器原生 `<select>` 系统弹窗**。
    - `OmniCascader` 面板与外部触发框**严格等宽**，内部多列采用 `flex: 1 1 0` 均分；`OmniOrgMemberPicker` 默认 `displayMode="popover"`（贴底双栏宽浮层，宽度 `Math.max(triggerW, 600)`），超大组织架构可显式切换 `displayMode="modal"`（居中弹窗）。
-   - v1.1.0 适配 React 19 及 `@douyinfe/semi-ui`、`@douyinfe/semi-icons` 2.105.2。宿主若存在 `html { zoom }` 多档缩放，必须挂载内置补丁 `kit/patches/@douyinfe__semi-ui@2.105.2.patch`，防止下拉浮层宽度被 `zoom` 二次放大与右边界错位。
+   - v1.2.0 适配 React 19 及 `@douyinfe/semi-ui`、`@douyinfe/semi-icons` 2.105.2。宿主若存在 `html { zoom }` 多档缩放，必须挂载内置补丁 `kit/patches/@douyinfe__semi-ui@2.105.2.patch`，防止下拉浮层宽度被 `zoom` 二次放大与右边界错位。从 v1.1.0 升级时须覆盖旧同名补丁并重新执行 `pnpm install`。
 
 5. **10 类表单控件边界与豁免清单（禁止一刀切）**：
    - 单行输入、数字步进、日期/范围、单选下拉直接采用标准单行框内前置标签；

@@ -51,42 +51,33 @@ function findLocalById(
 
 function getEffectiveZoom(el: HTMLElement | null): number {
   if (!el || typeof window === "undefined") return 1;
+  if (el.currentCSSZoom) return el.currentCSSZoom;
   const raw = parseFloat(getComputedStyle(document.documentElement).zoom || "1");
   return Number.isFinite(raw) && raw > 0 ? raw : 1;
+}
+
+function floatingHeight(page: HTMLElement | null) {
+  return page?.querySelector<HTMLElement>(".oui-floating-stack")?.offsetHeight ?? 0;
 }
 
 function smoothScrollToElement(
   pageEl: HTMLElement | null,
   targetEl: HTMLElement,
   topOffset: number,
-): void {
+): { top: number; previous: number } | null {
   const scrollHost = findScrollHost(pageEl);
-  const zoom = getEffectiveZoom(pageEl);
-  if (scrollHost) {
-    const hostRect = scrollHost.getBoundingClientRect();
-    const targetRect = targetEl.getBoundingClientRect();
-    const nextTop = Math.max(
-      0,
-      scrollHost.scrollTop + (targetRect.top - hostRect.top) / zoom - topOffset,
-    );
-    if (typeof scrollHost.scrollTo === "function") {
-      scrollHost.scrollTo({ top: nextTop, behavior: "smooth" });
-      return;
-    }
-  } else if (typeof window !== "undefined") {
-    const targetRect = targetEl.getBoundingClientRect();
-    const nextTop = Math.max(
-      0,
-      window.scrollY + targetRect.top / zoom - topOffset,
-    );
-    if (typeof window.scrollTo === "function") {
-      window.scrollTo({ top: nextTop, behavior: "smooth" });
-      return;
-    }
+  const target = scrollHost ?? window;
+  if (typeof target.scrollTo !== "function") {
+    targetEl.scrollIntoView?.({ behavior: "smooth", block: "center" });
+    return null;
   }
-  if (typeof targetEl.scrollIntoView === "function") {
-    targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
-  }
+  const scroller = scrollHost ?? document.documentElement;
+  const previous = scrollHost?.scrollTop ?? window.scrollY;
+  const distance = targetEl.getBoundingClientRect().top - (scrollHost?.getBoundingClientRect().top ?? 0);
+  const desired = previous + distance / getEffectiveZoom(pageEl) - floatingHeight(pageEl) - topOffset;
+  const top = Math.max(0, Math.min(desired, scroller.scrollHeight - scroller.clientHeight));
+  target.scrollTo({ top, behavior: "smooth" });
+  return top === previous ? null : { top, previous };
 }
 
 /* ============================================================================
@@ -138,6 +129,7 @@ export function OmniFormPage({
 }: OmniFormPageProps) {
   const pageRef = useRef<HTMLDivElement | null>(null);
   const pulseTimerRef = useRef<number | null>(null);
+  const navigation = useRef<{ top: number; previous: number } | null>(null);
 
   const isActiveControlled = activeSectionId !== undefined;
   const [innerActiveSectionId, setInnerActiveSectionId] = useState<string>(
@@ -185,15 +177,16 @@ export function OmniFormPage({
     const scrollHost = findScrollHost(pageEl);
     const target: EventTarget = scrollHost ?? window;
 
-    const handleScroll = () => {
+    const updateActiveSection = () => {
       const topBoundary = scrollHost
         ? scrollHost.getBoundingClientRect().top
         : 0;
+      const threshold = Math.max(96, floatingHeight(pageEl) + 28) * getEffectiveZoom(pageEl);
       let nextId = sections[0]?.id ?? "";
       for (const sec of sections) {
         const el = findLocalById(pageEl, sec.id);
         if (!el) continue;
-        if (el.getBoundingClientRect().top - topBoundary <= 96) {
+        if (el.getBoundingClientRect().top - topBoundary <= threshold) {
           nextId = sec.id;
         }
       }
@@ -210,9 +203,35 @@ export function OmniFormPage({
       }
     };
 
+    // 多个末尾分区可能共用同一滚动终点。只在向目标移动期间保留点击的目录项。
+    const handleScroll = () => {
+      const goal = navigation.current;
+      if (goal) {
+        const top = scrollHost?.scrollTop ?? window.scrollY;
+        const approaching = goal.top > goal.previous
+          ? top > goal.previous && top < goal.top
+          : top < goal.previous && top > goal.top;
+        if (approaching || Math.abs(goal.top - top) <= 1) {
+          goal.previous = top;
+          return;
+        }
+        navigation.current = null;
+      }
+      updateActiveSection();
+    };
+    const handleScrollEnd = () => {
+      const goal = navigation.current;
+      navigation.current = null;
+      if (goal && Math.abs(goal.top - (scrollHost?.scrollTop ?? window.scrollY)) > 1) {
+        updateActiveSection();
+      }
+    };
+
     target.addEventListener("scroll", handleScroll, { passive: true });
+    target.addEventListener("scrollend", handleScrollEnd);
     return () => {
       target.removeEventListener("scroll", handleScroll);
+      target.removeEventListener("scrollend", handleScrollEnd);
     };
   }, [
     activeSectionId,
@@ -228,9 +247,7 @@ export function OmniFormPage({
       }
       onActiveSectionChange?.(sectionId);
       const secEl = findLocalById(pageRef.current, sectionId);
-      if (secEl) {
-        smoothScrollToElement(pageRef.current, secEl, 20);
-      }
+      navigation.current = secEl ? smoothScrollToElement(pageRef.current, secEl, 20) : null;
     },
     [isActiveControlled, onActiveSectionChange],
   );
@@ -249,11 +266,7 @@ export function OmniFormPage({
         (item.sectionId ? findLocalById(pageRef.current, item.sectionId) : null);
 
       if (target) {
-        const stackEl = pageRef.current?.querySelector<HTMLElement>(
-          ".oui-floating-stack",
-        );
-        const stackH = stackEl ? stackEl.offsetHeight || stackEl.getBoundingClientRect().height : 0;
-        smoothScrollToElement(pageRef.current, target, stackH + 28);
+        navigation.current = smoothScrollToElement(pageRef.current, target, 28);
 
         const fieldEl =
           target.classList.contains("oui-field")
@@ -280,7 +293,7 @@ export function OmniFormPage({
             '[role="combobox"]:not([aria-disabled="true"]), [tabindex="0"]',
           );
         if (focusable && typeof focusable.focus === "function") {
-          focusable.focus();
+          focusable.focus({ preventScroll: true });
         }
       }
 

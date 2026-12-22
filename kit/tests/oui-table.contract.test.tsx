@@ -618,6 +618,67 @@ describe("OmniDataTable 四层防污染装甲与交互契约测试", () => {
     expect(eastKeys).toEqual(["c2"]);
   });
 
+  it("表头枚举和选人支持键盘选择，取消与应用后焦点返回各自的漏斗", () => {
+    const { container } = render(
+      <OmniDataTable listKey="filter-keyboard" columns={buildColumns()} dataSource={SAMPLE_ROWS} rowKey="id" />,
+    );
+    const grade = screen.getByRole("button", { name: "筛选 客户等级" });
+    grade.focus();
+    fireEvent.keyDown(grade, { key: "Enter" });
+    const first = screen.getByRole("option", { name: "S 级" });
+    const second = screen.getByRole("option", { name: "A 级" });
+    expect(document.activeElement).toBe(first);
+    fireEvent.keyDown(first, { key: "ArrowDown" });
+    expect(document.activeElement).toBe(second);
+    fireEvent.keyDown(second, { key: "Enter" });
+    expect(second.getAttribute("aria-selected")).toBe("true");
+    expect(second.tabIndex).toBe(0);
+    expect(first.tabIndex).toBe(-1);
+    fireEvent.keyDown(second, { key: "Escape" });
+    expect(document.activeElement).toBe(grade);
+    expect(grade.getAttribute("aria-expanded")).toBe("false");
+    expect(container.querySelectorAll("tbody tr")).toHaveLength(4);
+
+    const owner = screen.getByRole("button", { name: "筛选 负责人" });
+    owner.focus();
+    fireEvent.keyDown(owner, { key: "ArrowDown" });
+    const search = screen.getByRole("searchbox", { name: "搜索负责人" });
+    expect(document.activeElement).toBe(search);
+    const tree = screen.getByRole("tree", { name: "组织部门" });
+    const all = screen.getByRole("treeitem", { name: "全部部门" });
+    expect(tree.querySelectorAll('[tabindex="0"]')).toHaveLength(1);
+    expect(all.tabIndex).toBe(0);
+    fireEvent.keyDown(search, { key: "ArrowDown" });
+    const member = screen.getByRole("option", { name: /王明辉/ });
+    expect(document.activeElement).toBe(member);
+    fireEvent.keyDown(member, { key: "ArrowLeft" });
+    expect(document.activeElement).toBe(all);
+    fireEvent.keyDown(all, { key: "ArrowDown" });
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowDown" });
+    const south = screen.getByRole("treeitem", { name: "华南销售部" });
+    expect(document.activeElement).toBe(south);
+    expect(all.tabIndex).toBe(-1);
+    expect(south.tabIndex).toBe(0);
+    fireEvent.keyDown(south, { key: "Enter" });
+    expect(south.getAttribute("aria-selected")).toBe("true");
+    expect(screen.queryByRole("option", { name: /李思远/ })).toBeNull();
+    fireEvent.keyDown(south, { key: " " });
+    expect(south.getAttribute("aria-checked")).toBe("true");
+    fireEvent.keyDown(south, { key: " " });
+    fireEvent.keyDown(south, { key: "ArrowRight" });
+    expect(document.activeElement).toBe(member);
+    fireEvent.keyDown(member, { key: "ArrowDown" });
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowUp" });
+    expect(document.activeElement).toBe(member);
+    fireEvent.keyDown(member, { key: "Enter" });
+    expect(member.getAttribute("aria-selected")).toBe("true");
+    const apply = screen.getByRole("button", { name: "确定 (1)" });
+    apply.focus();
+    fireEvent.click(apply);
+    expect(document.activeElement).toBe(owner);
+    expect(container.querySelectorAll("tbody tr")).toHaveLength(2);
+  });
+
   it("十万级服务端分页：中间手输页码 12845 回车跳页、自动扩宽 .is-wide-4 且不客户端二次截断", () => {
     const onPageChange = vi.fn();
     const onSortsChange = vi.fn();
@@ -664,6 +725,43 @@ describe("OmniDataTable 四层防污染装甲与交互契约测试", () => {
     expect(
       container.querySelector("tbody tr")?.getAttribute("data-row-key"),
     ).toBe("c1");
+  });
+
+  it.each(["Enter", " "])("字段设置双向循环，按 %j 聚焦列宽输入框，Esc 逐层退出", async (key) => {
+    const columns = buildColumns();
+    const code = columns.find(col => col.id === "code")!;
+    delete code.width;
+    code.minWidth = 196;
+    render(
+      <OmniDataTable listKey="drawer-keyboard" columns={columns} dataSource={SAMPLE_ROWS} rowKey="id" />,
+    );
+    const trigger = screen.getByRole("button", { name: "字段设置" });
+    trigger.focus();
+    fireEvent.click(trigger);
+    const search = screen.getByLabelText("搜索字段名称");
+    expect(document.activeElement).toBe(search);
+    trigger.focus();
+    expect(document.activeElement).toBe(search);
+    const close = screen.getByLabelText("关闭字段设置");
+    const done = screen.getByRole("button", { name: "完成" });
+    close.focus();
+    fireEvent.keyDown(close, { key: "Tab", shiftKey: true });
+    expect(document.activeElement).toBe(done);
+    fireEvent.keyDown(done, { key: "Tab" });
+    expect(document.activeElement).toBe(close);
+
+    const width = screen.getByLabelText("调整 客户编码 列宽");
+    width.focus();
+    fireEvent.keyDown(width, { key });
+    const input = screen.getByRole("spinbutton", { name: "客户编码 自定义像素宽度" });
+    await waitFor(() => expect(document.activeElement).toBe(input));
+    expect(input.getAttribute("value")).toBe("196");
+    fireEvent.keyDown(input, { key: "Escape" });
+    expect(width.getAttribute("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(width);
+    fireEvent.keyDown(width, { key: "Escape" });
+    expect(screen.queryByRole("dialog", { name: "字段设置" })).toBeNull();
+    expect(document.activeElement).toBe(trigger);
   });
 
   it("416px 页签内字段设置抽屉：显隐、左冻结、双击自定义宽度与恢复默认撤销闭环", () => {

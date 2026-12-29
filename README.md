@@ -4,7 +4,7 @@
 
 [快速接入](#快速接入新项目) · [组件](#组件与样式) · [离线示例](#离线示例) · [缩放](#缩放补丁与升级) · [键盘](#键盘操作) · [Skills](#agent-skills)
 
-[![在线体验 Omni UI Kit](./docs/online-demo.svg)](https://colin9r.github.io/omni-ui-kit/)　[选择器](https://colin9r.github.io/omni-ui-kit/omni-pickers-showcase-demo.html) · [字段对照](https://colin9r.github.io/omni-ui-kit/omni-forms-showcase-demo.html) · [客户表单](https://colin9r.github.io/omni-ui-kit/omni-form-showcase-demo.html) · [客户列表](https://colin9r.github.io/omni-ui-kit/omni-table-showcase-demo.html) · [客户详情](https://colin9r.github.io/omni-ui-kit/omni-detail-showcase-demo.html)
+[<img src="./docs/online-demo.svg" alt="在线体验 Omni UI Kit" align="absmiddle">](https://colin9r.github.io/omni-ui-kit/)　[选择器](https://colin9r.github.io/omni-ui-kit/omni-pickers-showcase-demo.html) · [字段对照](https://colin9r.github.io/omni-ui-kit/omni-forms-showcase-demo.html) · [客户表单](https://colin9r.github.io/omni-ui-kit/omni-form-showcase-demo.html) · [客户列表](https://colin9r.github.io/omni-ui-kit/omni-table-showcase-demo.html) · [客户详情](https://colin9r.github.io/omni-ui-kit/omni-detail-showcase-demo.html)
 
 [![Omni UI Kit 选择器演示预览，点击在线体验](./docs/omni-ui-kit-preview.png)](https://colin9r.github.io/omni-ui-kit/)
 

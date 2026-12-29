@@ -1,5 +1,23 @@
 # 变更记录
 
+## v1.3.3
+
+### 新增
+
+- **release** 一键升级版本、生成变更记录并推送正式标签 (`4f1745e`)
+
+### 持续集成
+
+- publish releases and demos from version tags and changelog notes (`e26367f`)
+- publish five offline demos to each stable release and track latest downloads (`933b620`)
+- deploy five demos from the latest stable release to GitHub Pages (`45d3ba7`)
+
+### 文档
+
+- align the live demo button with the page links (`caf395c`)
+- add live demo links and a clickable preview to the README (`5dd9bdb`)
+- link the five v1.3.2 offline demos in the README (`3d251c6`)
+
 ## v1.3.2
 
 - 带前置标签的选择器在空间充足时将下拉面板对齐标签分隔线和触发框右缘，窄框下按整框布局。修复页面缩放和展开中调整容器宽度时的对齐问题。

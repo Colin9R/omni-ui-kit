@@ -12,14 +12,14 @@
 
 项目需使用 **React 和 React DOM 19.x**，并能编译依赖中的 TS/TSX 源码。Semi UI 和 Semi Icons 均固定为 **2.105.2**。
 
-套件尚未发布到 npm。请在项目根目录用 pnpm 10 安装 Git 标签 [v1.3.2](https://github.com/Colin9R/omni-ui-kit/tree/v1.3.2)，升级前查看[变更记录](./CHANGELOG.md)。
+套件尚未发布到 npm。请在项目根目录用 pnpm 10 安装 Git 标签 [v1.3.3](https://github.com/Colin9R/omni-ui-kit/tree/v1.3.3)，升级前查看[变更记录](./CHANGELOG.md)。
 
 ```bash
 pnpm add -E \
   @douyinfe/semi-ui@2.105.2 \
   @douyinfe/semi-icons@2.105.2
 
-pnpm add '@colin9r/omni-ui-kit@github:Colin9R/omni-ui-kit#v1.3.2'
+pnpm add '@colin9r/omni-ui-kit@github:Colin9R/omni-ui-kit#v1.3.3'
 ```
 
 将以下代码放入 `src/App.tsx`，即可按城市名称搜索和选择。全局样式只需引入一次。
@@ -43,11 +43,11 @@ export default function App() {
 <details>
 <summary>按需拷贝源码到项目，代替 Git 依赖</summary>
 
-保留上述 React 和 Semi 依赖。以下命令在宿主根目录运行，先用[安装脚本](./scripts/install-into-project.mjs)预览，再去掉 `--dry-run` 执行复制。已有 v1.3.2 源码时，直接将 `kit` 指向仓库根目录，跳过克隆。
+保留上述 React 和 Semi 依赖。以下命令在宿主根目录运行，先用[安装脚本](./scripts/install-into-project.mjs)预览，再去掉 `--dry-run` 执行复制。已有 v1.3.3 源码时，直接将 `kit` 指向仓库根目录，跳过克隆。
 
 ```bash
 kit="$HOME/.local/share/omni-ui-kit"
-git clone --depth 1 --branch v1.3.2 \
+git clone --depth 1 --branch v1.3.3 \
   https://github.com/Colin9R/omni-ui-kit.git \
   "$kit"
 

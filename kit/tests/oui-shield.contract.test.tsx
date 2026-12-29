@@ -39,7 +39,7 @@ input { width: 100%; height: 42px; padding: 12px; }
 `;
 
 function resolveSemiFoundationCss(
-  component: "input" | "select" | "popover" | "switch",
+  component: "input" | "select" | "popover" | "switch" | "modal",
 ): string {
   let semiEntry: string;
   try {
@@ -179,7 +179,7 @@ describe("omni-ui-kit 四层防污染装甲与交互契约测试", () => {
     }
 
     // 2. 后加载真实 @douyinfe/semi-foundation CSS，模拟 Vite 按需晚注入覆盖场景
-    for (const component of ["input", "select", "popover", "switch"] as const) {
+    for (const component of ["input", "select", "popover", "switch", "modal"] as const) {
       injectCss(readFileSync(resolveSemiFoundationCss(component), "utf8"));
     }
 
@@ -423,6 +423,9 @@ describe("omni-ui-kit 四层防污染装甲与交互契约测试", () => {
     const orgPortal = document.querySelector<HTMLElement>('.oui-portal[data-oui-portal="1"]');
     expect(orgPortal).not.toBeNull();
     expect(parseFloat(orgPortal!.style.width)).toBeGreaterThanOrEqual(600);
+    const popoverPanel = orgPortal!.querySelector(".oui-panel")!;
+    expect(resolveCssValue(popoverPanel, "border-radius")).toBe("8px");
+    expect(resolveCssValue(popoverPanel, "box-shadow")).toContain("rgba");
 
     // 勾选「华南销售部」部门复选框
     const deptCheckbox = screen.getByRole("checkbox", { name: "选择部门 华南销售部" });
@@ -465,8 +468,22 @@ describe("omni-ui-kit 四层防污染装甲与交互契约测试", () => {
     );
 
     fireEvent.click(screen.getByRole("combobox", { name: "审批人" }));
-    const modalEl = document.querySelector(".semi-modal");
-    expect(modalEl).not.toBeNull();
+    const dialog = screen.getByRole("dialog");
+    expect(getComputedStyle(dialog.closest(".semi-modal")!).width).toBe("680px");
+    const content = getComputedStyle(dialog.closest(".semi-modal-content")!);
+    expect(content.paddingLeft).toBe("0px");
+    expect(content.paddingRight).toBe("0px");
+    const panel = getComputedStyle(dialog.querySelector(".oui-panel")!);
+    expect(panel.borderLeftWidth).toBe("0px");
+    expect(panel.borderRightWidth).toBe("0px");
+    expect(panel.borderRadius).toBe("0px");
+    expect(panel.boxShadow).toBe("none");
+
+    // 宿主的普通 Semi 弹窗仍使用后加载的默认内边距。
+    const host = render(<div className="semi-modal-content" />);
+    const hostContent = getComputedStyle(host.container.firstElementChild!);
+    expect(hostContent.paddingLeft).toBe("24px");
+    expect(hostContent.paddingRight).toBe("24px");
     expect(screen.getByText("审批人 · 组织与成员选择")).not.toBeNull();
 
     const modalMember = screen.getByText("赵启航").closest(".oui-member-row");

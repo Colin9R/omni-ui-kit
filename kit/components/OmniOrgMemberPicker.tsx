@@ -1046,6 +1046,8 @@ export function OmniOrgMemberPicker({
             closable={false}
             width={680}
             closeOnEsc={false}
+            className="oui-portal"
+            data-oui-portal="1"
             modalContentClass="oui-picker-dialog-shell"
             onCancel={dismiss}
             getPopupContainer={getPopupContainer}
@@ -1060,7 +1062,7 @@ export function OmniOrgMemberPicker({
               data-oui-portal="1"
               data-oui-size={size}
             >
-              <div className="oui-panel" style={{ border: 0, boxShadow: "none" }}>
+              <div className="oui-panel oui-org-modal-panel">
                 <div
                   className="oui-org-right-head"
                   style={{

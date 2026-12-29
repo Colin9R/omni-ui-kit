@@ -100,14 +100,14 @@ pnpm exec vitest run \
 
 ## 离线示例
 
-**[下载 v1.3.2](https://github.com/Colin9R/omni-ui-kit/releases/tag/v1.3.2)**　[选择器](https://github.com/Colin9R/omni-ui-kit/releases/download/v1.3.2/omni-pickers-showcase-demo.html) · [字段对照](https://github.com/Colin9R/omni-ui-kit/releases/download/v1.3.2/omni-forms-showcase-demo.html) · [全页与抽屉表单](https://github.com/Colin9R/omni-ui-kit/releases/download/v1.3.2/omni-form-showcase-demo.html) · [数据列表](https://github.com/Colin9R/omni-ui-kit/releases/download/v1.3.2/omni-table-showcase-demo.html) · [平面详情](https://github.com/Colin9R/omni-ui-kit/releases/download/v1.3.2/omni-detail-showcase-demo.html)
+**[下载最新正式版](https://github.com/Colin9R/omni-ui-kit/releases/latest)**　[选择器](https://github.com/Colin9R/omni-ui-kit/releases/latest/download/omni-pickers-showcase-demo.html) · [字段对照](https://github.com/Colin9R/omni-ui-kit/releases/latest/download/omni-forms-showcase-demo.html) · [全页与抽屉表单](https://github.com/Colin9R/omni-ui-kit/releases/latest/download/omni-form-showcase-demo.html) · [数据列表](https://github.com/Colin9R/omni-ui-kit/releases/latest/download/omni-table-showcase-demo.html) · [平面详情](https://github.com/Colin9R/omni-ui-kit/releases/latest/download/omni-detail-showcase-demo.html)
 
 每个示例都是独立的 HTML 文件，下载后双击即可离线体验。五个示例直接复用套件的 React 组件和[共享样式](./kit/styles/all.css)。
 
-发布 `v*` 标签的正式 GitHub Release 后，在线演示会自动更新到最新正式版，也可在 [Actions](https://github.com/Colin9R/omni-ui-kit/actions/workflows/pages.yml) 手动重新部署。
+发布 `v*` 标签的正式版时，GitHub Actions 会自动构建五个示例并上传到对应的 Release。在线演示和下载链接随最新正式版更新。在 [Actions](https://github.com/Colin9R/omni-ui-kit/actions/workflows/pages.yml) 手动运行工作流，可为最新正式版补传缺失的示例并重新部署在线演示。
 
 - **开发预览**　在仓库根目录运行 `pnpm install --frozen-lockfile` 和 `pnpm demo`，打开终端显示的地址，默认进入选择器页，顶部导航可切换至字段对照、客户表单、客户列表与客户详情。
-- **离线构建**　在 v1.3.2 仓库根目录运行 `pnpm install --frozen-lockfile` 和 `pnpm build:demos`，在 `dist/demos/` 获取五份单文件 HTML（含 `omni-detail-showcase-demo.html`）。构建产物不提交到 Git。[源码目录](./demos/) 中的同名 HTML 仅用于开发，不能单独下载运行。
+- **离线构建**　在仓库根目录运行 `pnpm install --frozen-lockfile` 和 `pnpm build:demos`，在 `dist/demos/` 获取五份单文件 HTML（含 `omni-detail-showcase-demo.html`）。构建产物不提交到 Git。[源码目录](./demos/) 中的同名 HTML 仅用于开发，不能单独下载运行。
 
 ## 缩放补丁与升级
 

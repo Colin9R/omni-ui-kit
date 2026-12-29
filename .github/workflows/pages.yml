@@ -1,4 +1,4 @@
-name: Deploy demos to GitHub Pages
+name: Publish demos to GitHub Releases and Pages
 
 on:
   release:
@@ -8,22 +8,29 @@ on:
 concurrency:
   group: pages
   cancel-in-progress: false
+  queue: max
 
 jobs:
   build:
-    if: github.event_name == 'workflow_dispatch' || (!github.event.release.draft && !github.event.release.prerelease)
+    if: github.event_name == 'workflow_dispatch' || (!github.event.release.draft && !github.event.release.prerelease && startsWith(github.event.release.tag_name, 'v'))
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+      latest: ${{ steps.pages.outputs.latest }}
     steps:
-      - name: Resolve latest stable release
+      - name: Resolve published tag or latest stable release
         id: release
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
         run: |
-          tag=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '.tag_name')
-          test -n "$tag"
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            TAG=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '.tag_name')
+          fi
+          [[ "$TAG" == v* ]] || { echo "::error::Expected a v* release tag"; exit 1; }
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -53,8 +60,57 @@ jobs:
         with:
           path: dist/demos
 
+      - name: Check whether this release should update Pages
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '.tag_name')
+          if [[ "$TAG" == "$latest" ]]; then
+            echo "latest=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Upload missing offline demos to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.build.outputs.tag }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n github-pages
+          release=$(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json tagName,isDraft,isPrerelease,assets)
+          jq -e --arg tag "$TAG" '.tagName == $tag and .isDraft == false and .isPrerelease == false' <<< "$release"
+
+          missing=()
+          for page in omni-{pickers,forms,form,table,detail}-showcase-demo.html; do
+            tar -xOf artifact.tar "./$page" > "$page"
+            test -s "$page" || { echo "::error::Missing or empty $page"; exit 1; }
+            sum=$(sha256sum "$page")
+            asset=$(jq -r --arg page "$page" --arg digest "sha256:${sum%% *}" '
+              .assets[] | select(.name == $page) |
+              if .state == "uploaded" and .size > 0 and .digest == $digest then .name
+              else error("Invalid release asset or SHA-256 mismatch: " + $page) end
+            ' <<< "$release")
+            if [[ -z "$asset" ]]; then
+              missing+=("$page")
+            fi
+          done
+
+          if (( ${#missing[@]} == 0 )); then
+            echo "All five demos are already uploaded for $TAG"
+            exit 0
+          fi
+          gh release upload "$TAG" -R "$GITHUB_REPOSITORY" "${missing[@]}"
+
   deploy:
     needs: build
+    if: needs.build.outputs.latest == 'true'
     runs-on: ubuntu-latest
     permissions:
       pages: write

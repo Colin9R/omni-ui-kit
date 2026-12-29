@@ -104,14 +104,14 @@ pnpm exec vitest run \
 
 每个示例都是独立的 HTML 文件，下载后双击即可离线体验。五个示例直接复用套件的 React 组件和[共享样式](./kit/styles/all.css)。
 
-**发布正式版**　打标签前，先更新并提交 `package.json` 的版本号和 [CHANGELOG.md](./CHANGELOG.md) 中对应的二级标题及说明。例如版本号为 `1.3.3` 时，标题写作 `## v1.3.3`，然后创建并只推送该标签。
+**发布正式版**　在仓库根目录使用 Node.js 22 和 pnpm 10。先将改动提交到干净的 `main`，确保当前版本标签在本地历史中，且本地包含 `origin/main` 的全部提交。发布需要推送权限，优先使用 Git 已配置的 GitHub noreply 邮箱，否则需先用 `gh auth login` 登录。脚本只为本次发布设置身份。
 
-```sh
-git tag v1.3.3
-git push origin refs/tags/v1.3.3
-```
+- **本地预览**　给任一发布命令加 `--dry-run`，例如 `pnpm release --dry-run` 或 `pnpm release minor --dry-run`。只在本地预览版本、变更记录和推送目标，不写入文件或访问远端。
+- **正式发布**　`pnpm release` 默认升补丁版本，等同于 `pnpm release patch`。升次版本用 `pnpm release minor`，升主版本用 `pnpm release major`。
 
-仅新建的 `vX.Y.Z` 正式标签（三段均为数字）会触发自动发版。GitHub Actions 构建五个示例后，用该标签对应的变更说明和五个 HTML 附件创建 GitHub Release。在线演示和下载链接随最新正式版更新，补发旧版不会覆盖它们。
+脚本按当前标签至 HEAD 的非合并提交标题生成[变更记录](./CHANGELOG.md)，同步包、插件、接入示例和协作规则的版本，通过隐私检查后创建提交和附注标签，原子推送 `main`（含本地未推送的提交）及新标签。若推送失败，核对远端状态，按终端提示重推原提交和标签，勿再次升版。
+
+新建的 `vX.Y.Z` 正式标签会触发 GitHub Actions，使用对应的变更说明和五个 HTML 附件创建 GitHub Release。在线演示（Pages）和下载链接随最新正式版更新，补发旧版不会覆盖它们。
 
 失败后可在 [Actions](https://github.com/Colin9R/omni-ui-kit/actions/workflows/pages.yml) 重跑原任务。若正式版已存在，工作流会保留正文，核对同名附件的 SHA-256，只补传缺失文件。手动发布 `v*` 正式版也会触发此检查。手动运行工作流可为最新正式版补传示例并重新部署在线演示。
 
@@ -167,6 +167,8 @@ pnpm install --frozen-lockfile
 pnpm typecheck
 pnpm test kit/tests --maxWorkers=1
 ```
+
+维护发布脚本时，运行 `node --test .github/tests/release.mjs` 在临时 Git 仓库中验证发布流程。
 
 在 React 页面上验证键盘操作和下拉布局。
 

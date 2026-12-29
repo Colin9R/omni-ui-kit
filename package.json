@@ -13,6 +13,7 @@
     "demo": "vite --config demos/vite.config.mjs",
     "build:demos": "node scripts/build-demos.mjs",
     "check:privacy": "node scripts/check-privacy.mjs",
+    "release": "node scripts/release.mjs",
     "test": "vitest run --config kit/tests/vitest.config.ts",
     "typecheck": "tsc"
   },

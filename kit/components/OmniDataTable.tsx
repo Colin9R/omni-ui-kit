@@ -43,9 +43,10 @@ type SemiPopoverStyle = ComponentProps<typeof Popover>["style"];
 
 const CLEAN_POPOVER_STYLE: SemiPopoverStyle = {
   padding: 0,
-  borderRadius: 2,
+  borderRadius: 8,
   background: "transparent",
   boxShadow: "none",
+  border: "none",
 };
 
 const CHECKBOX_COL_WIDTH = 40;
@@ -1083,6 +1084,7 @@ export function OmniDataTable<Row extends object>({
                       <Select<string>
                         className="oui-semi-select"
                         dropdownClassName="oui-portal oui-select-portal"
+                        spacing={4}
                         value={col?.id}
                         dropdownMatchSelectWidth
                         getPopupContainer={getPopupContainer}
@@ -1129,6 +1131,7 @@ export function OmniDataTable<Row extends object>({
                       <Select<OmniTableFilterOperator>
                         className="oui-semi-select"
                         dropdownClassName="oui-portal oui-select-portal"
+                        spacing={4}
                         value={currentOp}
                         dropdownMatchSelectWidth
                         getPopupContainer={getPopupContainer}
@@ -1160,6 +1163,7 @@ export function OmniDataTable<Row extends object>({
                         <Select<string>
                           className="oui-semi-select"
                           dropdownClassName="oui-portal oui-select-portal"
+                          spacing={4}
                           value={draft.value || undefined}
                           placeholder="选择值"
                           dropdownMatchSelectWidth

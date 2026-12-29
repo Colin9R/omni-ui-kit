@@ -488,6 +488,17 @@ describe("OmniDataTable 四层防污染装甲与交互契约测试", () => {
     ]);
   });
 
+  it("高级筛选的枚举选择器撑满网格列，选项宽度不按当前短值收缩", () => {
+    render(<OmniDataTable listKey="enum-width" advancedFilterEnabled
+      columns={buildColumns().filter(column => column.id === "grade")} dataSource={SAMPLE_ROWS} rowKey="id" />);
+    fireEvent.click(screen.getByRole("button", { name: "高级筛选" }));
+    const fields = document.querySelectorAll<HTMLElement>(".oui-hf-panel .oui-semi-select");
+    expect(fields).toHaveLength(3);
+    expect(getComputedStyle(fields[2]).width).toBe("100%");
+    fireEvent.click(fields[2]);
+    expect(screen.getAllByRole("option").map(option => option.textContent)).toEqual(GRADE_OPTIONS.map(opt => opt.label));
+  });
+
   it("三档量级表头漏斗（≤8直选 / 9-50搜索高亮全选 / 远程懒加载）与 604px 双栏 org-member 选人过滤", async () => {
     const remoteSearch = vi.fn(
       async ({ keyword, page }: { keyword: string; page: number; pageSize: number }) => {

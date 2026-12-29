@@ -1,7 +1,5 @@
 import {
   useCallback,
-  useEffect,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -16,6 +14,7 @@ import {
 } from "@douyinfe/semi-icons";
 import { OmniFieldShell, renderHighlightedText } from "./OmniFieldShell";
 import { focusPickerItem, usePickerKeyboard } from "./usePickerKeyboard";
+import { useTailDropdownLayout } from "./useTailDropdownLayout";
 import type { OmniFieldBaseProps, OmniSelectOption } from "./types";
 
 export interface OmniMultiSelectProps<V extends string | number = string>
@@ -40,7 +39,7 @@ export interface OmniMultiSelectProps<V extends string | number = string>
   searchPlaceholder?: string;
   /** 是否显示 Hover 原位清除按钮，默认 true */
   clearable?: boolean;
-  /** 弹层面板最小宽度（实际宽度取 max(触发框宽度, minPanelWidth)），默认 240 */
+  /** 弹层面板最小宽度（后半段不足时回落整框，至少 minPanelWidth），默认 240 */
   minPanelWidth?: number;
   /** 空结果提示文案，默认 "暂无匹配选项" */
   emptyText?: string;
@@ -49,9 +48,6 @@ export interface OmniMultiSelectProps<V extends string | number = string>
   /** 搜索关键字变化回调 */
   onSearch?: (keyword: string) => void;
 }
-
-const useIsomorphicLayoutEffect =
-  typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 function dedupeValues<V extends string | number>(list: readonly V[]): V[] {
   const seen = new Set<V>();
@@ -112,9 +108,12 @@ export function OmniMultiSelect<V extends string | number = string>(
   const [open, setOpen] = useState(false);
   const [keyword, setKeyword] = useState("");
   const [onlySelected, setOnlySelected] = useState(false);
-  const [panelWidth, setPanelWidth] = useState<number>(minPanelWidth);
 
   const triggerRef = useRef<HTMLDivElement | null>(null);
+  const tailLayout = useTailDropdownLayout(triggerRef, {
+    open,
+    minTailWidth: minPanelWidth,
+  });
 
   const selectedValues = useMemo(
     () => (isControlled ? dedupeValues(value ?? []) : innerValues),
@@ -164,23 +163,7 @@ export function OmniMultiSelect<V extends string | number = string>(
     updateOpen(false);
   }, [updateOpen]);
 
-  const measurePanelWidth = useCallback(() => {
-    const width = triggerRef.current?.offsetWidth ?? 0;
-    setPanelWidth(Math.max(width, minPanelWidth));
-  }, [minPanelWidth]);
-
-  useIsomorphicLayoutEffect(() => {
-    if (!open) {
-      return;
-    }
-    measurePanelWidth();
-    const onResize = () => measurePanelWidth();
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, [measurePanelWidth, open]);
-
   const keyboard = usePickerKeyboard(triggerRef, open, isDisabled, () => {
-    measurePanelWidth();
     updateOpen(true);
   }, closePanel);
   const pickerLabel = ariaLabel ?? (typeof label === "string" ? label : "多选");
@@ -291,7 +274,7 @@ export function OmniMultiSelect<V extends string | number = string>(
       className="oui-portal"
       data-oui-portal="1"
       data-oui-size={size}
-      style={{ width: panelWidth }}
+      style={{ width: tailLayout.panelWidth }}
     >
       <div className="oui-panel">
         {searchable && (
@@ -386,17 +369,9 @@ export function OmniMultiSelect<V extends string | number = string>(
             <div className="oui-empty">{emptyText}</div>
           ) : (
             groupedVisible.map((bucket) => (
-              <div key={bucket.group || "__ungrouped__"}>
+              <div key={bucket.group || "__ungrouped__"} className="oui-opt-group">
                 {bucket.group && (
-                  <div
-                    style={{
-                      padding: "6px 12px 3px",
-                      fontSize: 11,
-                      fontWeight: 500,
-                      color: "var(--oui-subtle)",
-                      userSelect: "none",
-                    }}
-                  >
+                  <div className="oui-opt-group-label">
                     {bucket.group}
                   </div>
                 )}
@@ -459,15 +434,16 @@ export function OmniMultiSelect<V extends string | number = string>(
       trigger="custom"
       visible={open}
       onClickOutSide={closePanel}
-      position="bottomLeft"
+      position={tailLayout.position}
       spacing={4}
       autoAdjustOverflow
       showArrow={false}
       {...keyboard.popoverProps}
-      rePosKey={`${selectedValues.length}:${tagLayout}`}
+      rePosKey={`${selectedValues.length}:${tagLayout}:${tailLayout.rePosKey}`}
       getPopupContainer={getPopupContainer}
       style={{
         padding: 0,
+        borderRadius: 8,
         background: "transparent",
         boxShadow: "none",
         border: "none",
@@ -500,9 +476,6 @@ export function OmniMultiSelect<V extends string | number = string>(
           onShellClick={() => {
             if (isDisabled) {
               return;
-            }
-            if (!open) {
-              measurePanelWidth();
             }
             updateOpen(!open);
           }}

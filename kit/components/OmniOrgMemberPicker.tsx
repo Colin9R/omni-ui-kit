@@ -18,6 +18,7 @@ import {
 } from "react";
 import { focusPickerItem, usePickerKeyboard } from "./usePickerKeyboard";
 import { useOmniFormConfig } from "./OmniFormBanners";
+import { useTailDropdownLayout } from "./useTailDropdownLayout";
 import type {
   OmniAvatarTone,
   OmniFieldBaseProps,
@@ -263,11 +264,15 @@ export function OmniOrgMemberPicker({
   const [expandedDeptIds, setExpandedDeptIds] = useState<Set<string>>(() => new Set());
   const [draftDeptIds, setDraftDeptIds] = useState<string[]>([]);
   const [draftMemberIds, setDraftMemberIds] = useState<string[]>([]);
-  const [triggerWidth, setTriggerWidth] = useState<number>(0);
 
   const triggerRef = useRef<HTMLDivElement | null>(null);
   const departmentsRef = useRef<HTMLDivElement | null>(null);
   const membersRef = useRef<HTMLDivElement | null>(null);
+
+  const tailLayout = useTailDropdownLayout(triggerRef, {
+    open: open && displayMode === "popover",
+    minTailWidth: 600,
+  });
 
   const isMulti = selectionMode !== "single-user";
   const isInteractive = !disabled && !readOnly;
@@ -279,22 +284,6 @@ export function OmniOrgMemberPicker({
       : selectionMode === "multi-user"
         ? "选择员工（可多选）"
         : "选择部门或员工");
-
-  const measureTriggerWidth = useCallback(() => {
-    const el = triggerRef.current;
-    if (!el) return;
-    const width = el.offsetWidth;
-    setTriggerWidth(width);
-  }, []);
-
-  useEffect(() => {
-    measureTriggerWidth();
-    const el = triggerRef.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() => measureTriggerWidth());
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [measureTriggerWidth]);
 
   const commitValue = useCallback(
     (next: OmniOrgSelectionValue) => {
@@ -325,7 +314,6 @@ export function OmniOrgMemberPicker({
 
   const openPicker = useCallback(() => {
     if (!isInteractive) return;
-    measureTriggerWidth();
     const initialDept = resolveInitialDeptId();
     const initialExpanded = new Set<string>(
       defaultExpandedDepartmentIds ?? orgIndex.allBranchDeptIds,
@@ -346,7 +334,6 @@ export function OmniOrgMemberPicker({
     currentValue.memberIds,
     defaultExpandedDepartmentIds,
     isInteractive,
-    measureTriggerWidth,
     orgIndex.allBranchDeptIds,
     orgIndex.deptMap,
     orgIndex.parentMap,
@@ -906,9 +893,11 @@ export function OmniOrgMemberPicker({
                         </span>
                       )}
                     </div>
-                    <span className="oui-badge is-grey">
-                      {highlightMatch(member.deptName, trimmedKeyword)}
-                    </span>
+                    {(Boolean(trimmedKeyword) || member.deptId !== activeDeptId) && (
+                      <span className="oui-badge is-grey">
+                        {highlightMatch(member.deptName, trimmedKeyword)}
+                      </span>
+                    )}
                     {!isMulti && isSelected && (
                       <IconTick
                         size="small"
@@ -1002,8 +991,6 @@ export function OmniOrgMemberPicker({
     </>
   );
 
-  const popoverPanelWidth = Math.max(triggerWidth, 600);
-
   return (
     <div
       className={["oui-root", "oui-field", error ? "is-error" : "", className ?? ""]
@@ -1021,15 +1008,17 @@ export function OmniOrgMemberPicker({
           visible={open}
           onClickOutSide={closePicker}
           {...keyboard.popoverProps}
-          position="bottomLeft"
+          position={tailLayout.position}
           spacing={4}
+          rePosKey={tailLayout.rePosKey}
           autoAdjustOverflow
           getPopupContainer={getPopupContainer}
           style={{
             padding: 0,
-            borderRadius: 2,
+            borderRadius: 8,
             background: "transparent",
             boxShadow: "none",
+            border: "none",
           }}
           content={
             <div
@@ -1038,7 +1027,7 @@ export function OmniOrgMemberPicker({
               className="oui-portal"
               data-oui-portal="1"
               data-oui-size={size}
-              style={{ width: popoverPanelWidth }}
+              style={{ width: tailLayout.panelWidth }}
             >
               <div className="oui-panel">{panelBody}</div>
             </div>

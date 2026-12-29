@@ -19,10 +19,11 @@
    - 严禁手写 Unicode 符号（如 `×`、`✕`、`✓`、`▾`、`▸`）或自绘散乱内联 SVG 替代系统图标；必须 **100% 使用 `@douyinfe/semi-icons` 官方图标**（`IconClear` 悬停原位替换 `IconChevronDown`、`IconClose`、`IconSearch`、`IconTick`、`IconMinus`、`IconChevronRight`）。
    - 成员姓氏微头像强制为 **`50%` 正圆 + `1px` 同色系清晰细圆环 + 充足内部留白**：触发框内 `22×22px`（`sm` 档 `20×20px`），成员列表浮层内 `26×26px`。
 
-4. **原生贴底浮层、等宽多列与 `html { zoom }` 补丁铁律**：
+4. **原生贴底浮层、后部分对齐（方案 A 悬浮胶囊风）与 `html { zoom }` 补丁铁律**：
    - 所有选择器必须基于 Semi 原生贴底浮层展开，**严禁使用浏览器原生 `<select>` 系统弹窗**。
-   - `OmniCascader` 面板与外部触发框**严格等宽**，内部多列采用 `flex: 1 1 0` 均分；`OmniOrgMemberPicker` 默认 `displayMode="popover"`（贴底双栏宽浮层，宽度 `Math.max(triggerW, 600)`），超大组织架构可显式切换 `displayMode="modal"`（居中弹窗）。
-   - v1.3.0 适配 React 19 及 `@douyinfe/semi-ui`、`@douyinfe/semi-icons` 2.105.2。宿主若存在 `html { zoom }` 多档缩放，必须挂载内置补丁 `kit/patches/@douyinfe__semi-ui@2.105.2.patch`，防止下拉浮层宽度被 `zoom` 二次放大与右边界错位。从 v1.1.0 升级时须覆盖旧同名补丁并重新执行 `pnpm install`。
+   - **后部分等宽对齐 + 方案 A 悬浮胶囊质感**：带前置标签的下拉组件（`OmniSelect` / `OmniMultiSelect` / `OmniTreeSelect`，以及宽屏 `OmniCascader` / `OmniOrgMemberPicker`）当后部分（`triggerWidth - prefixWidth`）满足最小可读宽度时，浮层自动**左齐 `|` 细竖线、右齐触发框右边框**（用 `offsetWidth` 测量，采用 Semi 右锚点，标签下方不留透明占位）。极窄框回落整框对齐，并保留各选择器的最小可读宽度。全站下拉浮层统一采用 `8px` 圆角、三层柔阴影、`4px` 顶距、内缩 `5px` + `6px` 悬浮圆角选项行与浅灰无外发光内嵌搜索槽。
+   - `OmniCascader` 内部多列采用 `flex: 1 1 0` 均分（父级浏览灰底 vs 末级品牌蓝底+勾）；`OmniOrgMemberPicker` 默认 `displayMode="popover"`（双栏宽浮层，最小宽 `600px`），超大组织架构可显式切换 `displayMode="modal"`（居中弹窗）。
+   - v1.3.2 适配 React 19 及 `@douyinfe/semi-ui`、`@douyinfe/semi-icons` 2.105.2。宿主若存在 `html { zoom }` 多档缩放，必须挂载内置补丁 `kit/patches/@douyinfe__semi-ui@2.105.2.patch`，防止下拉浮层宽度被 `zoom` 二次放大与右边界错位。从 v1.1.0 升级时须覆盖旧同名补丁并重新执行 `pnpm install`。
 
 5. **10 类表单控件边界与豁免清单（禁止一刀切）**：
    - 单行输入、数字步进、日期/范围、单选下拉直接采用标准单行框内前置标签；

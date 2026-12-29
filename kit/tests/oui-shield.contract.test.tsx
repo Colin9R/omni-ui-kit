@@ -2,11 +2,12 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { createRef } from "react";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   OmniCascader,
+  OmniDetailKpiHoverSlot,
   OmniInput,
   OmniInputNumber,
   OmniMultiSelect,
@@ -490,12 +491,13 @@ describe("omni-ui-kit 四层防污染装甲与交互契约测试", () => {
     );
 
     const trigger = screen.getByRole("combobox", { name: "所在地区" });
+    Object.defineProperty(trigger, "offsetWidth", { value: 343 });
     fireEvent.click(trigger);
 
-    // 校验级联面板宽度 >= 444px
+    // 三级至少留出三列各 148px 与左右边框
     const cascaderPortal = document.querySelector<HTMLElement>('.oui-portal[data-oui-portal="1"]');
     expect(cascaderPortal).not.toBeNull();
-    expect(parseFloat(cascaderPortal!.style.width)).toBeGreaterThanOrEqual(444);
+    expect(cascaderPortal!.style.width).toBe("446px");
 
     // 1. 逐级选择：江苏省 → 苏州市 → 工业园区
     fireEvent.click(screen.getByText("江苏省"));
@@ -507,6 +509,9 @@ describe("omni-ui-kit 四层防污染装甲与交互契约测试", () => {
 
     // 2. 关键词模糊直选：输入「南山」一键直选全路径
     fireEvent.click(trigger);
+    const entries = document.querySelectorAll(".oui-cascader-item[data-oui-entry]");
+    expect(Array.from(entries, row => row.classList.contains("is-selected"))).toEqual([false, false, true]);
+    expect(document.querySelectorAll(".oui-cascader-item.is-active")).toHaveLength(2);
     const searchInput = document.querySelector<HTMLInputElement>(".oui-search-input");
     expect(searchInput).not.toBeNull();
     fireEvent.change(searchInput!, { target: { value: "南山" } });
@@ -704,5 +709,156 @@ describe("omni-ui-kit 四层防污染装甲与交互契约测试", () => {
     } finally {
       errorSpy.mockRestore();
     }
+  });
+
+  it("单选展开跨过 180px 阈值时更新锚点和宽度，保留搜索与键盘焦点", () => {
+    const change = vi.fn();
+    const { container } = render(
+      <OmniSelect label="销货组织" searchable defaultValue="gd" onChange={change} options={[
+        { ...SELECT_OPTIONS[0], group: "总部", dotColor: "#0f5ea8" },
+        { ...SELECT_OPTIONS[1], group: "分部" },
+        { ...SELECT_OPTIONS[2], group: "分部", disabled: true },
+      ]} />,
+    );
+    let width = 331;
+    Object.defineProperty(container.querySelector(".oui-root")!, "offsetWidth", { get: () => width });
+    Object.defineProperty(container.querySelector(".oui-prefix")!, "offsetWidth", { value: 76 });
+    fireEvent.click(screen.getByRole("combobox"));
+    const portal = document.querySelector<HTMLElement>(".oui-select-portal")!;
+    const wrapper = portal.closest(".semi-popover-wrapper")!;
+    expect(portal.style.width).toBe("255px");
+    expect(portal.style.marginLeft).toBe("");
+    expect(wrapper.getAttribute("x-placement")).toBe("bottomRight");
+    expect(getComputedStyle(portal).paddingTop).toBe("0px");
+    expect(resolveCssValue(screen.getByRole("listbox"), "border-radius")).toBe("8px");
+    expect(portal.querySelectorAll(".oui-dot")).toHaveLength(1);
+    expect(portal.querySelectorAll(".oui-badge")).toHaveLength(1);
+    expect(portal.querySelectorAll(".semi-select-group")).toHaveLength(2);
+    expect(portal.querySelectorAll('[aria-disabled="true"]')).toHaveLength(1);
+    const input = container.querySelector("input")!;
+    input.focus();
+    fireEvent.change(input, { target: { value: "苏州" } });
+    expect(portal.querySelector(".oui-opt-title .oui-hl")?.textContent).toBe("苏州");
+    expect(getComputedStyle(container.querySelector(".semi-select-selection-text")!).display).toBe("none");
+    fireEvent.change(input, { target: { value: "华东" } });
+    expect(portal.querySelector(".oui-opt-sub .oui-hl")?.textContent).toBe("华东");
+    width = 218;
+    fireEvent(window, new Event("resize"));
+    expect(portal.style.width).toBe("218px");
+    expect(wrapper.getAttribute("x-placement")).toBe("bottomLeft");
+    width = 256;
+    fireEvent(window, new Event("resize"));
+    expect(portal.style.width).toBe("180px");
+    expect(wrapper.getAttribute("x-placement")).toBe("bottomRight");
+    expect(document.activeElement).toBe(input);
+    expect(input.value).toBe("华东");
+    fireEvent.keyDown(input, { key: "Enter", keyCode: 13 });
+    expect(change).toHaveBeenCalledWith("sz", expect.objectContaining(SELECT_OPTIONS[1]));
+  });
+
+  it("悬停第三项后搜索到唯一结果，输入法确认不误选，回车直接回填并恢复完整列表", () => {
+    const change = vi.fn();
+    const { container } = render(
+      <OmniSelect label="销货组织" searchable defaultValue="gd" options={SELECT_OPTIONS} onChange={change} />,
+    );
+    const trigger = screen.getByRole("combobox");
+    fireEvent.click(trigger);
+    const input = container.querySelector("input")!;
+    const third = screen.getAllByRole("option")[2];
+    fireEvent.mouseEnter(third);
+    expect(input.getAttribute("aria-activedescendant")).toBe(third.id);
+    fireEvent.change(input, { target: { value: "香港" } });
+    const hit = screen.getByRole("option");
+    expect(input.getAttribute("aria-activedescendant")).toBe(hit.id);
+    expect(hit.querySelector(".oui-hl")?.textContent).toBe("香港");
+    expect(input.value).toBe("香港");
+    fireEvent.keyDown(input, { key: "Enter", keyCode: 13, isComposing: true });
+    expect(change).not.toHaveBeenCalled();
+    fireEvent.keyDown(input, { key: "Enter", keyCode: 13 });
+    expect(change).toHaveBeenCalledWith("hk", SELECT_OPTIONS[2]);
+    expect(trigger.textContent).toContain(SELECT_OPTIONS[2].label);
+    fireEvent.click(trigger);
+    expect(screen.getAllByRole("option")).toHaveLength(SELECT_OPTIONS.length);
+    expect(container.querySelector("input")!.value).toBe("");
+    expect(screen.getByRole("option", { selected: true }).textContent).toContain(SELECT_OPTIONS[2].label);
+  });
+
+  it("关闭重开后重新定位分组搜索，禁用项不提交，清空与受控回填保留完整数据", async () => {
+    const change = vi.fn();
+    const options = SELECT_OPTIONS.map((opt, i) => ({ ...opt, group: "国内外", disabled: i === 2 }));
+    const props = { label: "销货组织", searchable: true, options, onChange: change };
+    const { container, rerender } = render(<OmniSelect {...props} value="gd" />);
+    const trigger = screen.getByRole("combobox");
+    fireEvent.click(trigger);
+    const disabled = screen.getAllByRole("option")[2];
+    fireEvent.mouseEnter(disabled);
+    fireEvent.click(disabled);
+    fireEvent.keyDown(container.querySelector("input")!, { key: "Escape", keyCode: 27 });
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(trigger);
+    const input = container.querySelector("input")!;
+    fireEvent.change(input, { target: { value: "香港" } });
+    fireEvent.keyDown(input, { key: "Enter", keyCode: 13 });
+    expect(change).not.toHaveBeenCalled();
+    fireEvent.change(input, { target: { value: "" } });
+    expect(screen.getAllByRole("option")).toHaveLength(options.length);
+    expect(trigger.textContent).toContain(options[0].label);
+    fireEvent.mouseEnter(screen.getAllByRole("option")[2]);
+    fireEvent.change(input, { target: { value: "华东" } });
+    expect(input.getAttribute("aria-activedescendant")).toBe(screen.getByRole("option").id);
+    fireEvent.keyDown(input, { key: "Enter", keyCode: 13 });
+    await waitFor(() => expect(change).toHaveBeenCalledWith("sz", options[1]));
+    expect(trigger.textContent).toContain(options[0].label);
+    rerender(<OmniSelect {...props} value="sz" />);
+    expect(trigger.textContent).toContain(options[1].label);
+    fireEvent.click(trigger);
+    expect(screen.getByRole("option", { selected: true }).textContent).toContain(options[1].label);
+  });
+
+  it("显式宽度和展开方向优先，远程同名组的新结果仍响应搜索", () => {
+    const onSearch = vi.fn();
+    const props = { label: "机构", remote: true, onSearch, dropdownStyle: { width: 160 }, position: "topLeft" as const };
+    const { container, rerender } = render(
+      <OmniSelect {...props} options={[{ value: "1", label: "原机构", group: "华东" }]} />,
+    );
+    Object.defineProperty(container.querySelector(".oui-root")!, "offsetWidth", { value: 400 });
+    Object.defineProperty(container.querySelector(".oui-prefix")!, "offsetWidth", { value: 60 });
+    fireEvent.click(screen.getByRole("combobox"));
+    const portal = document.querySelector<HTMLElement>(".oui-select-portal")!;
+    expect(portal.style.width).toBe("160px");
+    expect(portal.style.minWidth).toBe("");
+    expect(portal.closest(".semi-popover-wrapper")?.getAttribute("x-placement")).toBe("topLeft");
+    fireEvent.change(container.querySelector("input")!, { target: { value: "南京" } });
+    expect(onSearch).toHaveBeenCalledWith("南京");
+    expect(screen.getByRole("option").textContent).toBe("原机构");
+    rerender(<OmniSelect {...props} options={[{ value: "2", label: "南京分部", group: "华东" }]} />);
+    expect(screen.getByRole("option").querySelector(".oui-hl")?.textContent).toBe("南京");
+    rerender(<OmniSelect {...props} options={[{ value: "2", label: "南京总部", group: "华东" }]} />);
+    expect(screen.getByRole("option").textContent).toBe("南京总部");
+  });
+
+  it("宽框多选用右锚点，标签下方没有透明占位", () => {
+    render(<OmniMultiSelect label="意向产品线" options={MULTI_OPTIONS} />);
+    const trigger = screen.getByRole("combobox");
+    Object.defineProperty(trigger, "offsetWidth", { value: 680 });
+    Object.defineProperty(trigger.querySelector(".oui-prefix")!, "offsetWidth", { value: 86 });
+    fireEvent.click(trigger);
+    const panel = screen.getByRole("dialog");
+    expect(panel.style.width).toBe("594px");
+    expect(resolveCssValue(panel.querySelector(".oui-panel")!, "border-radius")).toBe("8px");
+    expect(panel.style.marginLeft).toBe("");
+    expect(panel.closest(".semi-popover-wrapper")?.getAttribute("x-placement")).toBe("bottomRight");
+  });
+
+  it("详情诊断卡保持 Semi 外壳背景和链接点击能力", async () => {
+    render(<OmniDetailKpiHoverSlot trigger={<span>回访</span>} cardTitle="跟进明细"
+      cardAction={<a href="#history">查看记录</a>} cardContent="已回访" />);
+    fireEvent.mouseEnter(screen.getByText("回访").parentElement!);
+    const link = await screen.findByRole("link", { name: "查看记录" });
+    const wrapper = link.closest(".semi-popover-wrapper")!;
+    expect(resolveCssValue(link.closest(".oui-detail-hover-card")!, "--oui-panel-radius")).toBe("2px");
+    expect(getComputedStyle(wrapper).pointerEvents).toBe("auto");
+    expect(getComputedStyle(wrapper).backgroundColor).not.toBe("transparent");
+    expect(getComputedStyle(link).pointerEvents).toBe("auto");
   });
 });

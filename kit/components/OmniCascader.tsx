@@ -19,6 +19,7 @@ import {
 } from "react";
 import { focusPickerItem, usePickerKeyboard } from "./usePickerKeyboard";
 import { useOmniFormConfig } from "./OmniFormBanners";
+import { useTailDropdownLayout } from "./useTailDropdownLayout";
 import type { OmniCascaderNode, OmniFieldBaseProps } from "./types";
 
 export type OmniCascaderTagLayout = "wrap" | "collapse";
@@ -191,7 +192,6 @@ export function OmniCascader({
   const [open, setOpen] = useState(false);
   const [keyword, setKeyword] = useState("");
   const [activeTrail, setActiveTrail] = useState<string[]>([]);
-  const [triggerWidth, setTriggerWidth] = useState<number>(0);
 
   const triggerRef = useRef<HTMLDivElement | null>(null);
   const colsRef = useRef<HTMLDivElement | null>(null);
@@ -204,6 +204,13 @@ export function OmniCascader({
     () => flattenCascaderPaths(options, changeOnSelect),
     [options, changeOnSelect],
   );
+  // 每列 148px，另计面板两侧边框。四级及以上在列容器内横向滚动。
+  const minPanelWidth = useMemo(() => {
+    const depth = flatPaths.reduce((max, path) => Math.max(max, path.valuePath.length), 1);
+    return Math.min(depth, 3) * 148 + 2;
+  }, [flatPaths]);
+  const tailLayout = useTailDropdownLayout(triggerRef, { open, minTailWidth: minPanelWidth });
+
 
   const selectedKeySet = useMemo(() => {
     const set = new Set<string>();
@@ -216,22 +223,6 @@ export function OmniCascader({
     }
     return set;
   }, [currentMulti, currentSingle, multiple]);
-
-  const measureTriggerWidth = useCallback(() => {
-    const el = triggerRef.current;
-    if (!el) return;
-    const width = el.offsetWidth;
-    setTriggerWidth(width);
-  }, []);
-
-  useEffect(() => {
-    measureTriggerWidth();
-    const el = triggerRef.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() => measureTriggerWidth());
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [measureTriggerWidth]);
 
   const commitSingle = useCallback(
     (next: string[] | undefined) => {
@@ -262,11 +253,10 @@ export function OmniCascader({
 
   const openPicker = useCallback(() => {
     if (!isInteractive) return;
-    measureTriggerWidth();
     setActiveTrail(initialTrail());
     setKeyword("");
     setOpen(true);
-  }, [initialTrail, isInteractive, measureTriggerWidth]);
+  }, [initialTrail, isInteractive]);
 
   const updateSearch = (text: string) => {
     if (!text.trim()) setActiveTrail(initialTrail());
@@ -449,7 +439,6 @@ export function OmniCascader({
   const hiddenTagCount = multiTags.length - visibleTags.length;
 
   const hasValue = multiple ? multiTags.length > 0 : Boolean(singleDisplayText);
-  const panelWidth = triggerWidth || 444;
 
   const triggerNode = (
     <div
@@ -557,15 +546,17 @@ export function OmniCascader({
         visible={open}
         onClickOutSide={closePicker}
         {...keyboard.popoverProps}
-        position="bottomLeft"
+        position={tailLayout.position}
         spacing={4}
+        rePosKey={tailLayout.rePosKey}
         autoAdjustOverflow
         getPopupContainer={getPopupContainer}
         style={{
           padding: 0,
-          borderRadius: 2,
+          borderRadius: 8,
           background: "transparent",
           boxShadow: "none",
+          border: "none",
         }}
         content={
           <div
@@ -574,7 +565,7 @@ export function OmniCascader({
             className="oui-portal"
             data-oui-portal="1"
             data-oui-size={size}
-            style={{ width: panelWidth }}
+            style={{ width: tailLayout.panelWidth, maxWidth: "100vw" }}
           >
             <div className="oui-panel">
               <div className="oui-panel-search">
@@ -707,7 +698,7 @@ export function OmniCascader({
                                 }
                               }
                             }}
-                            className={`oui-cascader-item${isActive || isSel ? " is-active" : ""}`}
+                            className={`oui-cascader-item${isSel ? " is-selected" : isActive ? " is-active" : ""}`}
                             aria-disabled={isNodeDisabled || undefined}
                             style={
                               isNodeDisabled

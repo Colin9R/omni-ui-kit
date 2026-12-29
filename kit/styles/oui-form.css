@@ -951,16 +951,16 @@
   flex-direction: column !important;
   width: 100% !important;
   background: var(--oui-surface, #ffffff) !important;
-  border: 1px solid var(--oui-panel-border, #dfe5ec) !important;
-  border-radius: var(--oui-panel-radius, 2px) !important;
-  box-shadow: var(--oui-shadow-panel, 0 8px 24px rgba(16, 42, 67, 0.12)) !important;
+  border: 1px solid var(--oui-panel-border, rgba(15, 23, 42, 0.09)) !important;
+  border-radius: var(--oui-panel-radius, 8px) !important;
+  box-shadow: var(--oui-shadow-panel, 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -4px rgba(15, 23, 42, 0.10), 0 18px 36px -12px rgba(15, 23, 42, 0.06)) !important;
   overflow: hidden !important;
 }
 
 .oui-portal[data-oui-portal="1"] .oui-reg-cap {
   padding: 6px 12px !important;
   background: #f8fafd !important;
-  border-bottom: 1px solid var(--oui-line, #eef1f6) !important;
+  border-bottom: 1px solid var(--oui-panel-divider, rgba(15, 23, 42, 0.06)) !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
@@ -972,6 +972,19 @@
 .oui-portal[data-oui-portal="1"] .oui-reg-list {
   max-height: 270px !important;
   overflow-y: auto !important;
+  padding: 5px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-reg-list::-webkit-scrollbar {
+  width: 5px !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-reg-list::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.24) !important;
+  border-radius: 999px !important;
 }
 
 .oui-portal[data-oui-portal="1"] .oui-reg-empty {
@@ -987,30 +1000,26 @@
 
 .oui-portal[data-oui-portal="1"] .oui-reg-opt {
   width: 100% !important;
+  flex-shrink: 0 !important;
   border: 0 !important;
-  border-bottom: 1px solid #f1f5f9 !important;
+  border-radius: var(--oui-option-radius, 6px) !important;
   background: var(--oui-surface, #ffffff) !important;
-  padding: 8px 12px !important;
+  padding: 8px 10px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
   gap: 10px !important;
   text-align: left !important;
   cursor: pointer !important;
-  transition: background-color 0.1s ease !important;
-}
-
-.oui-portal[data-oui-portal="1"] .oui-reg-opt:last-child {
-  border-bottom: 0 !important;
+  transition: background-color 0.12s ease !important;
 }
 
 .oui-portal[data-oui-portal="1"] .oui-reg-opt:hover:not(.is-disabled):not(:disabled) {
-  background: #f4f8fc !important;
+  background: var(--oui-option-hover, #f3f6fa) !important;
 }
 
 .oui-portal[data-oui-portal="1"] .oui-reg-opt.is-selected {
   background: var(--oui-brand-soft, #eaf2fa) !important;
-  box-shadow: inset 3px 0 0 var(--oui-brand, #0F5EA8) !important;
 }
 
 .oui-portal[data-oui-portal="1"] .oui-reg-opt.is-disabled,
@@ -2998,25 +3007,26 @@
   border-top: 1px solid #e6edf5 !important;
 }
 
-/* 换类贴底浮层（双锁 .oui-portal[data-oui-portal="1"]） */
+/* 换类贴底浮层（双锁 .oui-portal[data-oui-portal="1"] · 统一方案 A 悬浮胶囊质感） */
 .oui-portal[data-oui-portal="1"].oui-cat-menu {
   display: flex !important;
   flex-direction: column !important;
+  gap: 2px !important;
   min-width: 148px !important;
-  padding: 4px 0 !important;
+  padding: 5px !important;
   background: var(--oui-surface, #ffffff) !important;
-  border: 1px solid var(--oui-panel-border, #dfe5ec) !important;
-  border-radius: var(--oui-panel-radius, 2px) !important;
-  box-shadow: var(--oui-shadow-panel, 0 8px 24px rgba(16, 42, 67, 0.14)) !important;
+  border: 1px solid var(--oui-panel-border, rgba(15, 23, 42, 0.09)) !important;
+  border-radius: var(--oui-panel-radius, 8px) !important;
+  box-shadow: var(--oui-shadow-panel, 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -4px rgba(15, 23, 42, 0.10), 0 18px 36px -12px rgba(15, 23, 42, 0.06)) !important;
   overflow: hidden !important;
 }
 
 .oui-portal[data-oui-portal="1"] .oui-cat-menu-opt {
   width: 100% !important;
-  height: 32px !important;
-  padding: 0 11px !important;
+  height: 31px !important;
+  padding: 0 9px !important;
   border: 0 !important;
-  border-radius: 0 !important;
+  border-radius: var(--oui-option-radius, 6px) !important;
   background: var(--oui-surface, #ffffff) !important;
   color: var(--oui-text, #1d2129) !important;
   font-size: 12px !important;
@@ -3029,11 +3039,11 @@
   gap: 10px !important;
   cursor: pointer !important;
   text-align: left !important;
-  transition: background-color 0.1s ease !important;
+  transition: background-color 0.12s ease !important;
 }
 
 .oui-portal[data-oui-portal="1"] .oui-cat-menu-opt:hover {
-  background: var(--oui-option-hover, #eef2f7) !important;
+  background: var(--oui-option-hover, #f3f6fa) !important;
 }
 
 .oui-portal[data-oui-portal="1"] .oui-cat-menu-opt.is-selected {

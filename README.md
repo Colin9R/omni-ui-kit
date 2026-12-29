@@ -8,14 +8,14 @@
 
 项目需使用 **React 和 React DOM 19.x**，并能编译依赖中的 TS/TSX 源码。Semi UI 和 Semi Icons 均固定为 **2.105.2**。
 
-套件尚未发布到 npm。请在项目根目录用 pnpm 10 安装 Git 标签 [v1.3.0](https://github.com/Colin9R/omni-ui-kit/tree/v1.3.0)，升级前查看[变更记录](./CHANGELOG.md)。
+套件尚未发布到 npm。请在项目根目录用 pnpm 10 安装 Git 标签 [v1.3.2](https://github.com/Colin9R/omni-ui-kit/tree/v1.3.2)，升级前查看[变更记录](./CHANGELOG.md)。
 
 ```bash
 pnpm add -E \
   @douyinfe/semi-ui@2.105.2 \
   @douyinfe/semi-icons@2.105.2
 
-pnpm add '@colin9r/omni-ui-kit@github:Colin9R/omni-ui-kit#v1.3.0'
+pnpm add '@colin9r/omni-ui-kit@github:Colin9R/omni-ui-kit#v1.3.2'
 ```
 
 将以下代码放入 `src/App.tsx`，即可按城市名称搜索和选择。全局样式只需引入一次。
@@ -39,11 +39,11 @@ export default function App() {
 <details>
 <summary>按需拷贝源码到项目，代替 Git 依赖</summary>
 
-保留上述 React 和 Semi 依赖。以下命令在宿主根目录运行，先用[安装脚本](./scripts/install-into-project.mjs)预览，再去掉 `--dry-run` 执行复制。已有 v1.3.0 源码时，直接将 `kit` 指向仓库根目录，跳过克隆。
+保留上述 React 和 Semi 依赖。以下命令在宿主根目录运行，先用[安装脚本](./scripts/install-into-project.mjs)预览，再去掉 `--dry-run` 执行复制。已有 v1.3.2 源码时，直接将 `kit` 指向仓库根目录，跳过克隆。
 
 ```bash
 kit="$HOME/.local/share/omni-ui-kit"
-git clone --depth 1 --branch v1.3.0 \
+git clone --depth 1 --branch v1.3.2 \
   https://github.com/Colin9R/omni-ui-kit.git \
   "$kit"
 
@@ -98,10 +98,10 @@ pnpm exec vitest run \
 
 **下载 v1.3.0**　[选择器](https://github.com/Colin9R/omni-ui-kit/releases/download/v1.3.0/omni-pickers-showcase-demo.html) · [字段对照](https://github.com/Colin9R/omni-ui-kit/releases/download/v1.3.0/omni-forms-showcase-demo.html) · [全页与抽屉表单](https://github.com/Colin9R/omni-ui-kit/releases/download/v1.3.0/omni-form-showcase-demo.html) · [数据列表](https://github.com/Colin9R/omni-ui-kit/releases/download/v1.3.0/omni-table-showcase-demo.html) · [平面详情](https://github.com/Colin9R/omni-ui-kit/releases/download/v1.3.0/omni-detail-showcase-demo.html)
 
-任选一个 HTML，下载后双击即可离线使用。五个示例直接复用套件的 React 组件和[共享样式](./kit/styles/all.css)。
+以上下载均为 **v1.3.0 旧版示例**，双击 HTML 即可离线使用。要体验 v1.3.2 的下拉优化，请用该标签的源码在本地预览或构建。五个示例直接复用套件的 React 组件和[共享样式](./kit/styles/all.css)。
 
 - **开发预览**　在仓库根目录运行 `pnpm install --frozen-lockfile` 和 `pnpm demo`，打开终端显示的地址，默认进入选择器页，顶部导航可切换至字段对照、客户表单、客户列表与客户详情。
-- **离线构建**　运行 `pnpm build:demos`，在 `dist/demos/` 获取五份单文件 HTML（含 `omni-detail-showcase-demo.html`）。构建产物不提交到 Git。[源码目录](./demos/) 中的同名 HTML 仅用于开发，不能单独下载运行。
+- **离线构建**　在 v1.3.2 仓库根目录运行 `pnpm install --frozen-lockfile` 和 `pnpm build:demos`，在 `dist/demos/` 获取五份单文件 HTML（含 `omni-detail-showcase-demo.html`）。构建产物不提交到 Git。[源码目录](./demos/) 中的同名 HTML 仅用于开发，不能单独下载运行。
 
 ## 缩放补丁与升级
 
@@ -155,7 +155,7 @@ pnpm test kit/tests --maxWorkers=1
 
 在 React 页面上验证键盘操作和下拉布局。
 
-1. 将根节点 `zoom` 分别设为 `1`、`1.1`、`1.28`，每次重新展开 Select。空间充足且使用默认宽度时，触发器与浮层外框的左缘和宽度误差应各不超过 1 CSS 像素。
+1. 将根节点 `zoom` 分别设为 `1`、`1.1`、`1.28`，每次展开默认配置的 `OmniSelect`。前置标签后方宽度达到 180px 时，面板左齐分隔线、右齐触发框，否则与整框等宽。空间充足时两边误差各不超过 1 CSS 像素。展开中调整容器宽度，确认位置随之更新，搜索词和焦点保留。
 2. 确认长选项末尾显示省略号，勾选图标完整可见。再检查右边界对齐、自定义宽度和页签内挂载。
 
 ## Agent Skills

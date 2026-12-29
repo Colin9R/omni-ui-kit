@@ -1172,13 +1172,21 @@
   gap: 8px !important;
 }
 
-/* ---------- 9. 浮层内三档表头漏斗与更多菜单 ---------- */
+/* ---------- 9. 浮层内三档表头漏斗与更多菜单（统一方案 A 悬浮胶囊质感） ---------- */
 .oui-portal[data-oui-portal="1"] .oui-hf-panel {
-  padding: 12px !important;
+  padding: 10px !important;
   display: flex !important;
   flex-direction: column !important;
-  gap: 8px !important;
+  gap: 7px !important;
   background: #ffffff !important;
+  border-radius: var(--oui-panel-radius, 8px) !important;
+}
+
+/* 高级筛选挂在 Portal 内，三个下拉触发框都要撑满各自的网格列。 */
+.oui-portal[data-oui-portal="1"] .oui-hf-panel .semi-select.oui-semi-select {
+  width: 100% !important;
+  height: var(--oui-height) !important;
+  font-size: var(--oui-font-size) !important;
 }
 
 .oui-portal[data-oui-portal="1"] .oui-hf-head {
@@ -1186,6 +1194,7 @@
   align-items: center !important;
   justify-content: space-between !important;
   gap: 8px !important;
+  padding: 0 2px !important;
 }
 
 .oui-portal[data-oui-portal="1"] .oui-hf-head strong {
@@ -1199,7 +1208,7 @@
   align-items: center !important;
   height: 18px !important;
   padding: 0 6px !important;
-  border-radius: 3px !important;
+  border-radius: 4px !important;
   font-size: 10.5px !important;
   font-weight: 500 !important;
   background: var(--oui-brand-soft) !important;
@@ -1217,8 +1226,8 @@
   align-items: center !important;
   justify-content: space-between !important;
   gap: 8px !important;
-  padding: 4px 2px !important;
-  border-bottom: 1px solid #edf1f7 !important;
+  padding: 3px 2px 6px !important;
+  border-bottom: 1px solid var(--oui-panel-divider, rgba(15, 23, 42, 0.06)) !important;
   font-size: 11px !important;
   color: #64748b !important;
 }
@@ -1226,15 +1235,24 @@
 .oui-portal[data-oui-portal="1"] .oui-hf-list {
   display: flex !important;
   flex-direction: column !important;
-  gap: 1px !important;
+  gap: 2px !important;
   max-height: 214px !important;
   overflow-y: auto !important;
 }
 
+.oui-portal[data-oui-portal="1"] .oui-hf-list::-webkit-scrollbar {
+  width: 5px !important;
+}
+
+.oui-portal[data-oui-portal="1"] .oui-hf-list::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.24) !important;
+  border-radius: 999px !important;
+}
+
 .oui-portal[data-oui-portal="1"] .oui-hf-item {
-  min-height: 30px !important;
-  padding: 4px 6px !important;
-  border-radius: 3px !important;
+  min-height: 31px !important;
+  padding: 4px 8px !important;
+  border-radius: var(--oui-option-radius, 6px) !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
@@ -1243,6 +1261,7 @@
   user-select: none !important;
   font-size: 12px !important;
   color: var(--oui-text) !important;
+  transition: background-color 0.12s ease !important;
 }
 
 .oui-portal[data-oui-portal="1"] .oui-hf-item:hover {
@@ -1251,7 +1270,7 @@
 
 .oui-portal[data-oui-portal="1"] .oui-hf-foot {
   padding-top: 8px !important;
-  border-top: 1px solid #edf1f7 !important;
+  border-top: 1px solid var(--oui-panel-divider, rgba(15, 23, 42, 0.06)) !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
@@ -1260,10 +1279,10 @@
 
 .oui-portal[data-oui-portal="1"] .oui-hf-loadmore {
   margin-top: 4px !important;
-  height: 26px !important;
+  height: 28px !important;
   width: 100% !important;
   border: 1px dashed #cbd5e1 !important;
-  border-radius: 3px !important;
+  border-radius: 6px !important;
   background: #f8fafd !important;
   color: var(--oui-brand) !important;
   font-size: 11px !important;
@@ -1277,17 +1296,20 @@
 }
 
 .oui-portal[data-oui-portal="1"] .oui-more-menu {
-  min-width: 112px !important;
-  padding: 4px !important;
+  min-width: 120px !important;
+  padding: 5px !important;
   background: #ffffff !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
 }
 
 .oui-portal[data-oui-portal="1"] .oui-more-item {
   width: 100% !important;
   min-height: 30px !important;
-  padding: 4px 10px !important;
+  padding: 4px 9px !important;
   border: 0 !important;
-  border-radius: 3px !important;
+  border-radius: var(--oui-option-radius, 6px) !important;
   background: transparent !important;
   color: var(--oui-text) !important;
   font-size: 12px !important;
@@ -1296,6 +1318,7 @@
   display: flex !important;
   align-items: center !important;
   cursor: pointer !important;
+  transition: background-color 0.12s ease, color 0.12s ease !important;
 }
 
 .oui-portal[data-oui-portal="1"] .oui-more-item:hover:not(:disabled) {
@@ -1313,6 +1336,6 @@
 
 .oui-portal[data-oui-portal="1"] .oui-more-divider {
   height: 1px !important;
-  background: #edf1f7 !important;
-  margin: 4px 6px !important;
+  background: var(--oui-panel-divider, rgba(15, 23, 42, 0.06)) !important;
+  margin: 3px 6px !important;
 }

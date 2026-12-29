@@ -1405,6 +1405,7 @@ describe("omni-form-suite 四层防污染装甲与交互契约测试", () => {
     fireEvent.click(screen.getByRole("button", { name: "更换「sample-solution-spec.pdf」的分类" }));
     const portalMenu = document.querySelector('.oui-portal[data-oui-portal="1"].oui-cat-menu');
     expect(portalMenu).not.toBeNull();
+    expect(getComputedStyle(portalMenu!.closest(".semi-popover-wrapper")!).pointerEvents).toBe("auto");
     fireEvent.click(screen.getByRole("menuitemradio", { name: "评审资料" }));
     expect(onChangeCategory).toHaveBeenCalledWith(items[0], "REVIEW");
 

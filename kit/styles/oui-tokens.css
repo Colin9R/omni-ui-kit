@@ -56,6 +56,22 @@
   --oui-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
 }
 
+/* 选择器和菜单专用。企业检索与组织弹窗也使用 .oui-panel，附件换类菜单自身就是 Portal。 */
+.oui-portal.oui-select-portal,
+.oui-portal[data-oui-portal="1"] > .oui-panel,
+.oui-portal[data-oui-portal="1"].oui-cat-menu {
+  --oui-brand-soft: color-mix(in srgb, var(--oui-brand) 8.5%, #ffffff);
+  --oui-brand-soft-subtle: color-mix(in srgb, var(--oui-brand) 6%, #ffffff);
+  --oui-brand-soft-hover: color-mix(in srgb, var(--oui-brand) 12%, #ffffff);
+  --oui-panel-border: rgba(15, 23, 42, 0.09);
+  --oui-panel-divider: rgba(15, 23, 42, 0.06);
+  --oui-option-hover: #f3f6fa;
+  --oui-search-bg: #f3f5f9;
+  --oui-panel-radius: 8px;
+  --oui-option-radius: 6px;
+  --oui-shadow-panel: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -4px rgba(15, 23, 42, 0.10), 0 18px 36px -12px rgba(15, 23, 42, 0.06);
+}
+
 .oui-root[data-oui="1"][data-oui-size="sm"],
 .oui-portal[data-oui-portal="1"][data-oui-size="sm"] {
   --oui-height: 28px;

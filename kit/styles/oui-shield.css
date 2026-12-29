@@ -243,7 +243,7 @@
 }
 
 .oui-root[data-oui="1"] .semi-select.oui-semi-select .semi-select-content-wrapper,
-.oui-root[data-oui="1"] .semi-select.oui-semi-select .semi-select-selection-text {
+.oui-root[data-oui="1"] .semi-select.oui-semi-select .semi-select-selection-text:not(.semi-select-selection-text-hide) {
   display: flex !important;
   align-items: center !important;
   gap: 5px !important;
@@ -255,6 +255,25 @@
   font-size: 12px !important;
   font-weight: 400 !important;
   color: var(--oui-placeholder) !important;
+}
+
+.oui-root[data-oui="1"] .semi-select.oui-semi-select .semi-select-arrow {
+  color: #64748b !important;
+  transition: transform 0.15s ease, color 0.15s ease !important;
+}
+
+.oui-root[data-oui="1"] .semi-select.oui-semi-select.semi-select-open .semi-select-arrow {
+  transform: rotate(180deg) !important;
+  color: var(--oui-brand) !important;
+}
+
+.oui-root[data-oui="1"] .semi-select.oui-semi-select .semi-select-clear {
+  color: #94a3b8 !important;
+  transition: color 0.14s ease !important;
+}
+
+.oui-root[data-oui="1"] .semi-select.oui-semi-select .semi-select-clear:hover {
+  color: var(--oui-muted) !important;
 }
 
 /* 严格排除内部搜索框 .semi-select-input，防止左竖线/双层框污染 */
@@ -552,14 +571,16 @@
   cursor: not-allowed !important;
 }
 
-/* ---------- Portal 通用贴底浮层装甲（Select / DatePicker / Popover 下拉统一样式） ---------- */
-.oui-portal[data-oui-portal="1"].semi-popover-wrapper,
-.oui-portal[data-oui-portal="1"] .semi-popover-content,
-.oui-portal.oui-select-portal.semi-popover-wrapper,
-.oui-portal.oui-select-portal .semi-popover-content {
+/* 仅处理带双类标记的 Select。其他 Popover 自行管理背景、阴影和交互。 */
+.semi-popover-wrapper:has(> .semi-tooltip-content > .semi-popover > .semi-popover-content > .oui-portal.oui-select-portal) {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* 间距由 Semi spacing 控制，去掉列表外层默认的上下 4px。 */
+.oui-portal.oui-select-portal.semi-select-option-list-wrapper {
   padding: 0 !important;
-  border-radius: var(--oui-panel-radius) !important;
-  background: var(--oui-surface) !important;
 }
 
 .oui-portal[data-oui-portal="1"] .semi-select-option-list,
@@ -568,26 +589,73 @@
   border: 1px solid var(--oui-panel-border) !important;
   border-radius: var(--oui-panel-radius) !important;
   box-shadow: var(--oui-shadow-panel) !important;
-  padding: 4px 0 !important;
+  padding: 5px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+}
+
+.oui-portal[data-oui-portal="1"] .semi-select-option-list::-webkit-scrollbar,
+.oui-portal.oui-select-portal .semi-select-option-list::-webkit-scrollbar {
+  width: 5px !important;
+  height: 5px !important;
+}
+
+.oui-portal[data-oui-portal="1"] .semi-select-option-list::-webkit-scrollbar-track,
+.oui-portal.oui-select-portal .semi-select-option-list::-webkit-scrollbar-track {
+  background: transparent !important;
+}
+
+.oui-portal[data-oui-portal="1"] .semi-select-option-list::-webkit-scrollbar-thumb,
+.oui-portal.oui-select-portal .semi-select-option-list::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.24) !important;
+  border-radius: 999px !important;
+}
+
+.oui-portal[data-oui-portal="1"] .semi-select-option-list::-webkit-scrollbar-thumb:hover,
+.oui-portal.oui-select-portal .semi-select-option-list::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.42) !important;
+}
+
+.oui-portal[data-oui-portal="1"] .semi-select-group,
+.oui-portal.oui-select-portal .semi-select-group {
+  margin: 0 !important;
+  padding: 6px 9px 3px !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  line-height: 16px !important;
+  color: var(--oui-subtle) !important;
+  border-top: 0 !important;
+  user-select: none !important;
+}
+
+.oui-portal[data-oui-portal="1"] .semi-select-group:not(:first-child),
+.oui-portal.oui-select-portal .semi-select-group:not(:first-child) {
+  margin-top: 3px !important;
+  padding-top: 8px !important;
+  border-top: 1px solid var(--oui-panel-divider) !important;
 }
 
 .oui-portal[data-oui-portal="1"] .semi-select-option,
 .oui-portal.oui-select-portal .semi-select-option {
-  height: 34px !important;
-  min-height: 34px !important;
-  padding-inline: 12px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 9px !important;
+  border-radius: var(--oui-option-radius) !important;
   font-size: 12px !important;
   line-height: 20px !important;
   color: var(--oui-text) !important;
   display: flex !important;
   align-items: center !important;
   justify-content: flex-start !important;
+  gap: 8px !important;
+  transition: background-color 0.12s ease, color 0.12s ease !important;
 }
 
-.oui-portal[data-oui-portal="1"] .semi-select-option:hover,
-.oui-portal[data-oui-portal="1"] .semi-select-option-focused,
-.oui-portal.oui-select-portal .semi-select-option:hover,
-.oui-portal.oui-select-portal .semi-select-option-focused {
+.oui-portal[data-oui-portal="1"] .semi-select-option:hover:not(.semi-select-option-disabled),
+.oui-portal[data-oui-portal="1"] .semi-select-option-focused:not(.semi-select-option-disabled),
+.oui-portal.oui-select-portal .semi-select-option:hover:not(.semi-select-option-disabled),
+.oui-portal.oui-select-portal .semi-select-option-focused:not(.semi-select-option-disabled) {
   background: var(--oui-option-hover) !important;
 }
 
@@ -600,6 +668,34 @@
   font-weight: 600 !important;
 }
 
+.oui-portal[data-oui-portal="1"] .semi-select-option-selected:hover:not(.semi-select-option-disabled),
+.oui-portal.oui-select-portal .semi-select-option-selected:hover:not(.semi-select-option-disabled),
+.oui-portal[data-oui-portal="1"] .semi-select-option[aria-selected="true"]:hover:not(.semi-select-option-disabled),
+.oui-portal.oui-select-portal .semi-select-option[aria-selected="true"]:hover:not(.semi-select-option-disabled) {
+  background: var(--oui-brand-soft-hover) !important;
+}
+
+.oui-portal[data-oui-portal="1"] .semi-select-option-disabled,
+.oui-portal.oui-select-portal .semi-select-option-disabled,
+.oui-portal[data-oui-portal="1"] .semi-select-option[aria-disabled="true"],
+.oui-portal.oui-select-portal .semi-select-option[aria-disabled="true"] {
+  color: var(--oui-disabled-text) !important;
+  background: transparent !important;
+  cursor: not-allowed !important;
+}
+
+.oui-portal[data-oui-portal="1"] .semi-select-option-disabled .oui-opt-sub,
+.oui-portal.oui-select-portal .semi-select-option-disabled .oui-opt-sub,
+.oui-portal[data-oui-portal="1"] .semi-select-option[aria-disabled="true"] .oui-opt-sub,
+.oui-portal.oui-select-portal .semi-select-option[aria-disabled="true"] .oui-opt-sub {
+  color: #b8c4d4 !important;
+}
+
+.oui-portal[data-oui-portal="1"] .semi-select-option-disabled .oui-badge,
+.oui-portal.oui-select-portal .semi-select-option-disabled .oui-badge {
+  opacity: 0.55 !important;
+}
+
 /* 勾选图标统一置右、选项文字左侧零多余留白；未选中项严禁显色，仅选中态亮出品牌蓝勾 */
 .oui-portal[data-oui-portal="1"] .semi-select-option > .semi-select-option-icon,
 .oui-portal.oui-select-portal .semi-select-option > .semi-select-option-icon {
@@ -609,6 +705,9 @@
   margin-right: 0 !important;
   color: transparent !important;
   visibility: hidden !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
 }
 
 .oui-portal[data-oui-portal="1"] .semi-select-option-selected > .semi-select-option-icon,
@@ -622,16 +721,65 @@
 .oui-portal[data-oui-portal="1"] .semi-select-option > .semi-select-option-text,
 .oui-portal.oui-select-portal .semi-select-option > .semi-select-option-text {
   display: block !important;
+  flex: 1 1 auto !important;
   min-width: 0 !important;
   margin-left: 0 !important;
-  margin-right: 8px !important;
+  margin-right: 0 !important;
   font-size: 12px !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
   white-space: nowrap !important;
 }
+
+/* OmniSelect 富信息选项排版（圆点 / 主标题 / 微标 / 副说明 / 关键词高亮） */
+.oui-portal.oui-select-portal .oui-select-opt-content,
+.oui-portal[data-oui-portal="1"] .oui-select-opt-content {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+}
+
+.oui-portal.oui-select-portal .oui-select-opt-main,
+.oui-portal[data-oui-portal="1"] .oui-select-opt-main {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+}
+
+.oui-portal.oui-select-portal .oui-opt-title {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
 .oui-portal.oui-select-portal .oui-opt-sub {
   font-size: 11px !important;
   color: var(--oui-subtle) !important;
   white-space: nowrap !important;
+  max-width: 45% !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  flex-shrink: 0 !important;
+}
+
+.oui-portal.oui-select-portal .oui-hl {
+  background: #fef08a !important;
+  color: var(--oui-text) !important;
+  border-radius: 2px !important;
+  padding: 0 1px !important;
+}
+
+.oui-portal.oui-select-portal .semi-select-option-empty,
+.oui-portal[data-oui-portal="1"] .semi-select-option-empty {
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 20px 12px !important;
+  justify-content: center !important;
+  color: #94a3b8 !important;
+  background: transparent !important;
 }

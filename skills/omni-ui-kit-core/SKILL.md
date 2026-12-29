@@ -151,5 +151,5 @@ import "./omni-ui-kit/styles/oui-pickers.css";
 - [ ] **控件几何齐平**：同一行 `OmniInput` / `OmniSelect` / `OmniMultiSelect` / `OmniCascader` 计算高度严格一致（`sm=28px / md=32px / lg=34px`），框内标签与已选值及下拉选项字号同为 `12px`；
 - [ ] **搜索下拉无左竖线**：打开带 `filter` 搜索的 `OmniSelect`，确认内部搜索输入框无多余左竖线或双层边框；
 - [ ] **Semi Switch 零折行变形**：排查所有 `OmniSwitchField` 与原生 `<Switch>`，确认复用 Semi 原生尺寸（`40×24` / `26×16`）且无双字中文塞入胶囊引发 `启/用` 竖排截断，状态文案统一外置在开关右侧；
-- [ ] **多档缩放无漂移**：若宿主存在 `html { zoom }`，切换不同缩放档位验证贴底浮层与触发框严格等宽且左边缘误差 `<= 1px`；
+- [ ] **多档缩放无漂移**：若宿主存在 `html { zoom }`，切换不同缩放档位，验证选择器默认浮层对齐标签后半段，宽度不足时回落整框并满足各组件最小宽度，空间充足时对齐误差 `<= 1px`；
 - [ ] **无原生 `<select>`、裸露 `<input type="file">` 与手写图标**：全页面排查不存在浏览器原生 `<select>` 气泡、不存在未封装的原生 `[选择文件] 未选择任何文件` 控件，亦无手写字符 `×` 替代 `@douyinfe/semi-icons`。

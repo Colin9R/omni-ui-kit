@@ -1,7 +1,6 @@
 import {
   useCallback,
   useEffect,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -19,6 +18,7 @@ import {
 } from "@douyinfe/semi-icons";
 import { OmniFieldShell, renderHighlightedText } from "./OmniFieldShell";
 import { focusPickerItem, usePickerKeyboard } from "./usePickerKeyboard";
+import { useTailDropdownLayout } from "./useTailDropdownLayout";
 import type { OmniFieldBaseProps, OmniTreeNode } from "./types";
 
 interface OmniTreeSelectCommonProps extends OmniFieldBaseProps {
@@ -44,7 +44,7 @@ interface OmniTreeSelectCommonProps extends OmniFieldBaseProps {
   defaultExpandAll?: boolean;
   /** 指定默认展开的节点 ID 列表 */
   defaultExpandedIds?: readonly string[];
-  /** 弹层面板最小宽度（实际宽度取 max(触发框宽度, minPanelWidth)），默认 280 */
+  /** 弹层面板最小宽度（后半段不足时回落整框，至少 minPanelWidth），默认 280 */
   minPanelWidth?: number;
   /** 无匹配结果时的空态文案，默认 "暂无匹配节点" */
   emptyText?: string;
@@ -95,9 +95,6 @@ interface FilteredTreeResult {
 
 const INDENT_STEP = 18;
 const BASE_PADDING_LEFT = 10;
-
-const useIsomorphicLayoutEffect =
-  typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 function buildTreeIndex(nodes: readonly OmniTreeNode[]): TreeIndex {
   const nodeMap = new Map<string, OmniTreeNode>();
@@ -290,9 +287,12 @@ export function OmniTreeSelect(props: OmniTreeSelectProps) {
 
   const [open, setOpen] = useState(false);
   const [keyword, setKeyword] = useState("");
-  const [panelWidth, setPanelWidth] = useState<number>(minPanelWidth);
 
   const triggerRef = useRef<HTMLDivElement | null>(null);
+  const tailLayout = useTailDropdownLayout(triggerRef, {
+    open,
+    minTailWidth: minPanelWidth,
+  });
 
   const singleValue = !props.multiple
     ? isControlled
@@ -335,23 +335,7 @@ export function OmniTreeSelect(props: OmniTreeSelectProps) {
     updateOpen(false);
   }, [updateOpen]);
 
-  const measurePanelWidth = useCallback(() => {
-    const width = triggerRef.current?.offsetWidth ?? 0;
-    setPanelWidth(Math.max(width, minPanelWidth));
-  }, [minPanelWidth]);
-
-  useIsomorphicLayoutEffect(() => {
-    if (!open) {
-      return;
-    }
-    measurePanelWidth();
-    const onResize = () => measurePanelWidth();
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, [measurePanelWidth, open]);
-
   const keyboard = usePickerKeyboard(triggerRef, open, isDisabled, () => {
-    measurePanelWidth();
     updateOpen(true);
   }, closePanel);
   const pickerLabel = ariaLabel ?? (typeof label === "string" ? label : "节点选择");
@@ -662,7 +646,7 @@ export function OmniTreeSelect(props: OmniTreeSelectProps) {
       className="oui-portal"
       data-oui-portal="1"
       data-oui-size={size}
-      style={{ width: panelWidth }}
+      style={{ width: tailLayout.panelWidth }}
     >
       <div className="oui-panel">
         {searchable && (
@@ -756,15 +740,16 @@ export function OmniTreeSelect(props: OmniTreeSelectProps) {
       trigger="custom"
       visible={open}
       onClickOutSide={closePanel}
-      position="bottomLeft"
+      position={tailLayout.position}
       spacing={4}
       autoAdjustOverflow
       showArrow={false}
       {...keyboard.popoverProps}
-      rePosKey={`${multiple ? multipleValues.length : singleValue ?? ""}:${tagLayout}`}
+      rePosKey={`${multiple ? multipleValues.length : singleValue ?? ""}:${tagLayout}:${tailLayout.rePosKey}`}
       getPopupContainer={getPopupContainer}
       style={{
         padding: 0,
+        borderRadius: 8,
         background: "transparent",
         boxShadow: "none",
         border: "none",
@@ -797,9 +782,6 @@ export function OmniTreeSelect(props: OmniTreeSelectProps) {
           onShellClick={() => {
             if (isDisabled) {
               return;
-            }
-            if (!open) {
-              measurePanelWidth();
             }
             updateOpen(!open);
           }}

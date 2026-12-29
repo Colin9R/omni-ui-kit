@@ -53,9 +53,10 @@ type SemiPopoverStyle = ComponentProps<typeof Popover>["style"];
 
 const CLEAN_POPOVER_STYLE: SemiPopoverStyle = {
   padding: 0,
-  borderRadius: 2,
+  borderRadius: 8,
   background: "transparent",
   boxShadow: "none",
+  border: "none",
 };
 
 function resolveRowFlag<Row extends object>(
@@ -411,7 +412,7 @@ export function OmniTablePagination({
 
       <div
         style={{
-          width: 98,
+          width: 112,
           flexShrink: 0,
           ["--oui-height" as string]: "26px",
         }}
@@ -421,6 +422,8 @@ export function OmniTablePagination({
           dropdownClassName="oui-portal oui-select-portal"
           value={safePageSize}
           arrowIcon={<IconChevronDown size="small" />}
+          position="topLeft"
+          spacing={4}
           dropdownMatchSelectWidth
           getPopupContainer={getPopupContainer}
           aria-label="每页显示条数"

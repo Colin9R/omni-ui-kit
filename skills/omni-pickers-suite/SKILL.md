@@ -1,6 +1,6 @@
 ---
 name: omni-pickers-suite
-description: 在企业级高密度表单、顶部筛选工具栏与窄抽屉中落地 omni-ui-kit 统一表单外壳与五大选择器（OmniFieldShell、OmniInputs、OmniSelect、OmniMultiSelect、OmniTreeSelect、OmniOrgMemberPicker、OmniCascader），统一 100% Semi 官方图标、正圆细环微头像、贴底等宽面板与双栏部门+员工选人交互。
+description: 在企业级高密度表单、顶部筛选工具栏与窄抽屉中落地 omni-ui-kit 统一表单外壳与五大选择器（OmniFieldShell、OmniInputs、OmniSelect、OmniMultiSelect、OmniTreeSelect、OmniOrgMemberPicker、OmniCascader），统一 100% Semi 官方图标、正圆细环微头像、贴底自适应面板与双栏部门+员工选人交互。
 ---
 
 # Omni UI Kit 高密度表单与五大选择器套件 (`omni-pickers-suite`)
@@ -20,11 +20,11 @@ description: 在企业级高密度表单、顶部筛选工具栏与窄抽屉中�
 | :--- | :--- | :--- | :--- | :--- |
 | **`OmniFieldShell`** | 框内前置标签统一外壳（状态、报错、帮助、前缀槽与高度） | 无（承载容器） | 封装任意自定义输入控件或复合控件 | `OmniFieldBaseProps` |
 | **`OmniInputs`** | 融合式单行文本（`OmniInput`）、数字步进（`OmniInputNumber`）、日期/范围（`OmniDatePicker` / `OmniDateRangePicker`）、浅灰顶栏 `OmniTextArea`、短单选 `OmniSegmentedChoice` 与开关 `OmniSwitchField` | Semi 原生日期浮层 | 客户编码、报价金额、交货日期、开关/短选项、备注说明 | `OmniFieldBaseProps` |
-| **`OmniSelect`** | 单选 / 可搜索下拉选择器（原生 Semi `Select` 驱动） | 贴底等宽下拉列表（`34px` 行高） | 销货组织、客户等级、状态筛选、责任人单选 | `OmniSelectOption<V>` |
+| **`OmniSelect`** | 单选 / 可搜索下拉选择器（原生 Semi `Select` 驱动） | 后半段对齐，窄框回落整框（`32px` 行高） | 销货组织、客户等级、状态筛选、责任人单选 | `OmniSelectOption<V>` |
 | **`OmniMultiSelect`** | 多选标签下拉（内置搜索、全选/清空、换行或单行 `+N` 折叠） | 贴底搜索 + 工具条 + 复选列表 | 行业标签、适用产品线、多状态组合筛选 | `OmniSelectOption<V>` |
 | **`OmniTreeSelect`** | 层级树选择器（缩进引导竖线、三态复选框、高亮搜索） | 贴底搜索 + 引导线树列表 | 物料分类树、组织部门树、费用科目树 | `OmniTreeNode` |
-| **`OmniOrgMemberPicker`** | 部门 + 员工双栏联动选人（同时支持选部门与选人） | 默认 `popover` 宽浮层 `Math.max(triggerW, 600)`；可选 `modal` 居中弹窗 | 商机协作人、审批抄送范围、数据权限分配 | `OmniOrgDepartment` / `OmniOrgMember` / `OmniOrgSelectionValue` |
-| **`OmniCascader`** | 多列等宽级联选择器（支持路径搜索） | 与外部触发框**严格等宽**，多列 `flex: 1 1 0` 均分 | 省市区三级地址、连接器大类/系列/型号级联 | `OmniCascaderNode` |
+| **`OmniOrgMemberPicker`** | 部门 + 员工双栏联动选人（同时支持选部门与选人） | 默认 `popover` 宽浮层（最小 `600px`）；可选 `modal` 居中弹窗 | 商机协作人、审批抄送范围、数据权限分配 | `OmniOrgDepartment` / `OmniOrgMember` / `OmniOrgSelectionValue` |
+| **`OmniCascader`** | 多列等宽级联选择器（支持路径搜索） | 按层数保底，多列 `flex: 1 1 0` 均分 | 省市区三级地址、连接器大类/系列/型号级联 | `OmniCascaderNode` |
 
 ---
 
@@ -61,15 +61,16 @@ export interface OmniFieldBaseProps {
 
 ### 3.1 `OmniSelect`（单选 / 可搜索下拉）
 - 直接封装 Semi 原生 `<Select>` + 框内前置标签 `prefix`，彻底杜绝浏览器原生 `<select>` 系统弹窗。
+- **后部分等宽对齐与窄框兜底**：存在前置标签且后部分（`triggerWidth - prefixWidth`）`>= 180px` 时，按 `offsetWidth` 测量后半段宽度，用 Semi 的 `bottomRight` 将面板对齐分隔线与触发框右缘。其余情况回落整框。显式 `position` 或 `dropdownStyle` 宽度约束优先，关闭宽度匹配时不自动设宽。展开中调整容器或标签宽度须保留搜索词和焦点。
 - 选项支持丰富但不臃肿的商务元信息（来自 `OmniSelectOption`）：
   - `dotColor`：左侧 `7×7px` 语义状态色圆点；
   - `sub`：右侧轻量副说明（`11px` 浅灰，如工号/编码/简称）；
   - `badge`：右侧胶囊徽标（如「默认」销货组织标识）；
   - `group`：分组标题。
-- 下拉面板硬约束：`34px` 行高、`12px` 字号、悬停浅灰蓝 `#eef2f7`、选中态浅蓝底 `--oui-brand-soft` + 品牌蓝文字；勾选图标 `IconTick` 统一置右且文字左侧零多余留白；**未选中项 `.semi-select-option-icon` 必须锁定 `color: transparent; visibility: hidden;`（严禁无条件覆盖 Semi 原生透明隐藏规则导致未选态全显蓝勾），仅 `.semi-select-option-selected` / `[aria-selected="true"]` 亮出品牌蓝勾**。
+- 下拉面板硬约束（方案 A 悬浮胶囊风）：`8px` 面板圆角 + 三层柔阴影 + `4px` 呼吸顶距；列表内缩 `5px` + `32px` 行高、`6px` 悬浮圆角行、`12px` 字号、悬停浅灰 `#f3f6fa`、选中态浅蓝底 `--oui-brand-soft` + 品牌蓝文字、禁用态明确置灰不可点；勾选图标 `IconTick` 统一置右且文字左侧零多余留白；**未选中项 `.semi-select-option-icon` 必须锁定 `color: transparent; visibility: hidden;`（严禁无条件覆盖 Semi 原生透明隐藏规则导致未选态全显蓝勾），仅 `.semi-select-option-selected` / `[aria-selected="true"]` 亮出品牌蓝勾**。
 
 ### 3.2 `OmniMultiSelect`（多选标签下拉）
-- **面板结构**：顶部集成搜索框（带官方 `IconSearch`）+ 快捷工具栏（全选 / 清空 / 仅看已选）+ 带复选框的选项列表（`IconTick` 勾选态）+ 关键词命中黄色轻高亮 `.oui-hl`。
+- **面板结构**：采用方案 A 悬浮胶囊面板（`8px` 圆角、`5px` 列表内缩、`6px` 圆角行）与**后部分等宽对齐**（后部分 `>= minPanelWidth` 时左齐 `|` 竖线、右齐触发框右缘，极窄框回落整框保底 `minPanelWidth`）；顶部集成浅灰无重外发光内嵌搜索槽（带官方 `IconSearch`，杜绝与上方触发框双蓝光环打架）+ 快捷工具栏（全选 / 清空 / 仅看已选）+ 带复选框的选项列表（选中态使用柔和品牌浅雾底 `--oui-brand-soft-subtle` 与 Hover 解耦）+ 关键词命中黄色轻高亮 `.oui-hl`。
 - **双展示策略**：
   - **表单模式（默认换行）**：触发壳加 `.is-multiline`，`height: auto; min-height: var(--oui-height)`，标签与 `1px × 14px` 细竖线锚定在首行居中位置，右侧 Tag 流式换行增高，避免隐藏重要选中项。
   - **工具栏模式（单行折叠）**：配合 `size="sm"` 与 `.is-nowrap`，保持单行 `28px` 不撑破工具栏，溢出项自动收敛为 `.oui-tag.tone-count`（如 `+3`）等宽数字计数胶囊。
@@ -85,12 +86,12 @@ export interface OmniFieldBaseProps {
 
 1. **双弹层模式与三种选择口径**：
    - **选择口径 (`selectionMode`)**：支持 `"single-user"`（单选员工，默认）、`"multi-user"`（多选员工）与 `"dept-and-user"`（部门 + 员工混合多选，支持 `tagLayout="wrap" | "collapse"` 与 `maxTagCount`）。
-   - **`displayMode="popover"`（默认）**：贴底展开双栏宽浮层，宽度按 **`Math.max(triggerW, 600)`** 计算，兼顾表单原地轻量操作与双栏信息密度。
+   - **`displayMode="popover"`（默认）**：贴底展开双栏宽浮层，后半段达到 `600px` 时对齐后半段，否则回落整框并保底 `600px`。
    - **`displayMode="modal"`（可选）**：居中选人弹窗，适用于数千人大型组织或深层多级子公司架构；在多页签工作区中配合 `getPopupContainer` 锁定于当前页签容器内。
 2. **面板四区结构**：
    - **顶部搜索 + 部门面包屑**：跨部门全局检索姓名/岗位/工号；面包屑支持一键回跳任意上级部门。
    - **左侧部门树（`232px` 固定宽）**：带引导竖线的部门层级导航，可选勾选整个部门（写入 `departmentIds`）。
-   - **右侧成员列表（`minmax(0, 1fr)`，`40px` 行高）**：展示所选部门下属成员，行内包含复选框 + **正圆微头像** + 姓名 + 岗位/工号副文案。
+   - **右侧成员列表（`minmax(0, 1fr)`，`38px` 行高）**：展示所选部门下属成员，行内包含复选框 + **正圆微头像** + 姓名 + 岗位/工号副文案。
    - **底部已选汇总条 + 确定/取消操作栏**：实时预览已选部门（蓝胶囊）与已选员工（绿胶囊）并支持点击 `IconClose` 逐个移除，支持清空与确认提交。
 3. **姓氏首字正圆微头像红线（`.oui-avatar`）**：
    - 必须为 **`50%` 正圆 + `1px` 同色系清晰细圆环 + 充足内部留白**（`display: inline-grid; place-items: center;`）；
@@ -98,9 +99,9 @@ export interface OmniFieldBaseProps {
    - 使用四套柔和商务色板 `OmniAvatarTone = "brand" | "green" | "amber" | "indigo"`，严禁高饱和刺眼纯色或方角硬块。
 
 ### 3.5 `OmniCascader`（多列等宽级联选择器）
-- **严格等宽 + 列均分铁律**：浮层总宽按触发框 `offsetWidth`（含 `2px` 边框）与外部触发框 **0px 严格等宽**，内部可见级联列统一采用 `flex: 1 1 0`（`min-width: 148px`，超深层级自动横向滚动），彻底杜绝传统级联菜单“左侧窄列悬空、右侧留白或越界溢出”的视觉割裂。
+- **后部分等宽 + 列均分铁律**：按数据最大深度计算最小面板宽度，每列 `148px`，最多计三列，再加两侧共 `2px` 边框。后半段空间充足时对齐后半段，否则回落整框并保底。三列内容至少 `444px`，各列用 `flex: 1 1 0` 均分，更深层级或视口不足时在列容器内横向滚动。父级浏览激活态（浅灰）与最终选中项（品牌浅底+蓝勾）明确分层。
 - **已选联动与自动滚动定位铁律**：
-  - 打开面板、清空搜索词切回多列视图或异步树加载就绪时，必须同步当前选中路径至 `activeTrail`，并仅通过各列自身 `col.scrollTop`（`.oui-cascader-col` 设 `position: relative`）将每列的 `.is-active` 项居中滚动到列内可视区（严禁调用会扯动外层页面的 `scrollIntoView`）；
+  - 打开面板、清空搜索词切回多列视图或异步树加载就绪时，必须同步当前选中路径至 `activeTrail`，并仅通过各列自身 `col.scrollTop`（`.oui-cascader-col` 设 `position: relative`）将每列的 `[data-oui-entry]` 项（含已选末级）居中滚动到列内可视区（严禁调用会扯动外层页面的 `scrollIntoView`）；
   - 每列 React `key` 绑定父路径（`col-${level}-${prefix}`），切换上级节点时下级列自动复位回顶部 `scrollTop = 0`，当前操作列保持稳定不跳动。
 - **交互能力**：支持完整路径展示（如 `广东省 / 深圳市 / 宝安区`）、支持任意级或仅末级选择、支持关键字按全路径搜索定位，每列右侧有子级时展示官方 `IconChevronRight`。
 
@@ -181,6 +182,6 @@ import {
 - [ ] **默认外观正确**：未显式覆盖时呈现 `clean`（纯白底 + `1px × 14px` 居中细竖线）+ `auto`（按字贴合）+ `md`（`32px`）；
 - [ ] **图标 100% 官方化**：DOM 中不存在手写 `×`、`✓`、`▾` 字符按钮，悬停有值触发框时 `IconClear` 原位替换 `IconChevronDown` 无抖动；
 - [ ] **头像正圆清晰**：成员微头像实测 `border-radius: 50%`、宽 === 高（触发框 `22px`/`20px`，列表 `26px`）、具备清晰 `1px` 同色圆环；
-- [ ] **浮层对齐、等宽与勾选准确**：`OmniSelect` 未选态零假勾、仅选中项亮蓝勾；`OmniCascader` 与触发框 `0px` 等宽（`offsetWidth`）、已选值展开时各级列自动居中滚入可视区；`OmniInputNumber` 单位在步进槽左侧且 `22px` 微格贴最右内缘；`OmniTextArea` 仅顶部单计数器；
+- [ ] **浮层对齐、等宽与勾选准确**：`OmniSelect` 未选态零假勾、仅选中项亮蓝勾；`OmniCascader` 两级在 `320px` 窄框完整显示，三级在空间充足时面板至少 `446px`，已选值展开时各级自动居中滚入可视区；`OmniInputNumber` 单位在步进槽左侧且 `22px` 微格贴最右内缘；`OmniTextArea` 仅顶部单计数器；
 - [ ] **Switch 原生无变形**：`OmniSwitchField` 使用 Semi 原生 `<Switch>`（`40×24` / `26×16`），多字中文状态文案统一位于右侧 `.oui-switch-status`，无胶囊内竖排折行裁切；
-- [ ] **选人双模式与页签锁定**：`OmniOrgMemberPicker` 在 `popover` 模式下宽度 `>= Math.max(triggerW, 600)`，`modal` 模式下在多页签工作区完整落于当前页签容器内部。
+- [ ] **选人双模式与页签锁定**：`OmniOrgMemberPicker` 在 `popover` 模式下优先对齐后半段，最小宽度 `600px`，`modal` 模式下在多页签工作区完整落于当前页签容器内部。

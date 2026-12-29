@@ -1,11 +1,12 @@
-import { useId, useMemo, type ComponentProps, type CSSProperties, type ReactNode } from "react";
+import { createContext, useContext, useId, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import { Select } from "@douyinfe/semi-ui";
 import { IconChevronDown, IconClear } from "@douyinfe/semi-icons";
+import { renderHighlightedText } from "./OmniFieldShell";
 import { useOmniFormConfig } from "./OmniFormBanners";
+import { useTailDropdownLayout } from "./useTailDropdownLayout";
 import type { OmniFieldBaseProps, OmniSelectOption } from "./types";
 
 type SemiSelectProps = ComponentProps<typeof Select>;
-type SemiOptionProps = ComponentProps<typeof Select.Option>;
 
 export interface OmniSelectProps<V extends string | number = string>
   extends OmniFieldBaseProps {
@@ -31,7 +32,7 @@ export interface OmniSelectProps<V extends string | number = string>
   loading?: boolean;
   /** 无匹配选项时的空态内容 */
   emptyContent?: ReactNode;
-  /** 弹层展开位置，默认 "bottomLeft" */
+  /** 显式位置优先。默认按后半段右对齐，窄框左对齐。 */
   position?: SemiSelectProps["position"];
   /** 下拉面板附加类名 */
   dropdownClassName?: string;
@@ -47,6 +48,13 @@ export interface OmniSelectProps<V extends string | number = string>
   onClear?: () => void;
   /** 输入元素 ID */
   id?: string;
+}
+
+// Semi 按顶层 key 缓存选项。搜索词通过上下文刷新，保留原生选项、键盘焦点和选中状态。
+const SearchKeyword = createContext("");
+
+function Highlight({ text }: { text: string }) {
+  return renderHighlightedText(text, useContext(SearchKeyword));
 }
 
 type OptionRenderBlock<V extends string | number> =
@@ -114,7 +122,7 @@ export function OmniSelect<V extends string | number = string>(
     clearable = true,
     loading = false,
     emptyContent,
-    position = "bottomLeft",
+    position,
     dropdownClassName,
     dropdownStyle,
     maxHeight,
@@ -128,42 +136,22 @@ export function OmniSelect<V extends string | number = string>(
   const labelId = useId();
   const isDisabled = disabled || readOnly;
   const enableFilter = searchable || remote || Boolean(onSearch);
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [searchKeyword, setSearchKeyword] = useState("");
 
-  const optionMap = useMemo(() => {
-    const map = new Map<V, OmniSelectOption<V>>();
-    for (const opt of options) {
-      map.set(opt.value, opt);
-    }
-    return map;
-  }, [options]);
-
-  const groupedBlocks = useMemo(() => groupOptionsInOrder(options), [options]);
-
-  const filterProp: SemiSelectProps["filter"] = useMemo(() => {
-    if (!enableFilter) {
-      return false;
-    }
-    if (remote) {
-      return true;
-    }
-    return (inputValue: string, option: SemiOptionProps) => {
-      const needle = inputValue.trim().toLowerCase();
-      if (!needle) {
-        return true;
-      }
-      const rawVal = option.value as V | undefined;
-      const meta = rawVal !== undefined ? optionMap.get(rawVal) : undefined;
-      if (meta) {
-        if (meta.label.toLowerCase().includes(needle)) return true;
-        if (meta.sub && meta.sub.toLowerCase().includes(needle)) return true;
-        if (meta.badge && meta.badge.toLowerCase().includes(needle)) return true;
-        if (meta.group && meta.group.toLowerCase().includes(needle)) return true;
-        return false;
-      }
-      const fallbackLabel = typeof option.label === "string" ? option.label : String(option.value ?? "");
-      return fallbackLabel.toLowerCase().includes(needle);
-    };
-  }, [enableFilter, optionMap, remote]);
+  const autoWidth = dropdownMatchSelectWidth && dropdownStyle?.width == null &&
+    dropdownStyle?.minWidth == null && dropdownStyle?.maxWidth == null;
+  const layout = useTailDropdownLayout(rootRef, {
+    open: dropdownOpen && autoWidth,
+    minTailWidth: 180,
+    fallbackMinWidth: 0,
+  });
+  // Semi 仅在打开时缓存触发框宽度。整框与后半段宽度都由同一次测量提供。
+  const width = position ? layout.triggerWidth : layout.panelWidth;
+  const resolvedDropdownStyle = autoWidth && width
+    ? { ...dropdownStyle, width }
+    : dropdownStyle;
 
   const rootClasses = [
     "oui-root",
@@ -182,25 +170,65 @@ export function OmniSelect<V extends string | number = string>(
     .filter(Boolean)
     .join(" ");
 
-  const renderOption = (opt: OmniSelectOption<V>) => (
-    <Select.Option
-      key={String(opt.value)}
-      value={opt.value}
-      label={opt.label}
-      disabled={opt.disabled}
-    >
-      {opt.dotColor && (
-        <span
-          className="oui-dot"
-          style={{ backgroundColor: opt.dotColor }}
-          aria-hidden="true"
-        />
-      )}
-      <span className="oui-opt-title">{opt.label}</span>
-      {opt.sub && <span className="oui-opt-sub">{opt.sub}</span>}
-      {opt.badge && <span className="oui-badge">{opt.badge}</span>}
-    </Select.Option>
-  );
+  // Semi 以富文本 label 的引用作为选中键。筛选和恢复列表时必须复用同一批选项节点。
+  const optionMap = useMemo(() => {
+    const renderOption = (opt: OmniSelectOption<V>) => (
+      <Select.Option
+        key={JSON.stringify([opt.value, opt.label, opt.sub, opt.badge, opt.dotColor, opt.disabled])}
+        value={opt.value}
+        disabled={opt.disabled}
+      >
+        <span className="oui-select-opt-content" title={opt.label}>
+          <span className="oui-select-opt-main">
+            {opt.dotColor && (
+              <span
+                className="oui-dot"
+                style={{ backgroundColor: opt.dotColor }}
+                aria-hidden="true"
+              />
+            )}
+            <span className="oui-opt-title">
+              <Highlight text={opt.label} />
+            </span>
+            {opt.badge && <span className="oui-badge"><Highlight text={opt.badge} /></span>}
+          </span>
+          {opt.sub && (
+            <span className="oui-opt-sub">
+              <Highlight text={opt.sub} />
+            </span>
+          )}
+        </span>
+      </Select.Option>
+    );
+
+    return new Map(options.map(opt => [opt.value, { option: opt, node: renderOption(opt) }] as const));
+  }, [options]);
+
+  // Semi 仅隐藏未命中行时会保留旧的悬停索引。让可见列表的 key 变化触发原生焦点重置。
+  // 回填仍使用完整 optionMap，远程结果原样展示。
+  const needle = enableFilter && !remote ? searchKeyword.trim().toLowerCase() : "";
+  const optionNodes = useMemo(() => {
+    const visible = needle
+      ? options.filter(opt => [opt.label, opt.sub, opt.badge, opt.group].some(
+          text => text?.toLowerCase().includes(needle),
+        ))
+      : options;
+
+    const getNode = (opt: OmniSelectOption<V>) => optionMap.get(opt.value)!.node;
+    return groupOptionsInOrder(visible).map(block => {
+      if (block.kind === "option") return getNode(block.option);
+      const items = block.items.map(getNode);
+      // 远程搜索可能只更换同名分组的子项，Semi 也需要重新收集这些选项。
+      return (
+        <Select.OptGroup
+          key={JSON.stringify([block.group, items.map(item => item.key)])}
+          label={<Highlight text={block.group} />}
+        >
+          {items}
+        </Select.OptGroup>
+      );
+    });
+  }, [options, optionMap, needle]);
 
   const controlledProps: { value?: V; defaultValue?: V } = {};
   if (isControlled) {
@@ -209,8 +237,9 @@ export function OmniSelect<V extends string | number = string>(
     controlledProps.defaultValue = defaultValue;
   }
 
-  return (
+  const field = (
     <div
+      ref={rootRef}
       className={rootClasses}
       style={style}
       data-oui="1"
@@ -222,32 +251,47 @@ export function OmniSelect<V extends string | number = string>(
         {...controlledProps}
         id={id}
         motion={false}
+        spacing={4}
         className="oui-semi-select"
         dropdownClassName={mergedDropdownClassName}
-        dropdownStyle={dropdownStyle}
-        position={position}
+        dropdownStyle={resolvedDropdownStyle}
+        position={position ?? (autoWidth ? layout.position : "bottomLeft")}
+        rePosKey={`${position ?? ""}:${layout.rePosKey}`}
         placeholder={placeholder}
         disabled={isDisabled}
         showClear={clearable && !isDisabled}
         clearIcon={<IconClear size="small" />}
         arrowIcon={<IconChevronDown size="small" />}
-        filter={filterProp}
-        remote={remote}
+        filter={enableFilter}
+        // 使用 Semi 的外部过滤模式，避免它再次按富文本 label 过滤。
+        remote={enableFilter}
+        inputProps={{
+          onKeyDown: event => {
+            if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) {
+              event.stopPropagation();
+            }
+          },
+        }}
         loading={loading}
         emptyContent={emptyContent}
         maxHeight={maxHeight}
-        dropdownMatchSelectWidth={dropdownMatchSelectWidth}
+        dropdownMatchSelectWidth={false}
         validateStatus={error ? "error" : "default"}
         getPopupContainer={getPopupContainer}
         aria-label={ariaLabel ?? (typeof label === "string" ? label : undefined)}
         aria-labelledby={labelId}
         aria-invalid={error ? true : undefined}
-        onDropdownVisibleChange={onDropdownVisibleChange}
+        onDropdownVisibleChange={(visible) => {
+          if (!visible) setSearchKeyword("");
+          setDropdownOpen(visible);
+          onDropdownVisibleChange?.(visible);
+        }}
         onClear={onClear}
         onSearch={
-          onSearch
+          enableFilter
             ? (keyword: string) => {
-                onSearch(keyword);
+                setSearchKeyword(keyword);
+                onSearch?.(keyword);
               }
             : undefined
         }
@@ -263,7 +307,7 @@ export function OmniSelect<V extends string | number = string>(
         }
         renderSelectedItem={(optionNode: Record<string, unknown>) => {
           const rawVal = optionNode.value as V | undefined;
-          const matched = rawVal !== undefined ? optionMap.get(rawVal) : undefined;
+          const matched = rawVal !== undefined ? optionMap.get(rawVal)?.option : undefined;
           if (!matched) {
             const fallback = optionNode.label;
             return typeof fallback === "string" || typeof fallback === "number"
@@ -299,18 +343,10 @@ export function OmniSelect<V extends string | number = string>(
             return;
           }
           const nextVal = rawNext as V;
-          onChange?.(nextVal, optionMap.get(nextVal));
+          onChange?.(nextVal, optionMap.get(nextVal)?.option);
         }}
       >
-        {groupedBlocks.map((block) =>
-          block.kind === "group" ? (
-            <Select.OptGroup key={`group:${block.group}`} label={block.group}>
-              {block.items.map(renderOption)}
-            </Select.OptGroup>
-          ) : (
-            renderOption(block.option)
-          ),
-        )}
+        {optionNodes}
       </Select>
       {error ? (
         <div className="oui-error-msg" role="alert">
@@ -321,4 +357,5 @@ export function OmniSelect<V extends string | number = string>(
       ) : null}
     </div>
   );
+  return <SearchKeyword value={searchKeyword}>{field}</SearchKeyword>;
 }

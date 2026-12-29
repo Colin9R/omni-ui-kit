@@ -2,7 +2,11 @@
 
 基于 React 19 和 Semi Design 的中后台组件库，用于搭建高密度表单、筛选工具栏、数据列表与平面详情页。
 
-[组件](#组件与样式) · [示例](#离线示例) · [缩放](#缩放补丁与升级) · [键盘](#键盘操作) · [Skills](#agent-skills)
+[快速接入](#快速接入新项目) · [组件](#组件与样式) · [离线示例](#离线示例) · [缩放](#缩放补丁与升级) · [键盘](#键盘操作) · [Skills](#agent-skills)
+
+[![在线体验 Omni UI Kit](./docs/online-demo.svg)](https://colin9r.github.io/omni-ui-kit/)　[选择器](https://colin9r.github.io/omni-ui-kit/omni-pickers-showcase-demo.html) · [字段对照](https://colin9r.github.io/omni-ui-kit/omni-forms-showcase-demo.html) · [客户表单](https://colin9r.github.io/omni-ui-kit/omni-form-showcase-demo.html) · [客户列表](https://colin9r.github.io/omni-ui-kit/omni-table-showcase-demo.html) · [客户详情](https://colin9r.github.io/omni-ui-kit/omni-detail-showcase-demo.html)
+
+[![Omni UI Kit 选择器演示预览，点击在线体验](./docs/omni-ui-kit-preview.png)](https://colin9r.github.io/omni-ui-kit/)
 
 ## 快速接入新项目
 
@@ -98,7 +102,9 @@ pnpm exec vitest run \
 
 **[下载 v1.3.2](https://github.com/Colin9R/omni-ui-kit/releases/tag/v1.3.2)**　[选择器](https://github.com/Colin9R/omni-ui-kit/releases/download/v1.3.2/omni-pickers-showcase-demo.html) · [字段对照](https://github.com/Colin9R/omni-ui-kit/releases/download/v1.3.2/omni-forms-showcase-demo.html) · [全页与抽屉表单](https://github.com/Colin9R/omni-ui-kit/releases/download/v1.3.2/omni-form-showcase-demo.html) · [数据列表](https://github.com/Colin9R/omni-ui-kit/releases/download/v1.3.2/omni-table-showcase-demo.html) · [平面详情](https://github.com/Colin9R/omni-ui-kit/releases/download/v1.3.2/omni-detail-showcase-demo.html)
 
-任选一个示例，下载后双击 HTML 文件即可离线体验。五个示例直接复用套件的 React 组件和[共享样式](./kit/styles/all.css)。
+每个示例都是独立的 HTML 文件，下载后双击即可离线体验。五个示例直接复用套件的 React 组件和[共享样式](./kit/styles/all.css)。
+
+发布 `v*` 标签的正式 GitHub Release 后，在线演示会自动更新到最新正式版，也可在 [Actions](https://github.com/Colin9R/omni-ui-kit/actions/workflows/pages.yml) 手动重新部署。
 
 - **开发预览**　在仓库根目录运行 `pnpm install --frozen-lockfile` 和 `pnpm demo`，打开终端显示的地址，默认进入选择器页，顶部导航可切换至字段对照、客户表单、客户列表与客户详情。
 - **离线构建**　在 v1.3.2 仓库根目录运行 `pnpm install --frozen-lockfile` 和 `pnpm build:demos`，在 `dist/demos/` 获取五份单文件 HTML（含 `omni-detail-showcase-demo.html`）。构建产物不提交到 Git。[源码目录](./demos/) 中的同名 HTML 仅用于开发，不能单独下载运行。

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="34" viewBox="0 0 120 34" role="img" aria-labelledby="title">
+  <title id="title">在线体验</title>
+  <rect width="120" height="34" rx="7" fill="#0F5EA8"/>
+  <path d="M21 10.5 32 17 21 23.5Z" fill="#fff"/>
+  <text x="71" y="22" text-anchor="middle" fill="#fff" font-family="system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="15" font-weight="600">在线体验</text>
+</svg>

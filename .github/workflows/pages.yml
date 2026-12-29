@@ -1,6 +1,8 @@
 name: Publish demos to GitHub Releases and Pages
 
 on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
   release:
     types: [published]
   workflow_dispatch:
@@ -12,19 +14,22 @@ concurrency:
 
 jobs:
   build:
-    if: github.event_name == 'workflow_dispatch' || (!github.event.release.draft && !github.event.release.prerelease && startsWith(github.event.release.tag_name, 'v'))
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'push' && github.event.created && !github.event.deleted && !github.event.forced) ||
+      (github.event_name == 'release' && !github.event.release.draft && !github.event.release.prerelease && startsWith(github.event.release.tag_name, 'v'))
     runs-on: ubuntu-latest
     permissions:
       contents: read
     outputs:
       tag: ${{ steps.release.outputs.tag }}
-      latest: ${{ steps.pages.outputs.latest }}
+      notes: ${{ steps.notes.outputs.notes }}
     steps:
-      - name: Resolve published tag or latest stable release
+      - name: Resolve tag
         id: release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.release.tag_name }}
+          TAG: ${{ github.event_name == 'push' && github.ref_name || github.event.release.tag_name }}
         run: |
           if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
             TAG=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '.tag_name')
@@ -34,12 +39,36 @@ jobs:
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: refs/tags/${{ steps.release.outputs.tag }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/tags/{0}', steps.release.outputs.tag) || github.sha }}
           persist-credentials: false
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22.23.4'
+
+      - name: Prepare release notes from the tagged commit
+        if: github.event_name == 'push'
+        id: notes
+        run: |
+          node <<'NODE'
+          const { readFileSync, appendFileSync } = require('node:fs')
+          const tag = process.env.GITHUB_REF_NAME
+          const { version } = JSON.parse(readFileSync('package.json', 'utf8'))
+          if (tag !== `v${version}`) throw new Error(`${tag} does not match package.json version ${version}`)
+
+          const sections = readFileSync('CHANGELOG.md', 'utf8').split(/(?=^##(?:[ \t]|$))/m)
+            .filter(section => section.split('\n', 1)[0].trimEnd() === `## ${tag}`)
+          if (!sections.length) throw new Error(`Missing CHANGELOG.md heading: ## ${tag}`)
+          if (sections.length > 1) throw new Error(`Duplicate CHANGELOG.md heading: ## ${tag}`)
+          const body = sections[0].split('\n').slice(1).join('\n').trimEnd()
+          if (!body) throw new Error(`Empty CHANGELOG.md section: ## ${tag}`)
+
+          const demos = { pickers: '选择器', forms: '字段对照', form: '全页与抽屉表单', table: '数据列表', detail: '平面详情' }
+          const url = `https://github.com/${process.env.GITHUB_REPOSITORY}/releases/download/${tag}`
+          const links = Object.entries(demos).map(([id, name]) => `[${name}](${url}/omni-${id}-showcase-demo.html)`)
+          const notes = `${body}\n\n**离线示例**　${links.join(' · ')}\n\n[在线体验最新正式版](https://colin9r.github.io/omni-ui-kit/)\n`
+          appendFileSync(process.env.GITHUB_OUTPUT, `notes=${Buffer.from(notes).toString('base64')}\n`)
+          NODE
 
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
@@ -60,37 +89,62 @@ jobs:
         with:
           path: dist/demos
 
-      - name: Check whether this release should update Pages
-        id: pages
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.release.outputs.tag }}
-        run: |
-          latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '.tag_name')
-          if [[ "$TAG" == "$latest" ]]; then
-            echo "latest=true" >> "$GITHUB_OUTPUT"
-          fi
-
   publish:
     needs: build
     runs-on: ubuntu-latest
     permissions:
       actions: read
       contents: write
+    outputs:
+      latest: ${{ steps.pages.outputs.latest }}
     steps:
-      - name: Upload missing offline demos to the release
+      - name: Create release or upload missing offline demos
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.build.outputs.tag }}
+          NOTES: ${{ needs.build.outputs.notes }}
         run: |
           gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n github-pages
+          pages=(omni-{pickers,forms,form,table,detail}-showcase-demo.html)
+          for page in "${pages[@]}"; do
+            tar -xOf artifact.tar "./$page" > "$page"
+            test -s "$page" || { echo "::error::Missing or empty $page"; exit 1; }
+          done
+
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            response=$(gh api graphql -f owner="${GITHUB_REPOSITORY%/*}" -f name="${GITHUB_REPOSITORY#*/}" \
+              -f tag="$TAG" -f ref="$GITHUB_REF" -f query='
+                query($owner:String!, $name:String!, $tag:String!, $ref:String!) {
+                  repository(owner:$owner, name:$name) {
+                    ref(qualifiedName:$ref) { target { oid ... on Tag { target { oid } } } }
+                    release(tagName:$tag) { tagName isDraft isPrerelease }
+                    latestRelease { tagName }
+                  }
+                }')
+            mode=$(jq -er --arg tag "$TAG" --arg sha "$GITHUB_SHA" '
+              def version: ltrimstr("v") | split(".") | map(tonumber);
+              select(.errors == null) | .data.repository | select(has("release") and has("latestRelease")) |
+              if .ref.target.oid != $sha and .ref.target.target.oid != $sha then error("Tag moved or deleted")
+              elif .release.isDraft or .release.isPrerelease then error("Refusing to modify draft or prerelease")
+              elif .release then "existing"
+              elif .latestRelease == null or ($tag | version) > (.latestRelease.tagName | version) then "--latest"
+              else "--latest=false" end
+            ' <<< "$response")
+            if [[ "$mode" != existing ]]; then
+              notes="$RUNNER_TEMP/release.md"
+              printf '%s' "$NOTES" | base64 --decode > "$notes"
+              test -s "$notes"
+              gh release create "$TAG" -R "$GITHUB_REPOSITORY" --verify-tag --title "$TAG" \
+                --notes-file "$notes" "$mode" "${pages[@]}"
+              exit
+            fi
+          fi
+
           release=$(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json tagName,isDraft,isPrerelease,assets)
           jq -e --arg tag "$TAG" '.tagName == $tag and .isDraft == false and .isPrerelease == false' <<< "$release"
 
           missing=()
-          for page in omni-{pickers,forms,form,table,detail}-showcase-demo.html; do
-            tar -xOf artifact.tar "./$page" > "$page"
-            test -s "$page" || { echo "::error::Missing or empty $page"; exit 1; }
+          for page in "${pages[@]}"; do
             sum=$(sha256sum "$page")
             asset=$(jq -r --arg page "$page" --arg digest "sha256:${sum%% *}" '
               .assets[] | select(.name == $page) |
@@ -108,9 +162,20 @@ jobs:
           fi
           gh release upload "$TAG" -R "$GITHUB_REPOSITORY" "${missing[@]}"
 
+      - name: Check whether this release should update Pages
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.build.outputs.tag }}
+        run: |
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '.tag_name')
+          if [[ "$TAG" == "$latest" ]]; then
+            echo "latest=true" >> "$GITHUB_OUTPUT"
+          fi
+
   deploy:
-    needs: build
-    if: needs.build.outputs.latest == 'true'
+    needs: publish
+    if: needs.publish.outputs.latest == 'true'
     runs-on: ubuntu-latest
     permissions:
       pages: write

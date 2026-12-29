@@ -104,7 +104,16 @@ pnpm exec vitest run \
 
 每个示例都是独立的 HTML 文件，下载后双击即可离线体验。五个示例直接复用套件的 React 组件和[共享样式](./kit/styles/all.css)。
 
-发布 `v*` 标签的正式版时，GitHub Actions 会自动构建五个示例并上传到对应的 Release。在线演示和下载链接随最新正式版更新。在 [Actions](https://github.com/Colin9R/omni-ui-kit/actions/workflows/pages.yml) 手动运行工作流，可为最新正式版补传缺失的示例并重新部署在线演示。
+**发布正式版**　打标签前，先更新并提交 `package.json` 的版本号和 [CHANGELOG.md](./CHANGELOG.md) 中对应的二级标题及说明。例如版本号为 `1.3.3` 时，标题写作 `## v1.3.3`，然后创建并只推送该标签。
+
+```sh
+git tag v1.3.3
+git push origin refs/tags/v1.3.3
+```
+
+仅新建的 `vX.Y.Z` 正式标签（三段均为数字）会触发自动发版。GitHub Actions 构建五个示例后，用该标签对应的变更说明和五个 HTML 附件创建 GitHub Release。在线演示和下载链接随最新正式版更新，补发旧版不会覆盖它们。
+
+失败后可在 [Actions](https://github.com/Colin9R/omni-ui-kit/actions/workflows/pages.yml) 重跑原任务。若正式版已存在，工作流会保留正文，核对同名附件的 SHA-256，只补传缺失文件。手动发布 `v*` 正式版也会触发此检查。手动运行工作流可为最新正式版补传示例并重新部署在线演示。
 
 - **开发预览**　在仓库根目录运行 `pnpm install --frozen-lockfile` 和 `pnpm demo`，打开终端显示的地址，默认进入选择器页，顶部导航可切换至字段对照、客户表单、客户列表与客户详情。
 - **离线构建**　在仓库根目录运行 `pnpm install --frozen-lockfile` 和 `pnpm build:demos`，在 `dist/demos/` 获取五份单文件 HTML（含 `omni-detail-showcase-demo.html`）。构建产物不提交到 Git。[源码目录](./demos/) 中的同名 HTML 仅用于开发，不能单独下载运行。

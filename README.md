@@ -96,9 +96,9 @@ pnpm exec vitest run \
 
 ## 离线示例
 
-**下载 v1.3.0**　[选择器](https://github.com/Colin9R/omni-ui-kit/releases/download/v1.3.0/omni-pickers-showcase-demo.html) · [字段对照](https://github.com/Colin9R/omni-ui-kit/releases/download/v1.3.0/omni-forms-showcase-demo.html) · [全页与抽屉表单](https://github.com/Colin9R/omni-ui-kit/releases/download/v1.3.0/omni-form-showcase-demo.html) · [数据列表](https://github.com/Colin9R/omni-ui-kit/releases/download/v1.3.0/omni-table-showcase-demo.html) · [平面详情](https://github.com/Colin9R/omni-ui-kit/releases/download/v1.3.0/omni-detail-showcase-demo.html)
+**[下载 v1.3.2](https://github.com/Colin9R/omni-ui-kit/releases/tag/v1.3.2)**　[选择器](https://github.com/Colin9R/omni-ui-kit/releases/download/v1.3.2/omni-pickers-showcase-demo.html) · [字段对照](https://github.com/Colin9R/omni-ui-kit/releases/download/v1.3.2/omni-forms-showcase-demo.html) · [全页与抽屉表单](https://github.com/Colin9R/omni-ui-kit/releases/download/v1.3.2/omni-form-showcase-demo.html) · [数据列表](https://github.com/Colin9R/omni-ui-kit/releases/download/v1.3.2/omni-table-showcase-demo.html) · [平面详情](https://github.com/Colin9R/omni-ui-kit/releases/download/v1.3.2/omni-detail-showcase-demo.html)
 
-以上下载均为 **v1.3.0 旧版示例**，双击 HTML 即可离线使用。要体验 v1.3.2 的下拉优化，请用该标签的源码在本地预览或构建。五个示例直接复用套件的 React 组件和[共享样式](./kit/styles/all.css)。
+任选一个示例，下载后双击 HTML 文件即可离线体验。五个示例直接复用套件的 React 组件和[共享样式](./kit/styles/all.css)。
 
 - **开发预览**　在仓库根目录运行 `pnpm install --frozen-lockfile` 和 `pnpm demo`，打开终端显示的地址，默认进入选择器页，顶部导航可切换至字段对照、客户表单、客户列表与客户详情。
 - **离线构建**　在 v1.3.2 仓库根目录运行 `pnpm install --frozen-lockfile` 和 `pnpm build:demos`，在 `dist/demos/` 获取五份单文件 HTML（含 `omni-detail-showcase-demo.html`）。构建产物不提交到 Git。[源码目录](./demos/) 中的同名 HTML 仅用于开发，不能单独下载运行。

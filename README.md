@@ -80,7 +80,7 @@ pnpm exec vitest run \
 - **录入与筛选**　[基础输入与日期](./kit/components/OmniInputs.tsx) · [单选](./kit/components/OmniSelect.tsx) · [多选](./kit/components/OmniMultiSelect.tsx) · [树选](./kit/components/OmniTreeSelect.tsx) · [级联](./kit/components/OmniCascader.tsx) · [部门选人](./kit/components/OmniOrgMemberPicker.tsx)
 - **编辑与上传**　[全页表单](./kit/components/OmniFormPage.tsx) · [抽屉表单](./kit/components/OmniDrawerForm.tsx) · [草稿与报错](./kit/components/OmniFormBanners.tsx) · [文件与图片上传](./kit/components/OmniUpload.tsx)。上传请求与进度由宿主提供。
 - **数据列表**　[OmniDataTable](./kit/components/OmniDataTable.tsx) 支持筛选、排序、列设置和分页。
-- **平面详情**　[详情页壳与按需右栏](./kit/components/OmniDetailPage.tsx) · [三层平面概览、档案矩阵与穿透子表](./kit/components/OmniDetailOverview.tsx)。概览默认释放全宽无右栏，以 KPI 一体带、浅蓝焦点行动横带与贯穿中轴十字双域替代套娃卡片。
+- **平面详情**　[详情页壳与按需右栏](./kit/components/OmniDetailPage.tsx) · [三层平面概览、档案/规则评分矩阵、图纸图集带与穿透子表](./kit/components/OmniDetailOverview.tsx)。概览与流程办理工作台默认释放全宽无右栏，以 KPI 一体带、浅蓝焦点行动横带、通栏二级阶段导航带与贯穿中轴十字双域替代套娃卡片与散文流堆砌。
 - **绘制看板**　[OmniResponsiveSvg](./kit/components/OmniResponsiveSvg.tsx) 提供响应式画布，`toLayoutPoint` 将指针坐标转为布局坐标。图形与坐标轴由业务方绘制。
 
 [组件导出](./kit/components/index.ts) · [字段类型](./kit/components/types.ts) · [样式目录](./kit/styles/) · [设计令牌](./kit/styles/oui-tokens.css)

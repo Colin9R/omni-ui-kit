@@ -97,6 +97,14 @@ export type OmniDetailSubTabsProps = {
   items: ReadonlyArray<OmniDetailSubTabItem>;
   activeKey: string;
   onChange: (key: string) => void;
+  /**
+   * 全幅通栏二级导航带模式：
+   * - true 时左右自动按 --oui-detail-pad（22/18/14px）对齐通栏底线并消去底部外边距，无缝衔接上下平面层；
+   * - 作为 OmniDetailOverview 直属子级渲染时亦自动启用通栏对齐，无需外包 OmniDetailSection 制造标题套娃。
+   */
+  bleed?: boolean;
+  /** 二级子页签栏右侧附加区（如当前阶段摘要或轻量辅助动作） */
+  extra?: ReactNode;
   ariaLabel?: string;
   panelId?: string;
   className?: string;
@@ -135,8 +143,9 @@ export type OmniDetailPageProps = {
   /** 一级 TabBar 右侧附加槽 */
   tabBarExtra?: ReactNode;
   /**
-   * 需要隐藏右侧辅助栏的页签键集合（默认 ["overview"]）：
-   * 概览页默认释放 100% 全宽，不挂载右侧审批与跟进栏。
+   * 需要隐藏右侧辅助栏的页签键集合（默认 ["overview", "workbench", "handling"]）：
+   * 概览页与多阶段流程办理工作台主页签默认释放 100% 全宽，不挂载右侧审批与跟进栏；
+   * 严禁传入空数组 [] 强行在全部页签常驻右栏挤压主画布。
    */
   hideRightRailTabs?: ReadonlyArray<string>;
   /** 右侧辅助栏配置（在未隐藏右栏的子页签下挂载） */
@@ -298,6 +307,67 @@ export type OmniDetailMiniTableProps<T extends Record<string, unknown>> = {
   rowKey: (keyof T & string) | ((row: T, index: number) => string | number);
   /** 行点击穿透回调（划词复制文本时自动忽略不误跳） */
   onRowClick?: (row: T, index: number) => void;
+  /** 空态展示内容 */
+  emptyText?: ReactNode;
+  ariaLabel?: string;
+  className?: string;
+};
+
+/* ---------- 平面规则门槛 / 评分核验矩阵与图纸图片预览带类型 ---------- */
+
+export type OmniDetailCheckTone =
+  | "default"
+  | "pass"
+  | "warn"
+  | "danger"
+  | "pending";
+
+export type OmniDetailCheckItem = {
+  key: string;
+  /** 门槛名称或评分维度标题 */
+  label: ReactNode;
+  /** 判定基准或规则口径说明（如「≥ 20 万元」「账期 ≤ 60 天」） */
+  rule?: ReactNode;
+  /** 当前实测值或得分（如「168.0 万元」「15 / 15」），自动启用 tabular-nums 等宽排版 */
+  value: ReactNode;
+  /** 右侧结论标签（如 OmniStatusTag） */
+  badge?: ReactNode;
+  /** 语义底色与左微边提示，默认 "default"；待补填维度可用 "pending" */
+  tone?: OmniDetailCheckTone;
+  /** 跨两列或占满整行 */
+  span?: 2 | "full";
+};
+
+export type OmniDetailCheckGridProps = {
+  items: ReadonlyArray<OmniDetailCheckItem>;
+  /** 网格列数，默认 2（门槛核验推荐 1 或 2 列，多维评分矩阵推荐 3 或 4 列） */
+  columns?: 1 | 2 | 3 | 4;
+  /** 顶部紧贴矩阵的 #f4f7fb 浅冷灰汇总头（如规则版本、免评说明或自动计分小计） */
+  header?: ReactNode;
+  /** 底部紧贴矩阵的无顶边浅灰尾条（如综合结论或缺失资料提示） */
+  footer?: ReactNode;
+  ariaLabel?: string;
+  className?: string;
+};
+
+export type OmniDetailMediaItem = {
+  key: string;
+  /** 图纸 / 产品图片标题 */
+  title: ReactNode;
+  /** 缩略图 URL（未提供时自动渲染官方图标文档占位框，杜绝破图） */
+  src?: string;
+  /** 图片无障碍替代文本 */
+  alt?: string;
+  /** 次级元信息（如图纸版本、关联产品或文件大小） */
+  meta?: ReactNode;
+  /** 标题旁或角标轻量标签（如版本号胶囊） */
+  badge?: ReactNode;
+};
+
+export type OmniDetailMediaStripProps = {
+  items: ReadonlyArray<OmniDetailMediaItem>;
+  /** 点击缩略图瓦片触发页签内大图预览或附件查看 */
+  onPreview?: (item: OmniDetailMediaItem, index: number) => void;
   /** 空态展示内容 */
   emptyText?: ReactNode;
   ariaLabel?: string;

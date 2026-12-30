@@ -346,6 +346,8 @@ export function OmniDetailSubTabs({
   items,
   activeKey,
   onChange,
+  bleed = false,
+  extra,
   ariaLabel = "子视图切换",
   panelId,
   className,
@@ -374,38 +376,63 @@ export function OmniDetailSubTabs({
       [target.i]?.focus();
   };
 
+  const rootClass = [
+    "oui-detail-subtabs",
+    bleed ? "is-bleed" : "",
+    extra ? "has-extra" : "",
+    className ?? "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  const tabButtons = items.map((item, idx) => {
+    const selected = item.key === activeKey;
+    return (
+      <button
+        key={item.key}
+        id={`${baseId}-${item.key}`}
+        type="button"
+        role="tab"
+        className="oui-detail-subtab"
+        aria-selected={selected}
+        aria-controls={panelId}
+        tabIndex={selected ? 0 : -1}
+        disabled={item.disabled}
+        onClick={() => onChange(item.key)}
+        onKeyDown={(e) => handleKeyDown(e, idx)}
+      >
+        <span>{item.label}</span>
+        {item.count != null && (
+          <span className="oui-detail-count-pill">{item.count}</span>
+        )}
+      </button>
+    );
+  });
+
+  if (extra) {
+    return (
+      <div className={rootClass}>
+        <div
+          ref={listRef}
+          role="tablist"
+          aria-label={ariaLabel}
+          className="oui-detail-subtabs-list"
+        >
+          {tabButtons}
+        </div>
+        <div className="oui-detail-subtabs-extra">{extra}</div>
+      </div>
+    );
+  }
+
   return (
     <div
       ref={listRef}
       role="tablist"
       aria-label={ariaLabel}
-      className={
-        className ? `oui-detail-subtabs ${className}` : "oui-detail-subtabs"
-      }
+      className={rootClass}
     >
-      {items.map((item, idx) => {
-        const selected = item.key === activeKey;
-        return (
-          <button
-            key={item.key}
-            id={`${baseId}-${item.key}`}
-            type="button"
-            role="tab"
-            className="oui-detail-subtab"
-            aria-selected={selected}
-            aria-controls={panelId}
-            tabIndex={selected ? 0 : -1}
-            disabled={item.disabled}
-            onClick={() => onChange(item.key)}
-            onKeyDown={(e) => handleKeyDown(e, idx)}
-          >
-            <span>{item.label}</span>
-            {item.count != null && (
-              <span className="oui-detail-count-pill">{item.count}</span>
-            )}
-          </button>
-        );
-      })}
+      {tabButtons}
     </div>
   );
 }
@@ -514,7 +541,11 @@ export function OmniDetailRightRail({
  *    - 一级 TabPane 自动注入标准留白；fullBleed 页签（如概览）自动退让为 0
  * ============================================================================ */
 
-const DEFAULT_HIDE_RAIL_TABS: ReadonlyArray<string> = ["overview"];
+const DEFAULT_HIDE_RAIL_TABS: ReadonlyArray<string> = [
+  "overview",
+  "workbench",
+  "handling",
+];
 
 export function OmniDetailPage({
   header,

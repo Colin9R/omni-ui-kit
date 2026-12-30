@@ -134,9 +134,11 @@ export {
 
 export {
   OmniDetailActionStrip,
+  OmniDetailCheckGrid,
   OmniDetailFactsGrid,
   OmniDetailKpiHoverSlot,
   OmniDetailKpiStrip,
+  OmniDetailMediaStrip,
   OmniDetailMiniTable,
   OmniDetailOverview,
   OmniDetailSection,

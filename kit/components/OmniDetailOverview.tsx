@@ -1,11 +1,14 @@
+import { IconImage } from "@douyinfe/semi-icons";
 import { Popover } from "@douyinfe/semi-ui";
 import { Fragment, useId, type CSSProperties, type ReactNode } from "react";
 import type {
   OmniDetailActionStripProps,
+  OmniDetailCheckGridProps,
   OmniDetailFactGroup,
   OmniDetailFactsGridProps,
   OmniDetailKpiHoverSlotProps,
   OmniDetailKpiStripProps,
+  OmniDetailMediaStripProps,
   OmniDetailMiniTableProps,
   OmniDetailSectionProps,
   OmniDetailSplitCanvasProps,
@@ -469,6 +472,170 @@ export function OmniDetailMiniTable<T extends Record<string, unknown>>({
           })}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+/* ============================================================================
+ * 9. OmniDetailCheckGrid · 1px 平面规则门槛 / 多维评分核验矩阵（零套娃小卡片）
+ * ============================================================================ */
+
+export function OmniDetailCheckGrid({
+  items,
+  columns = 2,
+  header,
+  footer,
+  ariaLabel = "规则核验与评分矩阵",
+  className,
+}: OmniDetailCheckGridProps) {
+  const style = { "--oui-check-cols": String(columns) } as CSSProperties;
+
+  return (
+    <div
+      className={
+        className
+          ? `oui-detail-check-wrap ${className}`
+          : "oui-detail-check-wrap"
+      }
+    >
+      {header && <div className="oui-detail-check-header">{header}</div>}
+      <div
+        role="list"
+        aria-label={ariaLabel}
+        style={style}
+        className={
+          header
+            ? "oui-detail-check-grid has-header"
+            : "oui-detail-check-grid"
+        }
+      >
+        {items.map((item) => {
+          const tone = item.tone ?? "default";
+          const cellClass = [
+            "oui-detail-check-cell",
+            tone !== "default" ? `is-${tone}` : "",
+            item.span === 2 ? "is-span-2" : "",
+            item.span === "full" ? "is-full" : "",
+          ]
+            .filter(Boolean)
+            .join(" ");
+
+          return (
+            <div key={item.key} role="listitem" className={cellClass}>
+              <div className="oui-detail-check-main">
+                <span className="oui-detail-check-label">{item.label}</span>
+                {item.rule != null && (
+                  <small className="oui-detail-check-rule">{item.rule}</small>
+                )}
+              </div>
+              <div className="oui-detail-check-side">
+                <strong className="oui-detail-check-value">{item.value}</strong>
+                {item.badge != null && (
+                  <span className="oui-detail-check-badge">{item.badge}</span>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      {footer && <div className="oui-detail-check-footer">{footer}</div>}
+    </div>
+  );
+}
+
+/* ============================================================================
+ * 10. OmniDetailMediaStrip · 1px 平面图纸 / 产品图片缩略图预览带
+ * ============================================================================ */
+
+export function OmniDetailMediaStrip({
+  items,
+  onPreview,
+  emptyText = "暂无关联图纸或图片",
+  ariaLabel = "图纸与产品图片列表",
+  className,
+}: OmniDetailMediaStripProps) {
+  if (items.length === 0) {
+    return (
+      <div
+        className={
+          className
+            ? `oui-detail-mini-empty ${className}`
+            : "oui-detail-mini-empty"
+        }
+      >
+        {emptyText}
+      </div>
+    );
+  }
+
+  return (
+    <div
+      role="list"
+      aria-label={ariaLabel}
+      className={
+        className
+          ? `oui-detail-media-strip ${className}`
+          : "oui-detail-media-strip"
+      }
+    >
+      {items.map((item, idx) => {
+        const altText =
+          item.alt ??
+          (typeof item.title === "string" ? item.title : `附件 ${idx + 1}`);
+        const thumb = item.src ? (
+          <img
+            src={item.src}
+            alt={altText}
+            loading="lazy"
+            className="oui-detail-media-img"
+          />
+        ) : (
+          <span className="oui-detail-media-placeholder" aria-hidden="true">
+            <IconImage size="large" />
+          </span>
+        );
+
+        const body = (
+          <>
+            <div className="oui-detail-media-thumb">{thumb}</div>
+            <div className="oui-detail-media-copy">
+              <div className="oui-detail-media-title-row">
+                <span className="oui-detail-media-title">{item.title}</span>
+                {item.badge != null && (
+                  <span className="oui-detail-media-badge">{item.badge}</span>
+                )}
+              </div>
+              {item.meta != null && (
+                <small className="oui-detail-media-meta">{item.meta}</small>
+              )}
+            </div>
+          </>
+        );
+
+        if (onPreview) {
+          return (
+            <div key={item.key} role="listitem" className="oui-detail-media-item">
+              <button
+                type="button"
+                className="oui-detail-media-card is-interactive"
+                onClick={() => onPreview(item, idx)}
+              >
+                {body}
+              </button>
+            </div>
+          );
+        }
+
+        return (
+          <div
+            key={item.key}
+            role="listitem"
+            className="oui-detail-media-item"
+          >
+            <div className="oui-detail-media-card">{body}</div>
+          </div>
+        );
+      })}
     </div>
   );
 }

@@ -4,10 +4,12 @@ import { Toast } from "@douyinfe/semi-ui";
 import {
   OmniDatePicker,
   OmniDetailActionStrip,
+  OmniDetailCheckGrid,
   OmniDetailErrorBanner,
   OmniDetailFactsGrid,
   OmniDetailKpiHoverSlot,
   OmniDetailKpiStrip,
+  OmniDetailMediaStrip,
   OmniDetailMiniTable,
   OmniDetailOverview,
   OmniDetailPage,
@@ -24,8 +26,10 @@ import {
   OmniStatusTag,
   OmniSwitchField,
   OmniTextArea,
+  type OmniDetailCheckItem,
   type OmniDetailErrorItem,
   type OmniDetailFactGroup,
+  type OmniDetailMediaItem,
   type OmniDetailMiniColumn,
   type OmniDetailTabItem,
   type OmniOrgSelectionValue,
@@ -449,6 +453,359 @@ function formatAmount(amount: number): string {
   return `${amount.toFixed(1)} 万元`;
 }
 
+type WorkbenchStageKey = "plan" | "trials" | "gates" | "media";
+
+interface WorkbenchTaskRow extends Record<string, unknown> {
+  code: string;
+  title: string;
+  owner: string;
+  reviewer: string;
+  dueDate: string;
+  status: string;
+  statusTone: OmniStatusTone;
+}
+
+const WORKBENCH_TASKS: WorkbenchTaskRow[] = [
+  {
+    code: "WP-01",
+    title: "16 芯高压连接器端子模具 3D 评审",
+    owner: "张启铭",
+    reviewer: "赵启航",
+    dueDate: "2026-12-26",
+    status: "已验收",
+    statusTone: "green",
+  },
+  {
+    code: "WP-02",
+    title: "IP67 防水密封圈耐温老化首轮验证",
+    owner: "赵启航",
+    reviewer: "张启铭",
+    dueDate: "2027-01-05",
+    status: "进行中",
+    statusTone: "blue",
+  },
+  {
+    code: "WP-03",
+    title: "首件打样治具与包胶产线排期确认",
+    owner: "李思远",
+    reviewer: "王明辉",
+    dueDate: "2027-01-12",
+    status: "待提交",
+    statusTone: "amber",
+  },
+];
+
+const WORKBENCH_TRIAL_ROWS: WorkbenchTaskRow[] = [
+  {
+    code: "V2.1-B01",
+    title: "16 芯高压连接器（图纸 V2.1 · 首样内检）",
+    owner: "周敏",
+    reviewer: "王明辉",
+    dueDate: "2026-12-24",
+    status: "内检通过",
+    statusTone: "green",
+  },
+  {
+    code: "V2.1-B02",
+    title: "重载矩形接插件套件（图纸 V1.4 · 客户寄样承认）",
+    owner: "王明辉",
+    reviewer: "赵志刚",
+    dueDate: "2027-01-08",
+    status: "待核验承认",
+    statusTone: "blue",
+  },
+];
+
+const WORKBENCH_GATE_ITEMS: OmniDetailCheckItem[] = [
+  {
+    key: "annual",
+    label: "预计项目年销售额",
+    rule: "准入基准 ≥ 20.0 万元",
+    value: "168.0 万元",
+    tone: "pass",
+    badge: <OmniStatusTag tone="green">达标</OmniStatusTag>,
+  },
+  {
+    key: "margin",
+    label: "预估综合毛利率",
+    rule: "准入基准 ≥ 25.0%",
+    value: "31.5%",
+    tone: "pass",
+    badge: <OmniStatusTag tone="green">达标</OmniStatusTag>,
+  },
+  {
+    key: "payment",
+    label: "结算账期要求",
+    rule: "常规基准 ≤ 60 天",
+    value: "月结 60 天",
+    tone: "pass",
+    badge: <OmniStatusTag tone="green">达标</OmniStatusTag>,
+  },
+  {
+    key: "credit",
+    label: "信用与履约核验",
+    rule: "无逾期坏账或法律纠纷",
+    value: "正常履约",
+    tone: "pass",
+    badge: <OmniStatusTag tone="green">通过</OmniStatusTag>,
+  },
+];
+
+const WORKBENCH_SCORE_ITEMS: OmniDetailCheckItem[] = [
+  { key: "profit", label: "盈利水平", value: "18 / 20" },
+  { key: "creditScore", label: "付款信誉", value: "15 / 15" },
+  { key: "mold", label: "模具条款", value: "12 / 15" },
+  { key: "reuse", label: "标准件复用", value: "5 / 5" },
+  { key: "capacity", label: "技术与产能", value: "5 / 5" },
+  {
+    key: "scale",
+    label: "项目规模分",
+    rule: "评审时核定",
+    value: "12 / 14",
+    tone: "pending",
+  },
+];
+
+const WORKBENCH_MEDIA_ITEMS: OmniDetailMediaItem[] = [
+  {
+    key: "dwg-1",
+    title: "16芯高压连接器总成图",
+    badge: <OmniStatusTag tone="blue">V2.1</OmniStatusTag>,
+    meta: "关联产品 1 · PDF 图纸 · 2.4 MB",
+  },
+  {
+    key: "img-1",
+    title: "端子包胶结构首样实拍",
+    src: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='180' viewBox='0 0 320 180'><rect width='320' height='180' fill='%23eef4fb'/><rect x='46' y='48' width='228' height='84' rx='6' fill='%23ffffff' stroke='%230F5EA8' stroke-width='2'/><circle cx='96' cy='90' r='16' fill='%23dbeafe' stroke='%230F5EA8' stroke-width='2'/><circle cx='160' cy='90' r='16' fill='%23dbeafe' stroke='%230F5EA8' stroke-width='2'/><circle cx='224' cy='90' r='16' fill='%23dbeafe' stroke='%230F5EA8' stroke-width='2'/></svg>",
+    badge: <OmniStatusTag tone="green">首样</OmniStatusTag>,
+    meta: "关联产品 1 · 产品图片 · 680 KB",
+  },
+  {
+    key: "dwg-2",
+    title: "IP67 密封端盖公差检测表",
+    badge: <OmniStatusTag tone="grey">V1.4</OmniStatusTag>,
+    meta: "关联产品 2 · 检测报告 · 1.1 MB",
+  },
+];
+
+function ProjectWorkbenchDemo({
+  stageKey,
+  onStageChange,
+  onOpenContactDrawer,
+}: {
+  stageKey: WorkbenchStageKey;
+  onStageChange: (next: WorkbenchStageKey) => void;
+  onOpenContactDrawer: () => void;
+}) {
+  const teamGroups: OmniDetailFactGroup[] = [
+    {
+      key: "team",
+      title: "五岗协同分工",
+      items: [
+        { key: "pm", label: "项目负责人", value: "张启铭" },
+        { key: "eng", label: "工程负责人", value: "赵启航" },
+        { key: "qa", label: "质量负责人", value: "周敏" },
+        { key: "prod", label: "生产接口人", value: "李思远" },
+        { key: "sales", label: "业务负责人", value: "王明辉" },
+        { key: "delivery", label: "计划交付基线", value: "2027-01-20", emphasized: true, mono: true },
+      ],
+    },
+  ];
+
+  const taskColumns: OmniDetailMiniColumn<WorkbenchTaskRow>[] = [
+    { key: "code", title: "编号", dataIndex: "code", width: 92 },
+    { key: "title", title: "事项名称", dataIndex: "title" },
+    { key: "owner", title: "责任人", dataIndex: "owner", width: 88 },
+    { key: "reviewer", title: "验收人", dataIndex: "reviewer", width: 88 },
+    { key: "dueDate", title: "计划完成", dataIndex: "dueDate", width: 108 },
+    {
+      key: "status",
+      title: "状态",
+      width: 96,
+      render: (_, row) => (
+        <OmniStatusTag tone={row.statusTone}>{row.status}</OmniStatusTag>
+      ),
+    },
+  ];
+
+  return (
+    <OmniDetailOverview ariaLabel="多阶段项目办理工作台">
+      <OmniDetailKpiStrip
+        ariaLabel="项目阶段核心摘要"
+        items={[
+          {
+            key: "stage",
+            primary: true,
+            label: "当前执行阶段",
+            value: "样品验证",
+            sub: "管理状态：立项 · 无逾期阻塞",
+          },
+          {
+            key: "total",
+            label: "项目总金额（3 年）",
+            value: "504.0",
+            unit: "万元",
+            sub: "年预计 168.0 万元 × 3 年生命周期",
+          },
+          {
+            key: "packages",
+            label: "工作包验收进度",
+            value: "1 / 3",
+            unit: "项",
+            sub: "进行中 1 项 · 待提交 1 项",
+          },
+          {
+            key: "score",
+            label: "准入综合评分",
+            value: "82.0",
+            unit: "分",
+            sub: "V1 当前生效快照 · 5 道门槛全过",
+          },
+        ]}
+      />
+      <OmniDetailActionStrip
+        title="当前办理"
+        slots={[
+          {
+            key: "next",
+            label: "下一步待办",
+            content: "核验客户寄样签收与首样承认书（V2.1-B02）",
+          },
+          {
+            key: "risk",
+            label: "执行风险监控",
+            content: "正常推进 · 下次半年经营复审 2027-06-30",
+          },
+        ]}
+        action={
+          <button
+            type="button"
+            className="oui-detail-link-btn"
+            onClick={onOpenContactDrawer}
+          >
+            登记推进联络
+          </button>
+        }
+      />
+      <OmniDetailSubTabs
+        bleed
+        ariaLabel="项目办理子阶段"
+        activeKey={stageKey}
+        onChange={(next) => onStageChange(next as WorkbenchStageKey)}
+        items={[
+          { key: "plan", label: "计划与任务", count: WORKBENCH_TASKS.length },
+          { key: "trials", label: "样品与试产", count: WORKBENCH_TRIAL_ROWS.length },
+          { key: "gates", label: "准入与评分矩阵", count: WORKBENCH_GATE_ITEMS.length },
+          { key: "media", label: "图纸与产品图集", count: WORKBENCH_MEDIA_ITEMS.length },
+        ]}
+        extra={
+          <span className="detail-subpane-note">
+            工作台页签默认释放 100% 全宽（自动隐藏右侧栏），直属二级导航带零套娃对齐
+          </span>
+        }
+      />
+
+      {stageKey === "plan" && (
+        <OmniDetailSplitCanvas
+          leftAriaLabel="工作包推进清单"
+          rightAriaLabel="项目团队与计划基线"
+          left={
+            <OmniDetailSection
+              title="分派工作包与节点验收"
+              badge={<span className="oui-detail-count-pill">{WORKBENCH_TASKS.length} 项</span>}
+            >
+              <OmniDetailMiniTable
+                ariaLabel="项目工作包清单"
+                columns={taskColumns}
+                dataSource={WORKBENCH_TASKS}
+                rowKey="code"
+                onRowClick={(row) =>
+                  Toast.info({
+                    content: `查看工作包：${row.code} · ${row.title}`,
+                    duration: 2,
+                  })
+                }
+              />
+            </OmniDetailSection>
+          }
+          right={
+            <OmniDetailSection title="项目团队与计划基线" tone="slate">
+              <OmniDetailFactsGrid columns={2} groups={teamGroups} />
+            </OmniDetailSection>
+          }
+        />
+      )}
+
+      {stageKey === "trials" && (
+        <OmniDetailSection
+          title="按产品与图纸版本批次推进（内检 → 寄样承认 → 试产评审）"
+          tone="green"
+        >
+          <OmniDetailMiniTable
+            ariaLabel="样品与试产批次表"
+            columns={taskColumns}
+            dataSource={WORKBENCH_TRIAL_ROWS}
+            rowKey="code"
+          />
+        </OmniDetailSection>
+      )}
+
+      {stageKey === "gates" && (
+        <OmniDetailSplitCanvas
+          leftAriaLabel="准入门槛判定"
+          rightAriaLabel="多维加权评分"
+          left={
+            <OmniDetailSection title="准入门槛核验矩阵" tone="brand">
+              <OmniDetailCheckGrid
+                ariaLabel="准入门槛核验"
+                columns={2}
+                header={
+                  <>
+                    <span>规则版本 NS-V2 · 冻结快照 V1</span>
+                    <strong>5 道门槛核验通过</strong>
+                  </>
+                }
+                items={WORKBENCH_GATE_ITEMS}
+                footer="全部硬性门槛达标，未触发例外特批与信用否决。"
+              />
+            </OmniDetailSection>
+          }
+          right={
+            <OmniDetailSection title="多维评分明细" tone="slate">
+              <OmniDetailCheckGrid
+                ariaLabel="多维评分明细"
+                columns={2}
+                header={
+                  <>
+                    <span>综合得分</span>
+                    <strong>82.0 / 100 分</strong>
+                  </>
+                }
+                items={WORKBENCH_SCORE_ITEMS}
+              />
+            </OmniDetailSection>
+          }
+        />
+      )}
+
+      {stageKey === "media" && (
+        <OmniDetailSection title="关联产品图纸与样品图集" tone="slate">
+          <OmniDetailMediaStrip
+            ariaLabel="产品图纸与样品图片"
+            items={WORKBENCH_MEDIA_ITEMS}
+            onPreview={(item) =>
+              Toast.info({
+                content: `预览附件：${String(item.title)}`,
+                duration: 2,
+              })
+            }
+          />
+        </OmniDetailSection>
+      )}
+    </OmniDetailOverview>
+  );
+}
+
 function App() {
   const stage = useRef<HTMLDivElement>(null);
   const getPopupContainer = () => stage.current ?? document.body;
@@ -462,6 +819,8 @@ function App() {
   const [activeTab, setActiveTab] = useState("overview");
   const [interactionSubTab, setInteractionSubTab] = useState("field");
   const [dealsSubTab, setDealsSubTab] = useState("opportunity");
+  const [workbenchStage, setWorkbenchStage] =
+    useState<WorkbenchStageKey>("plan");
   const [highlightedRecord, setHighlightedRecord] = useState<string | null>(null);
   const [profileExpanded, setProfileExpanded] = useState(false);
 
@@ -1785,6 +2144,19 @@ function App() {
             />
           )}
         </div>
+      ),
+    },
+    {
+      key: "workbench",
+      label: "项目办理",
+      count: 4,
+      fullBleed: true,
+      content: (
+        <ProjectWorkbenchDemo
+          stageKey={workbenchStage}
+          onStageChange={setWorkbenchStage}
+          onOpenContactDrawer={openContactDrawer}
+        />
       ),
     },
     {

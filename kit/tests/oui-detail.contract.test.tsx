@@ -7,11 +7,13 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   OmniDetailActionStrip,
+  OmniDetailCheckGrid,
   OmniDetailErrorBanner,
   OmniDetailFactsGrid,
   OmniDetailHeader,
   OmniDetailKpiHoverSlot,
   OmniDetailKpiStrip,
+  OmniDetailMediaStrip,
   OmniDetailMiniTable,
   OmniDetailOverview,
   OmniDetailPage,
@@ -21,8 +23,10 @@ import {
   OmniDetailTabBar,
   OmniInput,
   OmniInputNumber,
+  type OmniDetailCheckItem,
   type OmniDetailErrorItem,
   type OmniDetailFactGroup,
+  type OmniDetailMediaItem,
   type OmniDetailMiniColumn,
   type OmniDetailSubTabItem,
   type OmniDetailTabItem,
@@ -1117,5 +1121,194 @@ describe("omni-detail-suite 四层防污染装甲与交互契约测试", () => {
     });
     fireEvent(allowNegNum, allowNegNumKey);
     expect(allowNegNumKey.defaultPrevented).toBe(false);
+  });
+
+  it("9. 流程办理工作台（workbench/handling）默认全宽隐藏右栏、通栏 SubTabs（bleed + extra）、平面规则核验矩阵 CheckGrid 与图纸图片预览带 MediaStrip", () => {
+    const onPreview = vi.fn();
+    const onStageChange = vi.fn();
+
+    const checkItems: OmniDetailCheckItem[] = [
+      {
+        key: "gate-1",
+        label: "预计年销售额",
+        rule: "≥ 20 万元",
+        value: "168.0 万元",
+        tone: "pass",
+        badge: <span>达标</span>,
+      },
+      {
+        key: "gate-2",
+        label: "项目规模分",
+        rule: "评审时核定",
+        value: "待补填 / 14",
+        tone: "pending",
+      },
+      {
+        key: "gate-3",
+        label: "综合备注",
+        value: "全部硬门槛已通过核验",
+        span: "full",
+      },
+    ];
+
+    const mediaItems: OmniDetailMediaItem[] = [
+      {
+        key: "m-1",
+        title: "高压连接器总成图 V2.1",
+        meta: "PDF · 2.4 MB",
+        badge: <span>V2.1</span>,
+      },
+      {
+        key: "m-2",
+        title: "端子包胶首样实拍",
+        src: "data:image/gif;base64,R0lGODlhAQABAAAAACw=",
+        alt: "端子首样缩略图",
+        meta: "PNG · 680 KB",
+      },
+    ];
+
+    function WorkbenchFixture() {
+      const [tab, setTab] = useState("handling");
+      const [stage, setStage] = useState("plan");
+      return (
+        <OmniDetailPage
+          activeTabKey={tab}
+          onTabChange={setTab}
+          header={{ title: "二期高压连接器定制项目" }}
+          rightRail={{
+            approval: <div>右侧审批记录</div>,
+            followup: <div>右侧跟进时间轴</div>,
+          }}
+          tabs={[
+            {
+              key: "handling",
+              label: "项目办理",
+              fullBleed: true,
+              content: (
+                <OmniDetailOverview ariaLabel="项目办理工作台">
+                  <OmniDetailSubTabs
+                    bleed
+                    ariaLabel="办理阶段切换"
+                    activeKey={stage}
+                    onChange={(next) => {
+                      setStage(next);
+                      onStageChange(next);
+                    }}
+                    items={[
+                      { key: "plan", label: "计划与任务", count: 3 },
+                      { key: "trials", label: "样品与试产", count: 2 },
+                    ]}
+                    extra={<span>当前阶段：样品验证</span>}
+                  />
+                  <OmniDetailSection title="准入核验与图集">
+                    <OmniDetailCheckGrid
+                      ariaLabel="准入门槛矩阵"
+                      columns={2}
+                      header={<span>规则版本 V2</span>}
+                      items={checkItems}
+                      footer={<span>核验通过</span>}
+                    />
+                    <OmniDetailMediaStrip
+                      ariaLabel="产品图纸与图片"
+                      items={mediaItems}
+                      onPreview={onPreview}
+                    />
+                  </OmniDetailSection>
+                </OmniDetailOverview>
+              ),
+            },
+            {
+              key: "workbench",
+              label: "工单工作台",
+              fullBleed: true,
+              content: <div>工单工作台画布</div>,
+            },
+            {
+              key: "basic",
+              label: "基础信息",
+              content: <div>基础档案区</div>,
+            },
+          ]}
+        />
+      );
+    }
+
+    const { container, rerender } = render(<WorkbenchFixture />);
+
+    // 1) handling 与 workbench 页签默认隐藏右侧栏（释放 100% 全宽），切换到 basic 页签自动挂载右侧栏
+    const workspace = container.querySelector(".oui-detail-workspace")!;
+    expect(workspace.classList.contains("is-full-width")).toBe(true);
+    expect(container.querySelector(".oui-detail-right-rail")).toBeNull();
+
+    // 2) 通栏 SubTabs（bleed + extra）：保持 role="tablist" 仅包裹 tab 按钮，extra 独立渲染，且不被宿主恶意按钮样式污染
+    const subtabsRoot = container.querySelector(".oui-detail-subtabs")!;
+    expect(subtabsRoot.classList.contains("is-bleed")).toBe(true);
+    expect(subtabsRoot.classList.contains("has-extra")).toBe(true);
+    expect(subtabsRoot.querySelector(".oui-detail-subtabs-extra")?.textContent).toBe(
+      "当前阶段：样品验证",
+    );
+    const stageTablist = screen.getByRole("tablist", { name: "办理阶段切换" });
+    expect(stageTablist.querySelectorAll('[role="tab"]').length).toBe(2);
+    expect(getComputedStyle(subtabsRoot).marginBottom).toBe("0px");
+
+    const trialsSubTab = screen.getByRole("tab", { name: /样品与试产/ });
+    expect(getComputedStyle(trialsSubTab).height).toBe("38px");
+    fireEvent.click(trialsSubTab);
+    expect(onStageChange).toHaveBeenCalledWith("trials");
+
+    // 3) OmniDetailCheckGrid：1px 平面网格、汇总头/尾条、tone 与 span 修饰类完整生效
+    const checkHeader = container.querySelector(".oui-detail-check-header")!;
+    expect(checkHeader.textContent).toBe("规则版本 V2");
+    const checkGrid = container.querySelector(".oui-detail-check-grid")!;
+    expect(checkGrid.classList.contains("has-header")).toBe(true);
+    const checkCells = checkGrid.querySelectorAll(".oui-detail-check-cell");
+    expect(checkCells.length).toBe(3);
+    expect(checkCells[0].classList.contains("is-pass")).toBe(true);
+    expect(checkCells[1].classList.contains("is-pending")).toBe(true);
+    expect(checkCells[2].classList.contains("is-full")).toBe(true);
+    expect(container.querySelector(".oui-detail-check-footer")?.textContent).toBe("核验通过");
+
+    // 4) OmniDetailMediaStrip：无图自动回退官方图标占位，有图正常渲染 img，点击卡片回调 onPreview 且免疫宿主 22px 圆角/黄底按钮污染
+    const mediaCards = container.querySelectorAll<HTMLButtonElement>(
+      ".oui-detail-media-card.is-interactive",
+    );
+    expect(mediaCards.length).toBe(2);
+    expect(mediaCards[0].querySelector(".oui-detail-media-placeholder")).not.toBeNull();
+    expect(mediaCards[1].querySelector("img.oui-detail-media-img")?.getAttribute("alt")).toBe(
+      "端子首样缩略图",
+    );
+    expect(getComputedStyle(mediaCards[0]).borderRadius).toBe("2px");
+    expect(getComputedStyle(mediaCards[0]).paddingTop).toBe("0px");
+    expect(getComputedStyle(mediaCards[0]).textTransform).toBe("none");
+
+    const detailCss = readFileSync(
+      resolve(dirname(fileURLToPath(import.meta.url)), "../styles/oui-detail.css"),
+      "utf8",
+    );
+    expect(detailCss).toMatch(
+      /\.oui-root\[data-oui="1"\]\s+\.oui-detail-media-card\s*\{[\s\S]*?border:\s*1px solid var\(--oui-detail-line\)\s*!important;[\s\S]*?background:\s*var\(--oui-surface\)\s*!important;/,
+    );
+    expect(detailCss).toMatch(
+      /\.oui-root\[data-oui="1"\]\s+\.oui-detail-check-cell\s*\{[\s\S]*?border-right:\s*1px solid var\(--oui-detail-line\)\s*!important;[\s\S]*?border-bottom:\s*1px solid var\(--oui-detail-line\)\s*!important;/,
+    );
+
+    fireEvent.click(mediaCards[1]);
+    expect(onPreview).toHaveBeenCalledTimes(1);
+    expect(onPreview).toHaveBeenCalledWith(mediaItems[1], 1);
+
+    // 切换至 workbench 仍隐藏右栏；切换至 basic 挂载右栏
+    fireEvent.click(screen.getByRole("tab", { name: "工单工作台" }));
+    expect(container.querySelector(".oui-detail-right-rail")).toBeNull();
+
+    fireEvent.click(screen.getByRole("tab", { name: "基础信息" }));
+    expect(container.querySelector(".oui-detail-right-rail")).not.toBeNull();
+
+    // 空图集回退标准空态
+    rerender(
+      <div className="oui-root oui-detail-page" data-oui="1">
+        <OmniDetailMediaStrip items={[]} emptyText="暂无产品图片" />
+      </div>,
+    );
+    expect(container.querySelector(".oui-detail-mini-empty")?.textContent).toBe("暂无产品图片");
   });
 });

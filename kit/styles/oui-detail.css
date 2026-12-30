@@ -419,7 +419,7 @@
   padding: 0 !important;
 }
 
-/* ---------- 7. 轻量二级子 Tab（如外勤/来访/联络收口） ---------- */
+/* ---------- 7. 轻量二级子 Tab（支持普通页签内收口 & 流程工作台全幅通栏导航带） ---------- */
 .oui-root[data-oui="1"] .oui-detail-subtabs {
   display: flex !important;
   flex-wrap: wrap !important;
@@ -427,6 +427,36 @@
   gap: 20px !important;
   margin-bottom: 12px !important;
   border-bottom: 1px solid var(--oui-detail-line) !important;
+  min-width: 0 !important;
+}
+
+.oui-root[data-oui="1"] .oui-detail-subtabs.has-extra {
+  justify-content: space-between !important;
+  gap: 12px 20px !important;
+}
+
+.oui-root[data-oui="1"] .oui-detail-subtabs-list {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 20px !important;
+  min-width: 0 !important;
+}
+
+.oui-root[data-oui="1"] .oui-detail-subtabs-extra {
+  display: inline-flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin-left: auto !important;
+  padding-block: 4px !important;
+}
+
+.oui-root[data-oui="1"] .oui-detail-subtabs.is-bleed,
+.oui-root[data-oui="1"] .oui-detail-overview > .oui-detail-subtabs {
+  margin-bottom: 0 !important;
+  padding: 0 var(--oui-detail-pad) !important;
+  background: var(--oui-surface) !important;
 }
 
 .oui-root[data-oui="1"] .oui-detail-subtab {
@@ -445,6 +475,11 @@
   font-weight: 500 !important;
   cursor: pointer !important;
   transition: color 0.14s ease, border-color 0.14s ease !important;
+}
+
+.oui-root[data-oui="1"] .oui-detail-subtabs.is-bleed .oui-detail-subtab,
+.oui-root[data-oui="1"] .oui-detail-overview > .oui-detail-subtabs .oui-detail-subtab {
+  height: 38px !important;
 }
 
 .oui-root[data-oui="1"] .oui-detail-subtab:hover:not(:disabled) {
@@ -1075,6 +1110,247 @@
   font-size: 12px !important;
 }
 
+/* ---------- 12b. 平面规则门槛 / 评分核验矩阵（OmniDetailCheckGrid） ---------- */
+.oui-root[data-oui="1"] .oui-detail-check-wrap {
+  display: flex !important;
+  flex-direction: column !important;
+  min-width: 0 !important;
+}
+
+.oui-root[data-oui="1"] .oui-detail-check-header {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px 12px !important;
+  padding: 6px 10px !important;
+  border: 1px solid var(--oui-detail-line) !important;
+  background: #f4f7fb !important;
+  color: var(--oui-detail-ink) !important;
+  font-size: 11.5px !important;
+  line-height: 18px !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+.oui-root[data-oui="1"] .oui-detail-check-grid {
+  display: grid !important;
+  grid-template-columns: repeat(var(--oui-check-cols, 2), minmax(0, 1fr)) !important;
+  margin: 0 !important;
+  border-top: 1px solid var(--oui-detail-line) !important;
+  border-left: 1px solid var(--oui-detail-line) !important;
+  background: var(--oui-surface) !important;
+}
+
+.oui-root[data-oui="1"] .oui-detail-check-grid.has-header {
+  border-top: 0 !important;
+}
+
+.oui-root[data-oui="1"] .oui-detail-check-cell {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px 12px !important;
+  min-width: 0 !important;
+  padding: 8px 10px !important;
+  border-right: 1px solid var(--oui-detail-line) !important;
+  border-bottom: 1px solid var(--oui-detail-line) !important;
+  background: var(--oui-surface) !important;
+}
+
+.oui-root[data-oui="1"] .oui-detail-check-cell.is-span-2 {
+  grid-column: span 2 !important;
+}
+
+.oui-root[data-oui="1"] .oui-detail-check-cell.is-full {
+  grid-column: 1 / -1 !important;
+}
+
+.oui-root[data-oui="1"] .oui-detail-check-cell.is-pass {
+  background: #fbfefc !important;
+}
+
+.oui-root[data-oui="1"] .oui-detail-check-cell.is-warn {
+  background: #fffdf7 !important;
+}
+
+.oui-root[data-oui="1"] .oui-detail-check-cell.is-danger {
+  background: #fff8f8 !important;
+}
+
+.oui-root[data-oui="1"] .oui-detail-check-cell.is-pending {
+  background: var(--oui-detail-right-bg) !important;
+}
+
+.oui-root[data-oui="1"] .oui-detail-check-main {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  min-width: 0 !important;
+}
+
+.oui-root[data-oui="1"] .oui-detail-check-label {
+  color: var(--oui-detail-ink) !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  line-height: 1.45 !important;
+}
+
+.oui-root[data-oui="1"] .oui-detail-check-rule {
+  color: var(--oui-detail-muted) !important;
+  font-size: 11px !important;
+  line-height: 1.4 !important;
+}
+
+.oui-root[data-oui="1"] .oui-detail-check-side {
+  display: inline-flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 6px 8px !important;
+  flex: none !important;
+}
+
+.oui-root[data-oui="1"] .oui-detail-check-value {
+  color: var(--oui-text) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  line-height: 1.45 !important;
+  font-variant-numeric: tabular-nums !important;
+  white-space: nowrap !important;
+}
+
+.oui-root[data-oui="1"] .oui-detail-check-cell.is-pending .oui-detail-check-value {
+  color: var(--oui-detail-muted) !important;
+  font-weight: 500 !important;
+}
+
+.oui-root[data-oui="1"] .oui-detail-check-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+}
+
+.oui-root[data-oui="1"] .oui-detail-check-footer {
+  padding: 8px 10px !important;
+  border: 1px solid var(--oui-detail-line) !important;
+  border-top: 0 !important;
+  background: var(--oui-surface-soft) !important;
+  color: var(--oui-detail-muted) !important;
+  font-size: 11.5px !important;
+  line-height: 1.5 !important;
+}
+
+/* ---------- 12c. 平面图纸 / 产品图片缩略图预览带（OmniDetailMediaStrip） ---------- */
+.oui-root[data-oui="1"] .oui-detail-media-strip {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)) !important;
+  gap: 10px !important;
+  min-width: 0 !important;
+}
+
+.oui-root[data-oui="1"] .oui-detail-media-item {
+  display: flex !important;
+  min-width: 0 !important;
+}
+
+.oui-root[data-oui="1"] .oui-detail-media-card {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  border: 1px solid var(--oui-detail-line) !important;
+  border-radius: 2px !important;
+  background: var(--oui-surface) !important;
+  background-color: var(--oui-surface) !important;
+  color: var(--oui-detail-ink) !important;
+  text-align: left !important;
+  text-transform: none !important;
+  letter-spacing: normal !important;
+  overflow: hidden !important;
+}
+
+.oui-root[data-oui="1"] .oui-detail-media-card.is-interactive {
+  cursor: pointer !important;
+  transition: border-color 0.14s ease, background-color 0.14s ease !important;
+}
+
+.oui-root[data-oui="1"] .oui-detail-media-card.is-interactive:hover {
+  border-color: var(--oui-brand) !important;
+  background: var(--oui-brand-soft) !important;
+  background-color: var(--oui-brand-soft) !important;
+}
+
+.oui-root[data-oui="1"] .oui-detail-media-card.is-interactive:focus-visible {
+  outline: 2px solid var(--oui-brand) !important;
+  outline-offset: 1px !important;
+}
+
+.oui-root[data-oui="1"] .oui-detail-media-thumb {
+  display: grid !important;
+  place-items: center !important;
+  width: 100% !important;
+  height: 104px !important;
+  background: var(--oui-detail-right-bg) !important;
+  border-bottom: 1px solid var(--oui-detail-line) !important;
+  overflow: hidden !important;
+}
+
+.oui-root[data-oui="1"] .oui-detail-media-img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
+
+.oui-root[data-oui="1"] .oui-detail-media-placeholder {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: var(--oui-detail-muted) !important;
+}
+
+.oui-root[data-oui="1"] .oui-detail-media-copy {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  padding: 7px 9px !important;
+  min-width: 0 !important;
+}
+
+.oui-root[data-oui="1"] .oui-detail-media-title-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+  min-width: 0 !important;
+}
+
+.oui-root[data-oui="1"] .oui-detail-media-title {
+  color: var(--oui-detail-ink) !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  line-height: 1.4 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+.oui-root[data-oui="1"] .oui-detail-media-badge {
+  flex: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}
+
+.oui-root[data-oui="1"] .oui-detail-media-meta {
+  color: var(--oui-detail-muted) !important;
+  font-size: 11px !important;
+  line-height: 1.4 !important;
+  font-variant-numeric: tabular-nums !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
 /* ---------- 13. 响应式容器断点（绝不硬靠 window 宽度） ---------- */
 @container oui-detail-page (width < 1180px) {
   .oui-root[data-oui="1"].oui-detail-page {
@@ -1136,6 +1412,14 @@
   }
 
   .oui-root[data-oui="1"] .oui-detail-fact-cell.is-span-2 {
+    grid-column: 1 / -1 !important;
+  }
+
+  .oui-root[data-oui="1"] .oui-detail-check-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .oui-root[data-oui="1"] .oui-detail-check-cell.is-span-2 {
     grid-column: 1 / -1 !important;
   }
 }
